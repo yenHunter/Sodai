@@ -31,8 +31,10 @@
   <img src="docs/screenshots/storefront-home.png" alt="Sodai storefront homepage" width="880">
 </p>
 
-**Live demo:** coming soon. Until it is hosted, the [quick start](#quick-start) below
-brings the seeded demo catalog up locally in two commands.
+**Live demo:** hosted on Railway from the seeded demo catalog — deployment notes in
+[`docs/deploy-demo.md`](docs/deploy-demo.md). The public URL is added here once the first
+deploy finishes; meanwhile the [quick start](#quick-start) below brings the same catalog
+up locally in two commands.
 
 > **License note:** Sodai's own code is MIT. The bundled **UBold** admin theme and
 > **Ekka** storefront theme are commercially licensed on ThemeForest and are excluded
@@ -292,6 +294,8 @@ tests/Feature/                  # Module-level test suites
   scheduled queue and failure alerts
 - [`docs/demo-mode.md`](docs/demo-mode.md) — running a public demo that cannot send real
   email
+- [`docs/deploy-demo.md`](docs/deploy-demo.md) — the Railway demo deployment (Dockerfile,
+  volume, variables, verification)
 - [`deploy/supervisor/sodai-queue-worker.conf`](deploy/supervisor/sodai-queue-worker.conf) —
   production queue worker program
 - [`.github/project-instructions.md`](.github/project-instructions.md) — what is built
