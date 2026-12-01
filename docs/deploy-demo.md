@@ -94,7 +94,8 @@ what Railway's health check polls.
 
 ## 6. Resetting the demo
 
-The container's scheduler resets the demo every night at 03:00 app time, so a visitor who
+The container's scheduler resets the demo every night at 03:00 Dhaka time (the `timezone`
+in `config/app.php`), so a visitor who
 renamed a product or emptied its stock is undone without anyone watching. The demo accounts
 come back with the password from `SEED_DEMO_PASSWORD`.
 

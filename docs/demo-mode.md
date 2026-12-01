@@ -100,8 +100,8 @@ products, orders and customers and looks for the demo admin. A reset that cleare
 volume but failed to reseed exits non-zero, so a broken night is not mistaken for a fresh
 demo. Like the two commands it wraps, it does nothing unless `DEMO_MODE=true`.
 
-`routes/console.php` schedules it daily at 03:00 app time (`APP_TIMEZONE`, UTC by default)
-with a 30-minute overlap lock. Laravel's scheduler still needs a caller every minute —
+`routes/console.php` schedules it daily at 03:00 app time — the `timezone` in `config/app.php`,
+`Asia/Dhaka` for this app — with a 30-minute overlap lock. Laravel's scheduler still needs a caller every minute —
 `docker/entrypoint.sh` starts `php artisan schedule:work` for the demo container, and any
 other host can use cron:
 
