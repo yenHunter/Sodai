@@ -76,6 +76,182 @@ jobs:
       - name: Verify Build Output
         run: test -f public/build/manifest.json
 
+  # The image Railway deploys is this one, so CI builds it and boots it the way
+  # a first deploy does: a scratch volume at /data, the documented variables and
+  # a $PORT that is not the image default. A Dockerfile that is never run is a
+  # guess; this job is the only place the boot path is exercised end to end.
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 30
+
+    env:
+      IMAGE: sodai-demo:ci
+      CONTAINER: sodai-demo
+      VOLUME: sodai-demo-data
+      PORT: "9090"
+      # Throwaway values for this run only; never used by a real deployment.
+      APP_KEY: "base64:XJnFnWg/MYiWYvNHoaWbgr/Iq8aedyH+sfpcprMSlWM="
+      SEED_DEMO_PASSWORD: ci-demo-password
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build the demo image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha,scope=sodai-demo
+          cache-to: type=gha,mode=max,scope=sodai-demo
+
+      # The entrypoint refuses to start without APP_KEY so a misconfigured
+      # deployment fails with a readable message instead of a 500.
+      - name: Refuses to boot without APP_KEY
+        run: |
+          set +e
+          output=$(docker run --rm --env DEMO_MODE=true "$IMAGE" 2>&1)
+          status=$?
+          set -e
+          printf '%s\n' "$output"
+          test "$status" -ne 0
+          printf '%s\n' "$output" | grep -q 'APP_KEY is not set'
+
+      - name: Boot the image on a scratch volume
+        run: |
+          set -euo pipefail
+
+          docker volume create "$VOLUME" >/dev/null
+          docker run --detach --name "$CONTAINER" \
+            --publish "${PORT}:${PORT}" \
+            --volume "${VOLUME}:/data" \
+            --env APP_KEY \
+            --env SEED_DEMO_PASSWORD \
+            --env PORT \
+            --env APP_ENV=production \
+            --env APP_DEBUG=false \
+            --env APP_URL="http://127.0.0.1:${PORT}" \
+            --env DEMO_MODE=true \
+            --env DB_CONNECTION=sqlite \
+            --env DB_DATABASE=/data/demo.sqlite \
+            --env LOG_CHANNEL=stderr \
+            --env LOG_LEVEL=debug \
+            --env SESSION_DRIVER=database \
+            --env CACHE_STORE=database \
+            --env SESSION_SECURE_COOKIE=false \
+            "$IMAGE"
+
+          for _ in $(seq 1 90); do
+            status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/up" || true)
+            if [ "$status" = "200" ]; then break; fi
+            if [ "$(docker inspect --format '{{.State.Running}}' "$CONTAINER")" != "true" ]; then
+              echo "::error::the container exited before /up answered"
+              docker logs "$CONTAINER" || true
+              exit 1
+            fi
+            sleep 2
+          done
+          if [ "${status:-}" != "200" ]; then
+            echo "::error::/up never returned 200"
+            docker logs "$CONTAINER" || true
+            exit 1
+          fi
+
+          home=$(mktemp)
+          for path in / /products /products/demo-kizen-stoneware-mug /cart /admin/login; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}${path}")
+            echo "${path} -> ${code}"
+            if [ "$code" != "200" ]; then
+              echo "::error::${path} answered ${code}"
+              docker logs "$CONTAINER" || true
+              exit 1
+            fi
+          done
+
+          curl -fsS "http://127.0.0.1:${PORT}/" -o "$home"
+          if ! grep -q 'Kizen Stoneware Mug' "$home"; then
+            echo "::error::the homepage did not render the seeded catalog"
+            exit 1
+          fi
+
+          css=$(grep -o '/build/assets/[A-Za-z0-9._-]*\.css' "$home" | head -n 1 || true)
+          if [ -z "$css" ]; then
+            echo "::error::the homepage referenced no built stylesheet; the Vite build did not reach the image"
+            exit 1
+          fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}${css}")
+          echo "${css} -> ${code}"
+          if [ "$code" != "200" ]; then
+            echo "::error::${css} answered ${code}"
+            exit 1
+          fi
+
+          type=$(curl -s -o /dev/null -w '%{content_type}' "http://127.0.0.1:${PORT}/storage/products/demo/kizen-mug.webp")
+          echo "demo photo -> ${type}"
+          case "$type" in
+            image/webp*) ;;
+            *)
+              echo "::error::the demo photo was served as '${type}', so /storage does not reach the volume"
+              exit 1
+              ;;
+          esac
+
+          products=$(docker exec "$CONTAINER" php -r '$pdo = new PDO("sqlite:".getenv("DB_DATABASE")); echo (int) $pdo->query("select count(*) from products")->fetchColumn();')
+          echo "products after first boot: ${products}"
+          test "$products" -ge 8
+          echo "PRODUCT_COUNT=${products}" >> "$GITHUB_ENV"
+
+      # A redeploy keeps the volume and must not re-seed over visitor changes.
+      - name: Reboot on the same volume without reseeding
+        run: |
+          set -euo pipefail
+
+          docker restart "$CONTAINER" >/dev/null
+
+          for _ in $(seq 1 90); do
+            status=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/up" || true)
+            if [ "$status" = "200" ]; then break; fi
+            if [ "$(docker inspect --format '{{.State.Running}}' "$CONTAINER")" != "true" ]; then
+              echo "::error::the container exited on its second boot"
+              docker logs "$CONTAINER" || true
+              exit 1
+            fi
+            sleep 2
+          done
+          if [ "${status:-}" != "200" ]; then
+            echo "::error::/up never returned 200 after the restart"
+            docker logs "$CONTAINER" || true
+            exit 1
+          fi
+
+          if ! docker logs "$CONTAINER" 2>&1 | grep -q 'catalog already seeded'; then
+            echo "::error::the second boot reseeded the catalog instead of reusing the volume"
+            docker logs "$CONTAINER" || true
+            exit 1
+          fi
+
+          after=$(docker exec "$CONTAINER" php -r '$pdo = new PDO("sqlite:".getenv("DB_DATABASE")); echo (int) $pdo->query("select count(*) from products")->fetchColumn();')
+          echo "products after second boot: ${after}"
+          if [ "$after" != "$PRODUCT_COUNT" ]; then
+            echo "::error::the catalog changed across a restart: ${PRODUCT_COUNT} -> ${after}"
+            exit 1
+          fi
+
+      - name: Container logs
+        if: failure()
+        run: docker logs "$CONTAINER" 2>&1 | tail -n 200 || true
+
+      - name: Remove the container and its scratch volume
+        if: always()
+        run: |
+          docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+          docker volume rm "$VOLUME" >/dev/null 2>&1 || true
+
   tests:
     name: Tests (${{ matrix.php }})
     runs-on: ubuntu-latest

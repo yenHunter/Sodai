@@ -13,24 +13,7 @@ COPY resources ./resources
 COPY public ./public
 RUN npm run build
 
-# ── 2. PHP dependencies ──────────────────────────────────────────────────────
-FROM composer:2 AS vendor
-
-WORKDIR /app
-
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --prefer-dist --no-progress \
-        --no-scripts --optimize-autoloader
-
-COPY app ./app
-COPY bootstrap ./bootstrap
-COPY config ./config
-COPY database ./database
-COPY routes ./routes
-COPY artisan ./artisan
-RUN composer dump-autoload --no-dev --optimize --no-interaction --no-scripts
-
-# ── 3. Runtime ───────────────────────────────────────────────────────────────
+# ── 2. Runtime ───────────────────────────────────────────────────────────────
 FROM php:8.3-apache
 
 # GD (Intervention Image / WebP), zip (CSV exports), SQLite, opcache.
@@ -41,16 +24,29 @@ RUN apt-get update \
     && docker-php-ext-install -j"$(nproc)" gd zip pdo_sqlite exif opcache \
     && rm -rf /var/lib/apt/lists/*
 
+# Composer runs in this stage rather than a separate composer:2 stage, so its
+# platform check sees exactly the extensions the application will run with.
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
 WORKDIR /var/www/html
 
+# Vendors first, keyed on the lock file only, so editing application code does
+# not reinstall them. --no-autoloader because app/ is not in the image yet and
+# the helpers file composer.json autoloads would be missing.
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --no-progress \
+        --no-scripts --no-autoloader
+
 COPY . .
-COPY --from=vendor /app/vendor ./vendor
 COPY --from=assets /app/public/build ./public/build
 
 COPY docker/apache-demo.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/entrypoint.sh /usr/local/bin/sodai-entrypoint
 
-RUN chmod +x /usr/local/bin/sodai-entrypoint \
+RUN composer dump-autoload --no-dev --optimize --no-interaction --no-scripts \
+    && chmod +x /usr/local/bin/sodai-entrypoint \
     && rm -rf storage/app/public \
     && mkdir -p storage/app/public \
         storage/framework/cache/data \

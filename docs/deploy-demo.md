@@ -13,6 +13,7 @@ The repository ships everything the host needs:
 | `docker/entrypoint.sh` | Rewrites Apache to `$PORT`, links storage to the volume, migrates, seeds once |
 | `docker/apache-demo.conf` | Serves `public/` with a front-controller fallback |
 | `railway.json` | Dockerfile builder, `/up` health check, restart on failure |
+| `.github/workflows/laravel.yml` | On every pull request, builds this image, boots it on a scratch `/data` volume and asserts `/up`, the storefront, a built asset and a demo photo respond |
 
 ## 1. Create the service
 
