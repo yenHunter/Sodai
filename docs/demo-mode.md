@@ -83,9 +83,40 @@ and changes nothing; that is fine.
 `demo:seed` and its undo `demo:clear` refuse to run under `APP_ENV=production` unless
 `DEMO_MODE=true`, which is why the demo `.env` above sets it. Seeding also requires
 `SEED_DEMO_PASSWORD` outside `local`/`development`/`testing`, because the built-in demo
-password would otherwise be a live super-admin account. Resetting the demo means throwing
-the file away and repeating those four commands; a scheduled reset command is tracked in the
-roadmap.
+password would otherwise be a live super-admin account.
+
+## Nightly reset
+
+Visitors change the demo on purpose — they rename products, empty stock, cancel orders,
+delete the demo customer. `demo:reset` undoes that in one step:
+
+```bash
+php artisan demo:reset --force    # clear, reseed, then check the result
+php artisan demo:reset --dry-run  # what would be replaced, without touching anything
+```
+
+It runs `demo:clear` and `demo:seed` in the only order that works, then counts the seeded
+products, orders and customers and looks for the demo admin. A reset that cleared the
+volume but failed to reseed exits non-zero, so a broken night is not mistaken for a fresh
+demo. Like the two commands it wraps, it does nothing unless `DEMO_MODE=true`.
+
+`routes/console.php` schedules it daily at 03:00 app time (`APP_TIMEZONE`, UTC by default)
+with a 30-minute overlap lock. Laravel's scheduler still needs a caller every minute —
+`docker/entrypoint.sh` starts `php artisan schedule:work` for the demo container, and any
+other host can use cron:
+
+```
+* * * * * cd /path/to/sodai && php artisan schedule:run >> /dev/null 2>&1
+```
+
+`php artisan schedule:list` shows the `demo:reset` entry. The morning after, the run leaves
+its own line in the log — `Demo reset complete: 8 products, 14 orders, 6 customers, and the
+demo admin account.` With the demo's `LOG_CHANNEL=stderr` that line is in the platform log
+rather than on disk.
+
+Visitor-created rows survive a reset: accounts a visitor registers, the orders they place
+and their contact messages are left as they are. Only the rows the seeder owns are rebuilt.
+A reset also takes about a second, during which the storefront can briefly look empty.
 
 Never point `DB_DATABASE` at an existing shop's database, and never run `demo:seed` against
 one.

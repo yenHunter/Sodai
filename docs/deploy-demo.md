@@ -63,8 +63,10 @@ service redeploy. Laravel builds asset and link URLs from `APP_URL`; leaving it 
 4. `config:cache` and `view:cache` (routes are left uncached: `routes/web.php` still
    holds closure routes).
 5. `migrate --force`, then seeds the demo catalog **only** when the volume's `products`
-   table is empty. Later deploys leave visitor changes alone.
-6. Starts Apache on `$PORT`.
+   table is empty. Later deploys leave visitor changes alone; the nightly reset is what
+   undoes them (step 6).
+6. Starts `php artisan schedule:work` as `www-data` — the nightly `demo:reset` — then Apache
+   on `$PORT`.
 
 Emails — order confirmations, password resets — are written to the deployment log, not
 sent. In Railway open **Deployments → View Logs** and look for `Order Confirmation`.
@@ -92,15 +94,20 @@ what Railway's health check polls.
 
 ## 6. Resetting the demo
 
-Until the nightly reset lands (plan day 11), reset by hand from the Railway shell:
+The container's scheduler resets the demo every night at 03:00 app time, so a visitor who
+renamed a product or emptied its stock is undone without anyone watching. The demo accounts
+come back with the password from `SEED_DEMO_PASSWORD`.
+
+Reset by hand from the Railway shell when you do not want to wait for 03:00:
 
 ```bash
-php artisan demo:clear --force   # removes demo rows and copied demo photos only
-php artisan demo:seed --force    # rebuilds the catalog on the same volume
+php artisan demo:reset --force    # demo:clear, then demo:seed, then a completeness check
+php artisan demo:reset --dry-run  # what would be replaced
 ```
 
-Both commands refuse anything but `DEMO_MODE` deployments, and `demo:clear` never
-deletes a real record or a setting a shop has changed. To start from a clean database
+The reset and the two commands it wraps refuse anything but `DEMO_MODE` deployments, and
+`demo:clear` never deletes a real record or a setting a shop has changed. A reset takes
+about a second; the storefront can look empty while it runs. To start from a clean database
 instead, delete `/data/demo.sqlite` and redeploy; the volume is re-seeded on boot.
 
 ## Limitations

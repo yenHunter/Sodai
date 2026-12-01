@@ -292,8 +292,8 @@ tests/Feature/                  # Module-level test suites
 
 - [`docs/queue-operations.md`](docs/queue-operations.md) — workers, retries, and the
   scheduled queue and failure alerts
-- [`docs/demo-mode.md`](docs/demo-mode.md) — running a public demo that cannot send real
-  email
+- [`docs/demo-mode.md`](docs/demo-mode.md) — running a public demo: no real email, a
+  write guard, and a nightly reset
 - [`docs/deploy-demo.md`](docs/deploy-demo.md) — the Railway demo deployment (Dockerfile,
   volume, variables, verification)
 - [`deploy/supervisor/sodai-queue-worker.conf`](deploy/supervisor/sodai-queue-worker.conf) —
