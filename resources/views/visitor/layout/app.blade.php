@@ -8,6 +8,8 @@
 
  <body class="{{ $bodyClass }}">
 
+     @include('partials.demo-notice')
+
      <div id="ec-overlay">
          <div class="ec-ellipsis">
              <div></div>

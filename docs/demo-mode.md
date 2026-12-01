@@ -46,6 +46,13 @@ SESSION_SECURE_COOKIE=true
 
 # The seeded demo accounts get this password instead of the built-in one.
 SEED_DEMO_PASSWORD=change-me-before-publishing
+
+# Printed on the notice bar so visitors can sign in without the README.
+DEMO_CREDENTIALS_PASSWORD=change-me-before-publishing
+
+# Optional: the bar's wording, and the admin-write ceiling per IP per minute.
+DEMO_NOTICE="Demo data — reset regularly."
+DEMO_WRITE_LIMIT=30
 ```
 
 `APP_ENV=production` is deliberate: it turns off debug pages and enables HSTS from
@@ -83,6 +90,43 @@ roadmap.
 Never point `DB_DATABASE` at an existing shop's database, and never run `demo:seed` against
 one.
 
+## Safety for a public demo
+
+Sharing a URL means strangers will poke the admin panel. Three things keep that harmless.
+
+**The notice.** Every storefront and admin page carries a bar that says the data is a demo
+and prints the seeded accounts. It reads `DEMO_NOTICE` and the three `DEMO_*` credential
+variables above; the password is only printed when `DEMO_CREDENTIALS_PASSWORD` is set, so a
+deployment that has not published one shows the accounts but no password.
+
+**The write guard.** `App\Http\Middleware\DemoGuard` runs on the authenticated admin routes
+while `DEMO_MODE` is on. It refuses:
+
+| Refused | Why |
+| --- | --- |
+| every `DELETE` (products, orders, customers, brands, coupons, banners, roles, admins, images, 2FA) | one visitor should not empty the catalog for the next one |
+| settings screens (`admin.settings.*`) | the demo's company, tax, invoice and payment copy is what visitors came to look at |
+| roles and permissions (`admin.users.roles.*`) | a wrong role can lock everyone out of the demo |
+| admin accounts and the shared profile (`admin.users.store`, `update`, `toggle-status`, `profile.update`, `profile.password`) | changing the demo password locks everyone else out |
+| two-factor enable/disable | same: the next visitor could not sign in |
+| CMS page edits and CSV import | open text and bulk writes are the two ways a demo turns into a spam host |
+| failed-job retries | no visitor needs to replay the demo's queue |
+
+Ordinary work still works, and is the part worth demonstrating: editing products and
+variants, moving an order through its statuses, cancelling one, approving reviews, creating
+coupons, placing a storefront order. Blocked requests redirect back with an error message
+(or answer `403` to JSON requests); the write never reaches a controller.
+
+**The write ceiling.** Signed-in writes are capped per IP per minute by `DEMO_WRITE_LIMIT`
+(30 by default). Over the cap the request is refused with the same error message (`429` for
+JSON). The public storefront routes have their own limits already: contact 5/min, checkout
+20/min, cart 60/min, sign-in and password resets 10/min, reviews 10/min, all defined with
+`throttle:` in `routes/visitor.php`.
+
+All of this is off unless `DEMO_MODE=true`; a normal deployment keeps its usual permissions.
+`tests/Feature/DemoSafetyTest.php` pins the notice, the credentials fallback, the refused
+delete and settings write, the allowed edit, and the per-IP cap.
+
 ## Demo credentials
 
 | Account | Email | Password |
@@ -90,8 +134,9 @@ one.
 | Super admin | `demo-admin@example.com` | value of `SEED_DEMO_PASSWORD` (or `Demo#12345` locally) |
 | Customer | `demo-customer@example.com` | same |
 
-The demo seeder gives the admin the `super-admin` role, so do not treat the demo database
-as containing anything private — and do not carry real customer rows into it.
+The demo seeder gives the admin the `super-admin` role — the write guard above, not a
+permission, is what stops a visitor destroying the demo. Do not treat the demo database as
+containing anything private, and do not carry real customer rows into it.
 
 ## No real payment provider
 

@@ -17,6 +17,8 @@
 
 <body @yield("body_attribute")>
 
+    @include('partials.demo-notice', ['showLockedMessage' => true])
+
     @yield("content")
 
     @yield("scripts")

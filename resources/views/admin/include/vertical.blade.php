@@ -18,6 +18,8 @@
         @include("admin.include.partials.sidenav")
 
         <div class="content-page">
+            @include('partials.demo-notice', ['showLockedMessage' => true])
+
             <div class="container-fluid">
 
                 @yield("content")

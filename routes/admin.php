@@ -46,7 +46,7 @@ Route::middleware('guest:admin')->group(function () {
 });
 
 // Authenticated
-Route::middleware(['auth.admin', 'prevent.back.history'])->group(function () {
+Route::middleware(['auth.admin', 'prevent.back.history', 'demo.guard'])->group(function () {
 
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');

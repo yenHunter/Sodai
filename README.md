@@ -290,8 +290,8 @@ tests/Feature/                  # Module-level test suites
 
 - [`docs/queue-operations.md`](docs/queue-operations.md) — workers, retries, and the
   scheduled queue and failure alerts
-- [`docs/demo-mode.md`](docs/demo-mode.md) — running a public demo that cannot send real
-  email
+- [`docs/demo-mode.md`](docs/demo-mode.md) — running a public demo: no real email, plus a
+  notice bar and a write guard so visitors cannot delete the catalog
 - [`deploy/supervisor/sodai-queue-worker.conf`](deploy/supervisor/sodai-queue-worker.conf) —
   production queue worker program
 - [`.github/project-instructions.md`](.github/project-instructions.md) — what is built
