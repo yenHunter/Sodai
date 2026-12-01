@@ -179,15 +179,30 @@ jobs:
             exit 1
           fi
 
-          css=$(grep -o '/build/assets/[A-Za-z0-9._-]*\.css' "$home" | head -n 1 || true)
-          if [ -z "$css" ]; then
-            echo "::error::the homepage referenced no built stylesheet; the Vite build did not reach the image"
+          # The theme stylesheet the page links has to load, and the Vite build
+          # has to be in the image; Apache serves both straight from disk.
+          sheet=$(grep -o 'href="[^"]*\.css"' "$home" | head -n 1 | sed 's/^href="//; s/"$//' || true)
+          if [ -z "$sheet" ]; then
+            echo "::error::the homepage linked no stylesheet"
             exit 1
           fi
-          code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}${css}")
-          echo "${css} -> ${code}"
+          case "$sheet" in
+            http*) url="$sheet" ;;
+            /*) url="http://127.0.0.1:${PORT}${sheet}" ;;
+            *) url="http://127.0.0.1:${PORT}/${sheet}" ;;
+          esac
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+          echo "stylesheet ${sheet} -> ${code}"
           if [ "$code" != "200" ]; then
-            echo "::error::${css} answered ${code}"
+            echo "::error::the storefront stylesheet answered ${code}"
+            exit 1
+          fi
+
+          entry=$(docker exec "$CONTAINER" php -r '$m = json_decode(file_get_contents("public/build/manifest.json"), true); foreach ($m as $e) { if (! empty($e["isEntry"]) && str_ends_with($e["file"] ?? "", ".js")) { echo "build/".$e["file"]; return; } }')
+          code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/${entry}")
+          echo "/${entry} -> ${code}"
+          if [ "$code" != "200" ]; then
+            echo "::error::the built entry point ${entry} is missing from the image"
             exit 1
           fi
 
