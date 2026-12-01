@@ -17,9 +17,11 @@ RUN npm run build
 FROM php:8.3-apache
 
 # GD (Intervention Image / WebP), zip (CSV exports), SQLite, opcache.
+# pdo_sqlite links against the system SQLite, so it needs the headers too.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev libzip-dev unzip \
+        libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev libzip-dev \
+        libsqlite3-dev unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd zip pdo_sqlite exif opcache \
     && rm -rf /var/lib/apt/lists/*
