@@ -32,11 +32,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // Global middleware - applies to all requests
         $middleware->append(SecurityHeaders::class);
 
-        // The public demo runs behind Railway's edge proxy, which terminates
-        // TLS. Without this the app builds http:// asset URLs and sets
-        // non-secure cookies on an https:// page.
-        $middleware->trustProxies(at: '*');
-
         // Named middleware aliases
         $middleware->alias([
             'guest' => RedirectIfAuthenticated::class,
