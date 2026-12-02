@@ -21,7 +21,7 @@ class ContactRequest extends FormRequest
             'phone' => ['required', 'string', 'max:30'],
             'message' => ['required', 'string', 'min:10', 'max:5000'],
             'g-recaptcha-response' => [
-                'required',
+                ReCaptcha::required(),
                 new ReCaptcha(
                     threshold: config('services.recaptcha.threshold', 0.5),
                     action: 'customer_contact',

@@ -177,8 +177,9 @@ checkout cannot charge anyone. Adding a gateway is on the roadmap; whoever does 
 have to gate it behind demo mode the same way mail is gated.
 
 The only third-party request the app can make is reCAPTCHA verification, which uses
-`RECAPTCHA_SITE_KEY`/`RECAPTCHA_SECRET_KEY`. Leave them unset unless you want the challenge;
-the verification is skipped when no secret is configured.
+`RECAPTCHA_SITE_KEY`/`RECAPTCHA_SECRET_KEY`. A local checkout with `APP_DEBUG=true` skips
+the check, but this demo runs with `APP_ENV=production`, so set both keys: without them the
+sign-in, registration, password-reset and contact forms reject a missing token.
 
 ## Checking a deployment
 

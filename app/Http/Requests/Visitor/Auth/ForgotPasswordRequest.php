@@ -19,7 +19,7 @@ class ForgotPasswordRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email', 'max:255'],
             'g-recaptcha-response' => [
-                'required',
+                ReCaptcha::required(),
                 new ReCaptcha(
                     threshold: config('services.recaptcha.threshold', 0.5),
                     action: 'customer_forgot_password',

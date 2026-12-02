@@ -46,6 +46,11 @@ refuses to start with a readable message.
 
 `QUEUE_CONNECTION` and `MAIL_MAILER` do not need setting: demo mode forces both.
 
+Add `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` too. `APP_ENV=production` does not skip
+the reCAPTCHA check, so without a v3 key pair for the domain in step 3 the sign-in,
+registration, password-reset and contact forms reject every submission (see the
+[troubleshooting table](../README.md#troubleshooting)).
+
 ## 3. Generate the domain, then fix `APP_URL`
 
 **Settings → Networking → Generate Domain**, copy the URL into `APP_URL`, and let the

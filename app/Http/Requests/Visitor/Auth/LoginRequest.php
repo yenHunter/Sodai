@@ -21,7 +21,7 @@ class LoginRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:6'],
             'g-recaptcha-response' => [
-                'required',
+                ReCaptcha::required(),
                 new ReCaptcha(
                     threshold: config('services.recaptcha.threshold', 0.5),
                     action: 'customer_login',

@@ -6,6 +6,8 @@ use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\RequiredIf;
 
 class ReCaptcha implements ValidationRule
 {
@@ -17,13 +19,32 @@ class ReCaptcha implements ValidationRule
         private string $action = 'login',
     ) {}
 
+    /**
+     * Verification is skipped in local debug, where the Google script is not
+     * configured on a fresh checkout.
+     */
+    public static function isSkipped(): bool
+    {
+        return config('app.env') === 'local' && (bool) config('app.debug');
+    }
+
+    /**
+     * Require the token exactly where validate() would check it, so a local
+     * checkout can sign in without reCAPTCHA keys while every other
+     * environment still rejects a missing token.
+     */
+    public static function required(): RequiredIf
+    {
+        return Rule::requiredIf(fn () => ! self::isSkipped());
+    }
+
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! app()->isProduction()) {
             Log::debug('ReCaptcha response', $response ?? []);
         }
         // Remove this block once you have valid production keys
-        if (config('app.env') === 'local' && config('app.debug')) {
+        if (self::isSkipped()) {
             Log::info('reCAPTCHA: Skipped in development mode');
 
             return;

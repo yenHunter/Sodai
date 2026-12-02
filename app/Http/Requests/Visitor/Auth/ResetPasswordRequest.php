@@ -25,7 +25,7 @@ class ResetPasswordRequest extends FormRequest
                 Password::min(8)->mixedCase()->numbers(),
             ],
             'g-recaptcha-response' => [
-                'required',
+                ReCaptcha::required(),
                 new ReCaptcha(
                     threshold: config('services.recaptcha.threshold', 0.5),
                     action: 'customer_reset_password',
