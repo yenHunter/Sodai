@@ -290,6 +290,8 @@ tests/Feature/                  # Module-level test suites
 
 ## Documentation
 
+- [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
+  storefront, admin, both auth guards, services, database, queue, scheduler and mail
 - [`docs/queue-operations.md`](docs/queue-operations.md) — workers, retries, and the
   scheduled queue and failure alerts
 - [`docs/demo-mode.md`](docs/demo-mode.md) — running a public demo: no real email, a
