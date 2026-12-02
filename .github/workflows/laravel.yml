@@ -228,13 +228,19 @@ jobs:
         run: |
           set -euo pipefail
 
-          if ! docker logs "$CONTAINER" 2>&1 | grep -q 'scheduler running'; then
+          # Capture first, grep second. `docker logs | grep -q` stops grep at the
+          # first match, which kills the writer with SIGPIPE (141); with pipefail
+          # that fails the step even though the match was found.
+          docker logs "$CONTAINER" > demo.log 2>&1 || true
+
+          if ! grep -q 'scheduler running' demo.log; then
             echo "::error::the entrypoint's scheduler did not stay alive, so the demo would never reset"
-            docker logs "$CONTAINER" 2>&1 | tail -n 50 || true
+            tail -n 50 demo.log || true
             exit 1
           fi
 
-          docker exec "$CONTAINER" php artisan schedule:list | grep -q 'demo:reset'
+          docker exec "$CONTAINER" php artisan schedule:list > schedule-list.txt
+          grep -q 'demo:reset' schedule-list.txt
 
       # A redeploy keeps the volume and must not re-seed over visitor changes.
       - name: Reboot on the same volume without reseeding
@@ -259,9 +265,12 @@ jobs:
             exit 1
           fi
 
-          if ! docker logs "$CONTAINER" 2>&1 | grep -q 'catalog already seeded'; then
+          # Same SIGPIPE trap as the scheduler check above: capture, then grep.
+          docker logs "$CONTAINER" > redeploy.log 2>&1 || true
+
+          if ! grep -q 'catalog already seeded' redeploy.log; then
             echo "::error::the second boot reseeded the catalog instead of reusing the volume"
-            docker logs "$CONTAINER" || true
+            tail -n 50 redeploy.log || true
             exit 1
           fi
 
