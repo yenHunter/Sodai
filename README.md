@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Open-source Laravel 13 e-commerce platform: a customer storefront and a
-  permission-gated admin panel around a variant-based catalog, covered by 459 tests.</strong>
+  permission-gated admin panel around a variant-based catalog, covered by 484 tests.</strong>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap" alt="Bootstrap">
   <img src="https://img.shields.io/badge/Vite-7.x-646CFF?logo=vite" alt="Vite">
   <a href="https://github.com/yenHunter/Sodai/actions/workflows/laravel.yml"><img src="https://github.com/yenHunter/Sodai/actions/workflows/laravel.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/tests-459%20passing-2ea44f" alt="459 tests passing">
+  <img src="https://img.shields.io/badge/tests-484%20passing-2ea44f" alt="484 tests passing">
 </p>
 
 <p align="center">
@@ -275,15 +275,16 @@ content.
 ## Testing
 
 ```bash
-composer test                      # 459 tests, 1,899 assertions
+composer test                      # 484 tests, 1,975 assertions
 php artisan test --filter=ProductModuleTest
 ```
 
 Tests run against in-memory SQLite, so no database setup is needed. The feature suites
 cover permissions and validation edges as well as business rules (stock locking, coupon
 eligibility, refund balances, report window anchoring); the unit suites cover pure
-services. Every pull request runs five GitHub Actions jobs: Pint style, asset build,
-the PHP 8.3 test suite, a Playwright browser run, and a blocking `composer audit`.
+services. Every pull request runs six GitHub Actions jobs: Pint style, asset build,
+the PHP 8.3 test suite, a Playwright browser run, a blocking `composer audit`, and a
+Docker image build that boots the container and checks it serves.
 
 ## Troubleshooting
 
