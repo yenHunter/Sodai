@@ -352,6 +352,8 @@ tests/Feature/                  # Module-level test suites
 
 - [`docs/case-study.md`](docs/case-study.md) — the long-form case study: the problem,
   the architecture, the tradeoffs, the security decisions and the test strategy
+- [`docs/articles/variant-modeling.md`](docs/articles/variant-modeling.md) — how the variant
+  graph is modelled: the five tables, the merge key, the cached aggregates and the lessons
 - [`docs/publishing.md`](docs/publishing.md) — where the case study is published and the
   copy used for each cross-post
 - [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
