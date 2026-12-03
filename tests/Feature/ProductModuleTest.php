@@ -83,6 +83,38 @@ class ProductModuleTest extends TestCase
         });
     }
 
+    public function test_admin_listing_shows_the_default_variant_sku_and_the_real_variant_count(): void
+    {
+        $admin = $this->createAdminWithPermissions(['product.view']);
+        $product = Product::factory()->create(['name' => 'Sku Row Product']);
+
+        $default = $product->variants()->firstOrFail();
+        $default->update(['sku' => 'SOD-ROW-DEFAULT']);
+
+        $second = ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'sku' => 'SOD-ROW-SECOND',
+            'is_default' => false,
+        ]);
+
+        $default->optionValues()->attach($this->optionValue('Color', 'Sage')->id);
+        $second->optionValues()->attach($this->optionValue('Color', 'Clay')->id);
+        $product->refreshPriceAndStockCache();
+
+        $response = $this->actingAsAdmin($admin)
+            ->get(route('admin.ecommerce.product.index'));
+
+        $response->assertOk();
+
+        // The products table has no sku column: the row has to read the default
+        // variant's, not $product->sku (which is always null).
+        $response->assertSee('SOD-ROW-DEFAULT');
+
+        // The count comes from products.variant_count, not an unselected
+        // variants_count, so a two-variant product says "2 variants".
+        $response->assertSee('2 variants', false);
+    }
+
     private function optionValue(string $option, string $value): ProductOptionValue
     {
         $model = ProductOption::firstOrCreate(
