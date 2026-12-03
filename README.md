@@ -34,11 +34,11 @@
 
 <p align="center">
   <img src="docs/screenshots/demo.gif" width="880"
-    alt="Choosing a product variant, checking out and finding the order in the admin panel">
+    alt="Choosing a product variant, checking out, seeing the order confirmation and finding the order in the admin panel">
 </p>
 
-<p align="center"><sub>Storefront → product variant → cart → checkout → the same order in the admin
-panel, recorded from the seeded demo catalog.</sub></p>
+<p align="center"><sub>Storefront → product variant → cart → checkout → the order confirmation → the same
+order in the admin panel, recorded from the seeded demo catalog.</sub></p>
 
 **Live demo:** hosted on Railway from the seeded demo catalog — deployment notes in
 [`docs/deploy-demo.md`](docs/deploy-demo.md). The public URL is added here once the first
