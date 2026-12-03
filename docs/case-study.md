@@ -27,8 +27,7 @@ I had two goals, and only one of them was "build a shop".
 The first was to practise the decisions that a tutorial hides behind a `php artisan
 make:model -mcr`. Inventory that can run out between "add to cart" and "place order".
 Guest checkout that has to create an account without ever emailing a stranger's address by
-accident. An admin panel where the sidebar, the buttons and the routes all agree about who
-may do what. A test suite that fails when a business rule breaks, not when a page returns
+accident. An admin panel where the buttons and the routes agree about who may do what. A test suite that fails when a business rule breaks, not when a page returns
 a 500.
 
 The second was to have something concrete to point at when discussing those decisions,
@@ -152,10 +151,10 @@ A dead worker is indistinguishable from a working shop until someone notices the
 it with myself. The alternative — five role checks like `canManageOrders` — is less code
 and less ceremony.
 
-The reason for granularity is the UI: `routes/admin.php`, the sidebar and the individual
-buttons all read the same permission strings, so a support user who may update an order's
-status but not delete it sees exactly those controls. Coarse flags put that decision in a
-Blade template, where it drifts.
+The reason for granularity is the UI: `routes/admin.php` and the individual buttons read the
+same permission strings, so a support user who may update an order's status but not delete it
+sees exactly those controls. Coarse flags put that decision in a Blade template, where it
+drifts.
 
 ## Security decisions, and one I would change
 
@@ -242,6 +241,10 @@ regression.
   production deployment needs those replaced.
 - **Cash On Delivery only.** Checkout is complete, but the payment step is deliberately out
   of scope for a portfolio project with synthetic data.
+- **The admin sidebar is not permission-gated.** Every menu item renders for every admin; the
+  93 `@admincan` blocks gate the buttons, but a support user discovers what they cannot open
+  by clicking it and getting a 403. Gating the navigation from the same permission strings is
+  on the list.
 
 ## What I would do differently
 

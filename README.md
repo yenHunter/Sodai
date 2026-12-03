@@ -354,6 +354,8 @@ tests/Feature/                  # Module-level test suites
   the architecture, the tradeoffs, the security decisions and the test strategy
 - [`docs/articles/variant-modeling.md`](docs/articles/variant-modeling.md) — how the variant
   graph is modelled: the five tables, the merge key, the cached aggregates and the lessons
+- [`docs/articles/rbac.md`](docs/articles/rbac.md) — the permission model: 65 permissions in
+  19 groups over 5 roles, enforced on the route and mirrored in the buttons
 - [`docs/publishing.md`](docs/publishing.md) — where the case study is published and the
   copy used for each cross-post
 - [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
