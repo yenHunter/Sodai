@@ -349,6 +349,8 @@ tests/Feature/                  # Module-level test suites
 
 ## Documentation
 
+- [`docs/case-study.md`](docs/case-study.md) — the long-form case study: the problem,
+  the architecture, the tradeoffs, the security decisions and the test strategy
 - [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
   storefront, admin, both auth guards, services, database, queue, scheduler and mail
 - [`docs/queue-operations.md`](docs/queue-operations.md) — workers, retries, and the
