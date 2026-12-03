@@ -279,3 +279,14 @@ pending review to moderate.
 
 If any of the tradeoffs above are ones you would have made differently, I would like to
 hear it — that is the part of building in public that is actually useful.
+
+## About the author
+
+I'm **Firoz Ebna Jobaier**, a PHP and Laravel developer. Sodai is the project I point at
+when I want to talk about service layers, database transactions and permission checks
+instead of adjectives — and building it taught me more about the unglamorous half of a shop
+than any tutorial did.
+
+- **Repository:** [github.com/yenHunter/Sodai](https://github.com/yenHunter/Sodai)
+- **GitHub:** [@yenHunter](https://github.com/yenHunter)
+- **LinkedIn:** [firoz-ebna-jobaier](https://www.linkedin.com/in/firoz-ebna-jobaier)
