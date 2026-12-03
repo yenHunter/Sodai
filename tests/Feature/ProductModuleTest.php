@@ -5,8 +5,13 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductOption;
+use App\Models\ProductOptionValue;
+use App\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 use Tests\Traits\AdminTestHelpers;
 
@@ -34,6 +39,61 @@ class ProductModuleTest extends TestCase
         $this->assertNotNull($product->getKey());
         $this->assertArrayNotHasKey('sku', $product->getAttributes());
         $this->assertNotContains('sku', (new Product)->getFillable());
+    }
+
+    public function test_admin_listing_reads_the_cached_variant_count_from_the_query(): void
+    {
+        $admin = $this->createAdminWithPermissions(['product.view']);
+        $product = Product::factory()->create(['name' => 'Variant Cached Product']);
+
+        $default = $product->variants()->firstOrFail();
+        $second = ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'is_default' => false,
+        ]);
+
+        $default->optionValues()->attach($this->optionValue('Color', 'Sage')->id);
+        $second->optionValues()->attach($this->optionValue('Color', 'Clay')->id);
+        $product->refreshPriceAndStockCache();
+
+        $response = $this->actingAsAdmin($admin)
+            ->get(route('admin.ecommerce.product.index'));
+
+        $response->assertOk();
+        $response->assertSee('Variant Cached Product');
+
+        // The index builds its rows with an explicit select(), so the cached
+        // count has to be selected there. Without the column the accessor falls
+        // back to a query and the page still looks right — this is the check
+        // that notices.
+        $response->assertViewHas('products', function ($products) use ($product): bool {
+            $row = $products->firstWhere('id', $product->id);
+            $this->assertNotNull($row);
+
+            $this->assertArrayHasKey('variant_count', $row->getAttributes());
+            $this->assertSame(2, $row->variant_count);
+
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+
+            $this->assertTrue($row->has_variants);
+            $this->assertCount(0, DB::getQueryLog());
+
+            return true;
+        });
+    }
+
+    private function optionValue(string $option, string $value): ProductOptionValue
+    {
+        $model = ProductOption::firstOrCreate(
+            ['slug' => Str::slug($option)],
+            ['name' => $option]
+        );
+
+        return ProductOptionValue::firstOrCreate(
+            ['product_option_id' => $model->id, 'slug' => Str::slug($value)],
+            ['value' => $value]
+        );
     }
 
     public function test_admin_can_view_product_index(): void
