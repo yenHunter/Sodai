@@ -14,12 +14,55 @@ use Illuminate\Support\Facades\Log;
  * queue is forced to sync. Guests can still exercise registration, password
  * reset and guest checkout — the messages are written to the log instead of
  * being delivered.
+ *
+ * The same flag drives the notice bar and the admin write guard (see
+ * App\Http\Middleware\DemoGuard); this class owns the configuration they read.
  */
 final class DemoEnvironment
 {
     public static function enabled(): bool
     {
         return (bool) config('demo.enabled', false);
+    }
+
+    /**
+     * The sentence the demo notice bar leads with, or null when there is
+     * nothing to say (demo mode off, or DEMO_NOTICE set to an empty string).
+     */
+    public static function notice(): ?string
+    {
+        if (! self::enabled()) {
+            return null;
+        }
+
+        $notice = trim((string) config('demo.notice', ''));
+
+        return $notice === '' ? null : $notice;
+    }
+
+    /**
+     * The seeded accounts offered next to the notice. The password stays null
+     * unless the deployment published one with DEMO_CREDENTIALS_PASSWORD.
+     *
+     * @return array{admin: string, customer: string, password: string|null}
+     */
+    public static function credentials(): array
+    {
+        $password = trim((string) config('demo.credentials.password', ''));
+
+        return [
+            'admin' => (string) config('demo.credentials.admin_email', ''),
+            'customer' => (string) config('demo.credentials.customer_email', ''),
+            'password' => $password === '' ? null : $password,
+        ];
+    }
+
+    /**
+     * Admin writes a single IP may make per minute while the demo is public.
+     */
+    public static function writeLimit(): int
+    {
+        return max(1, (int) config('demo.write_limit', 30));
     }
 
     public static function enforce(): void

@@ -25,6 +25,15 @@ Schedule::command('queue:alert-failed-jobs')
     ->everyTenMinutes()
     ->withoutOverlapping();
 
+// ── Nightly demo reset ──
+// A public demo is edited by every visitor: renamed products, emptied stock,
+// orders left cancelled. demo:reset clears the seeded rows, rebuilds them and
+// checks the result. The command is a no-op unless DEMO_MODE=true, so a normal
+// shop's schedule carries this entry without ever acting on it.
+Schedule::command('demo:reset --force')
+    ->dailyAt('03:00')
+    ->withoutOverlapping(30);
+
 // ── Monthly sales summary ──
 // Same pattern: the command checks monthly_sales_summary_enabled in settings.
 // On the 1st at 08:00, covering the previous calendar month.

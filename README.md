@@ -24,12 +24,21 @@
   <a href="#highlights">Features</a> ·
   <a href="#why-sodai">Why Sodai?</a> ·
   <a href="#tech-stack">Tech stack</a> ·
-  <a href="#documentation">Documentation</a>
+  <a href="#documentation">Documentation</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
 <p align="center">
   <img src="docs/screenshots/storefront-home.png" alt="Sodai storefront homepage" width="880">
 </p>
+
+<p align="center">
+  <img src="docs/screenshots/demo.gif" width="880"
+    alt="Choosing a product variant, checking out, seeing the order confirmation and finding the order in the admin panel">
+</p>
+
+<p align="center"><sub>Storefront → product variant → cart → checkout → the order confirmation → the same
+order in the admin panel, recorded from the seeded demo catalog.</sub></p>
 
 **Live demo:** hosted on Railway from the seeded demo catalog — deployment notes in
 [`docs/deploy-demo.md`](docs/deploy-demo.md). The public URL is added here once the first
@@ -58,7 +67,8 @@ updated breakdown of what is built versus planned.
 
 ## Quick start
 
-Requirements: PHP 8.3+, Composer 2, Node 20+, and a database (SQLite by default).
+Requirements: PHP 8.3+ (with `pdo_sqlite`, `gd`, `mbstring` and `fileinfo`), Composer 2,
+Node 20+, and a database (SQLite by default).
 
 ```bash
 git clone https://github.com/yenHunter/Sodai.git
@@ -70,7 +80,10 @@ composer run dev            # server + queue listener + logs + Vite
 ```
 
 `composer run setup` expands to `composer install`, `.env` creation, `key:generate`,
-`migrate --force`, `npm install`, and `npm run build`. The step-by-step equivalent:
+`migrate --force`, `npm install`, and `npm run build`. It takes a few minutes on a cold
+cache and is safe to re-run. `composer run dev` also tails logs with Pail, which needs the
+`pcntl` extension — on Windows run its three commands directly, as described in
+[Troubleshooting](#troubleshooting). The step-by-step equivalent:
 
 ```bash
 composer install
@@ -272,6 +285,52 @@ eligibility, refund balances, report window anchoring); the unit suites cover pu
 services. Every pull request runs five GitHub Actions jobs: Pint style, asset build,
 the PHP 8.3 test suite, a Playwright browser run, and a blocking `composer audit`.
 
+## Troubleshooting
+
+Setup is exercised from a fresh clone with the commands above. Each line of the
+step-by-step block runs on its own, so re-running the one that failed is safe; the notes
+below cover the failures that depend on the operating system.
+
+| Symptom | Cause and fix |
+|---|---|
+| `No application encryption key has been specified` | `.env` exists but is unkeyed: `php artisan key:generate` |
+| `Vite manifest not found at .../public/build/manifest.json` | Assets were never built: `npm install && npm run build` |
+| Product and order images 404 under `/storage/...` | The public symlink is missing: `php artisan storage:link` |
+| `419 Page Expired` when submitting a form | The session or CSRF token expired: reload the page and retry. With `SESSION_DRIVER=database`, a missing session table also does it — run `php artisan migrate` |
+| `reCAPTCHA verification failed` at sign-in, registration, password reset or contact | Only `local` + `APP_DEBUG=true` skips the check; elsewhere set `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` |
+| `Failed to listen on 127.0.0.1:8000` | Another process owns the port: `php artisan serve --port=8080` |
+| A confirmation email never arrives | Mail is queued (`QUEUE_CONNECTION=database`): `composer run dev` runs a listener, or use `php artisan queue:work` |
+| `composer install` is killed mid-run on a slow connection | Composer's process timeout, raised to 900 s in `composer.json`; `COMPOSER_PROCESS_TIMEOUT=0 composer run setup` removes it |
+
+**Windows** (Git Bash, WSL or PowerShell)
+
+- The step-by-step block uses `cp`; in PowerShell it is `copy .env.example .env`.
+- `storage:link` needs the right to create a symlink: turn on **Settings → System → For
+  developers → Developer Mode**, or run the shell as administrator. Otherwise PHP reports
+  `symlink(): Cannot create symlink, error code(1314)`.
+- `composer run dev` stops the moment it starts: it tails logs with `php artisan pail`, and
+  Pail needs the `pcntl` extension, which PHP does not build on Windows. Run the commands
+  it wraps in three terminals — `php artisan serve`, `php artisan queue:listen --tries=1`
+  and `npm run dev` — and read the log with `Get-Content storage/logs/laravel.log -Wait`.
+- `php` or `composer` "is not recognized": add both to `PATH`, or use Laragon/Herd, which
+  ship them — the commands are the same once the binaries resolve.
+
+**macOS**
+
+- `brew install php@8.3` includes `pdo_sqlite`, `gd`, `mbstring` and `fileinfo`; confirm with
+  `php -m`, and `brew link --overwrite php@8.3` if `php -v` still shows another version.
+- Node 20+ via `brew install node` or `nvm install 20`; Vite 7 refuses older versions.
+- After moving or renaming the checkout, `storage:link` says the link already exists:
+  delete `public/storage` and run it again.
+
+**Linux** (Debian/Ubuntu)
+
+- `sudo apt install php8.3-cli php8.3-sqlite3 php8.3-gd php8.3-mbstring php8.3-xml php8.3-curl php8.3-zip`
+- The PHP or web-server user needs to write `storage/` and `bootstrap/cache/`:
+  `chmod -R ug+rwx storage bootstrap/cache`, or `chown` them to that user.
+- The distribution Node is usually older than Vite 7 requires; use NodeSource or
+  `nvm install 20`.
+
 ## Project Structure Highlights
 
 ```
@@ -290,10 +349,12 @@ tests/Feature/                  # Module-level test suites
 
 ## Documentation
 
+- [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
+  storefront, admin, both auth guards, services, database, queue, scheduler and mail
 - [`docs/queue-operations.md`](docs/queue-operations.md) — workers, retries, and the
   scheduled queue and failure alerts
-- [`docs/demo-mode.md`](docs/demo-mode.md) — running a public demo that cannot send real
-  email
+- [`docs/demo-mode.md`](docs/demo-mode.md) — running a public demo: no real email, a
+  write guard, and a nightly reset
 - [`docs/deploy-demo.md`](docs/deploy-demo.md) — the Railway demo deployment (Dockerfile,
   volume, variables, verification)
 - [`deploy/supervisor/sodai-queue-worker.conf`](deploy/supervisor/sodai-queue-worker.conf) —

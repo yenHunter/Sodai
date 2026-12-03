@@ -46,6 +46,13 @@ SESSION_SECURE_COOKIE=true
 
 # The seeded demo accounts get this password instead of the built-in one.
 SEED_DEMO_PASSWORD=change-me-before-publishing
+
+# Printed on the notice bar so visitors can sign in without the README.
+DEMO_CREDENTIALS_PASSWORD=change-me-before-publishing
+
+# Optional: the bar's wording, and the admin-write ceiling per IP per minute.
+DEMO_NOTICE="Demo data — reset regularly."
+DEMO_WRITE_LIMIT=30
 ```
 
 `APP_ENV=production` is deliberate: it turns off debug pages and enables HSTS from
@@ -76,12 +83,80 @@ and changes nothing; that is fine.
 `demo:seed` and its undo `demo:clear` refuse to run under `APP_ENV=production` unless
 `DEMO_MODE=true`, which is why the demo `.env` above sets it. Seeding also requires
 `SEED_DEMO_PASSWORD` outside `local`/`development`/`testing`, because the built-in demo
-password would otherwise be a live super-admin account. Resetting the demo means throwing
-the file away and repeating those four commands; a scheduled reset command is tracked in the
-roadmap.
+password would otherwise be a live super-admin account.
+
+## Nightly reset
+
+Visitors change the demo on purpose — they rename products, empty stock, cancel orders,
+delete the demo customer. `demo:reset` undoes that in one step:
+
+```bash
+php artisan demo:reset --force    # clear, reseed, then check the result
+php artisan demo:reset --dry-run  # what would be replaced, without touching anything
+```
+
+It runs `demo:clear` and `demo:seed` in the only order that works, then counts the seeded
+products, orders and customers and looks for the demo admin. A reset that cleared the
+volume but failed to reseed exits non-zero, so a broken night is not mistaken for a fresh
+demo. Like the two commands it wraps, it does nothing unless `DEMO_MODE=true`.
+
+`routes/console.php` schedules it daily at 03:00 app time — the `timezone` in `config/app.php`,
+`Asia/Dhaka` for this app — with a 30-minute overlap lock. Laravel's scheduler still needs a caller every minute —
+`docker/entrypoint.sh` starts `php artisan schedule:work` for the demo container, and any
+other host can use cron:
+
+```
+* * * * * cd /path/to/sodai && php artisan schedule:run >> /dev/null 2>&1
+```
+
+`php artisan schedule:list` shows the `demo:reset` entry. The morning after, the run leaves
+its own line in the log — `Demo reset complete: 8 products, 14 orders, 6 customers, and the
+demo admin account.` With the demo's `LOG_CHANNEL=stderr` that line is in the platform log
+rather than on disk.
+
+Visitor-created rows survive a reset: accounts a visitor registers, the orders they place
+and their contact messages are left as they are. Only the rows the seeder owns are rebuilt.
+A reset also takes about a second, during which the storefront can briefly look empty.
 
 Never point `DB_DATABASE` at an existing shop's database, and never run `demo:seed` against
 one.
+
+## Safety for a public demo
+
+Sharing a URL means strangers will poke the admin panel. Three things keep that harmless.
+
+**The notice.** Every storefront and admin page carries a bar that says the data is a demo
+and prints the seeded accounts. It reads `DEMO_NOTICE` and the three `DEMO_*` credential
+variables above; the password is only printed when `DEMO_CREDENTIALS_PASSWORD` is set, so a
+deployment that has not published one shows the accounts but no password.
+
+**The write guard.** `App\Http\Middleware\DemoGuard` runs on the authenticated admin routes
+while `DEMO_MODE` is on. It refuses:
+
+| Refused | Why |
+| --- | --- |
+| every `DELETE` (products, orders, customers, brands, coupons, banners, roles, admins, images, 2FA) | one visitor should not empty the catalog for the next one |
+| settings screens (`admin.settings.*`) | the demo's company, tax, invoice and payment copy is what visitors came to look at |
+| roles and permissions (`admin.users.roles.*`) | a wrong role can lock everyone out of the demo |
+| admin accounts and the shared profile (`admin.users.store`, `update`, `toggle-status`, `profile.update`, `profile.password`) | changing the demo password locks everyone else out |
+| two-factor enable/disable | same: the next visitor could not sign in |
+| CMS page edits and CSV import | open text and bulk writes are the two ways a demo turns into a spam host |
+| failed-job retries | no visitor needs to replay the demo's queue |
+
+Ordinary work still works, and is the part worth demonstrating: editing products and
+variants, moving an order through its statuses, cancelling one, approving reviews, creating
+coupons, placing a storefront order. Blocked requests redirect back with an error message
+(or answer `403` to JSON requests); the write never reaches a controller.
+
+**The write ceiling.** Signed-in writes are capped per IP per minute by `DEMO_WRITE_LIMIT`
+(30 by default). Over the cap the request is refused with the same error message (`429` for
+JSON). The public storefront routes have their own limits already: contact 5/min, checkout
+20/min, cart 60/min, sign-in and password resets 10/min, reviews 10/min, all defined with
+`throttle:` in `routes/visitor.php`.
+
+All of this is off unless `DEMO_MODE=true`; a normal deployment keeps its usual permissions.
+`tests/Feature/DemoSafetyTest.php` pins the notice, the credentials fallback, the refused
+delete and settings write, the allowed edit, and the per-IP cap.
 
 ## Demo credentials
 
@@ -90,8 +165,9 @@ one.
 | Super admin | `demo-admin@example.com` | value of `SEED_DEMO_PASSWORD` (or `Demo#12345` locally) |
 | Customer | `demo-customer@example.com` | same |
 
-The demo seeder gives the admin the `super-admin` role, so do not treat the demo database
-as containing anything private — and do not carry real customer rows into it.
+The demo seeder gives the admin the `super-admin` role — the write guard above, not a
+permission, is what stops a visitor destroying the demo. Do not treat the demo database as
+containing anything private, and do not carry real customer rows into it.
 
 ## No real payment provider
 
@@ -101,8 +177,9 @@ checkout cannot charge anyone. Adding a gateway is on the roadmap; whoever does 
 have to gate it behind demo mode the same way mail is gated.
 
 The only third-party request the app can make is reCAPTCHA verification, which uses
-`RECAPTCHA_SITE_KEY`/`RECAPTCHA_SECRET_KEY`. Leave them unset unless you want the challenge;
-the verification is skipped when no secret is configured.
+`RECAPTCHA_SITE_KEY`/`RECAPTCHA_SECRET_KEY`. A local checkout with `APP_DEBUG=true` skips
+the check, but this demo runs with `APP_ENV=production`, so set both keys: without them the
+sign-in, registration, password-reset and contact forms reject a missing token.
 
 ## Checking a deployment
 

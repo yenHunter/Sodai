@@ -31,7 +31,7 @@ class LoginRequest extends FormRequest
             ],
             // ── v3: pass action name and threshold ──
             'g-recaptcha-response' => [
-                'required',
+                ReCaptcha::required(),
                 new ReCaptcha(
                     threshold: config('services.recaptcha.threshold', 0.5),
                     action   : 'admin_login',

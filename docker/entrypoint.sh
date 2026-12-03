@@ -74,5 +74,25 @@ if [ "$DB_CONNECTION" = "sqlite" ]; then
     fi
 fi
 
+# Laravel's scheduler runs demo:reset nightly (routes/console.php). There is no
+# cron daemon in the image, so schedule:work runs beside Apache, as www-data:
+# the framework writes cache, session and log files the web user has to be
+# able to rewrite later. Started after the seed so the first run cannot race a
+# fresh volume.
+if command -v su >/dev/null 2>&1; then
+    su -s /bin/sh www-data -c "exec php artisan schedule:work" &
+else
+    php artisan schedule:work &
+fi
+
+scheduler="$!"
+sleep 2
+
+if kill -0 "$scheduler" 2>/dev/null; then
+    echo "sodai-demo: scheduler running; the demo resets nightly at 03:00 app time"
+else
+    echo "sodai-demo: WARNING the scheduler did not start, so the demo will not reset nightly" >&2
+fi
+
 echo "sodai-demo: ready on port ${PORT}"
 exec "$@"

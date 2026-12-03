@@ -2,15 +2,16 @@
 
 ## Setup Instructions
 1. Clone the repository
-2. Copy `.env.example` to `.env`
-3. Run `composer install`
-4. Run `npm install`
-5. Run `php artisan key:generate`
-6. Run `php artisan migrate`
-7. Run `npm run dev`
-8. Run `php artisan queue:work` in a separate terminal (guest order confirmation emails are queued)
+2. Run `composer run setup` — this installs the Composer and npm dependencies, copies
+   `.env.example` to `.env`, generates the app key, migrates SQLite and builds the assets
+3. Run `php artisan storage:link` — the seeded product photos are served from `/storage`
+4. Optional: `php artisan demo:seed` for the full demo catalog
+5. Run `composer run dev` — server, queue listener, log tail and Vite in one terminal
 
-A single command does steps 3–7: `composer run setup`
+The commands behind step 2, if you want to run them by hand: `composer install`,
+`cp .env.example .env`, `php artisan key:generate`, `php artisan migrate`,
+`npm install && npm run build`. See the README's
+[troubleshooting section](README.md#troubleshooting) when one of them fails.
 
 ## Branching Strategy
 - Create feature branches from `main`

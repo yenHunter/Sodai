@@ -29,7 +29,7 @@ class ResetPasswordRequest extends FormRequest
             ],
             // ── Add ReCaptcha ──
             'g-recaptcha-response' => [
-                'required',
+                ReCaptcha::required(),
                 new ReCaptcha(
                     threshold: config('services.recaptcha.threshold', 0.5),
                     action   : 'admin_reset_password',

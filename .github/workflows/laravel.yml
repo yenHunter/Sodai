@@ -221,6 +221,27 @@ jobs:
           test "$products" -ge 8
           echo "PRODUCT_COUNT=${products}" >> "$GITHUB_ENV"
 
+      # The nightly demo:reset only happens if the entrypoint's scheduler stays
+      # alive, and the schedule has to be registered inside the image (from
+      # routes/console.php) rather than only in the working tree.
+      - name: The nightly demo reset is scheduled in the container
+        run: |
+          set -euo pipefail
+
+          # Capture first, grep second. `docker logs | grep -q` stops grep at the
+          # first match, which kills the writer with SIGPIPE (141); with pipefail
+          # that fails the step even though the match was found.
+          docker logs "$CONTAINER" > demo.log 2>&1 || true
+
+          if ! grep -q 'scheduler running' demo.log; then
+            echo "::error::the entrypoint's scheduler did not stay alive, so the demo would never reset"
+            tail -n 50 demo.log || true
+            exit 1
+          fi
+
+          docker exec "$CONTAINER" php artisan schedule:list > schedule-list.txt
+          grep -q 'demo:reset' schedule-list.txt
+
       # A redeploy keeps the volume and must not re-seed over visitor changes.
       - name: Reboot on the same volume without reseeding
         run: |
@@ -244,9 +265,12 @@ jobs:
             exit 1
           fi
 
-          if ! docker logs "$CONTAINER" 2>&1 | grep -q 'catalog already seeded'; then
+          # Same SIGPIPE trap as the scheduler check above: capture, then grep.
+          docker logs "$CONTAINER" > redeploy.log 2>&1 || true
+
+          if ! grep -q 'catalog already seeded' redeploy.log; then
             echo "::error::the second boot reseeded the catalog instead of reusing the volume"
-            docker logs "$CONTAINER" || true
+            tail -n 50 redeploy.log || true
             exit 1
           fi
 

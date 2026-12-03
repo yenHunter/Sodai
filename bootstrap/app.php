@@ -3,6 +3,7 @@
 use App\Http\Middleware\AdminAuthenticated;
 use App\Http\Middleware\CheckAdminPermission;
 use App\Http\Middleware\CustomerAuthenticated;
+use App\Http\Middleware\DemoGuard;
 use App\Http\Middleware\PreventBackHistory;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\SecurityHeaders;
@@ -44,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.customer' => CustomerAuthenticated::class,
             'prevent.back.history' => PreventBackHistory::class,
             'permission' => CheckAdminPermission::class,
+            'demo.guard' => DemoGuard::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
