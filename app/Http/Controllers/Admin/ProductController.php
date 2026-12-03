@@ -42,7 +42,8 @@ class ProductController extends Controller
                 'total_sales',
                 'min_price',
                 'max_price',
-                'total_stock'
+                'total_stock',
+                'variant_count'
             );
 
         $this->productService->applyIndexFilters($query, $request->only(['search', 'category_id', 'status']));

@@ -408,17 +408,28 @@ than a duplicate.
    gone. Write that rule down (and throw a sentence a shop owner can read), or the importer
    becomes the place where it is discovered.
 
+## Two fixes this article forced
+
+Writing the section above made two of these obvious enough to fix immediately, and both fixes
+are the kind the article argues for: cache an aggregate in one method, and make the model
+describe the schema it actually has.
+
+- `Product::has_variants` asked the database whether any variant had option values — once per
+  product, which is exactly one query per card on a listing page. The count now lives in
+  `products.variant_count`, written by `refreshPriceAndStockCache()` alongside the price and
+  stock aggregates and backfilled in the migration from the same predicate the accessor used
+  to run. One test asserts the accessor now runs **zero** queries; another keeps the old
+  meaning pinned — a deactivated variant still counts.
+- `Product::$fillable` listed `sku` although SKUs live on variants and the products table has
+  no such column, so mass-assigning one was a database error waiting for a caller. It is gone,
+  and a test hands a `sku` to `Product::create()` and asserts it is ignored.
+
 ## What I would change
 
-- `Product::has_variants` asks the database whether any variant has option values, per
-  product. On a listing page that is N+1 queries waiting to happen; a `variant_count` column
-  maintained by the same refresh method would remove it entirely.
-- The per-variant option uniqueness (one value per option) is enforced in PHP, not in the
-  schema. MySQL 8 cannot express a functional unique index over a joined column, so it stays
-  a validation rule — but it belongs in a test, and it is.
-- `Product` still lists `sku` in `$fillable` although SKUs live on variants and the products
-  table has no such column. Harmless, and exactly the kind of leftover that confuses the next
-  reader.
+- The per-variant option uniqueness (one value per option) is still a form convention: the
+  pivot's unique index stops the same value twice, not two values of the same option. MySQL 8
+  cannot express a functional unique index over a joined column, so the real fix is carrying
+  `option_id` on the pivot — a migration, not a one-liner.
 - Weight exists twice: as a `Weight` option value ("250 g") and as `product_variants.weight` +
   `weight_unit` (the number shipping actually needs). The option is for humans, the columns
   are for arithmetic, and nothing keeps them in sync.

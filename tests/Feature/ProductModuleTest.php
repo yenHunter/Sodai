@@ -20,6 +20,22 @@ class ProductModuleTest extends TestCase
         Storage::fake('public');
     }
 
+    public function test_a_sku_passed_to_the_product_model_is_ignored(): void
+    {
+        // SKUs live on product_variants; the products table has no sku column,
+        // so the model must not accept one through mass assignment.
+        $product = Product::create([
+            'category_id' => Category::factory()->create()->id,
+            'name' => 'Sku Ignored Product',
+            'slug' => 'sku-ignored-product',
+            'sku' => 'PRD-99999',
+        ]);
+
+        $this->assertNotNull($product->getKey());
+        $this->assertArrayNotHasKey('sku', $product->getAttributes());
+        $this->assertNotContains('sku', (new Product)->getFillable());
+    }
+
     public function test_admin_can_view_product_index(): void
     {
         $admin = $this->createAdminWithPermissions(['product.view']);
