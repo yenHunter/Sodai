@@ -27,8 +27,8 @@ I had two goals, and only one of them was "build a shop".
 The first was to practise the decisions that a tutorial hides behind a `php artisan
 make:model -mcr`. Inventory that can run out between "add to cart" and "place order".
 Guest checkout that has to create an account without ever emailing a stranger's address by
-accident. An admin panel where the buttons and the routes agree about who may do what. A test suite that fails when a business rule breaks, not when a page returns
-a 500.
+accident. An admin panel where the buttons and the routes agree about who may do what. A test
+suite that fails when a business rule breaks, not when a page returns a 500.
 
 The second was to have something concrete to point at when discussing those decisions,
 because "I understand transactions" is a claim and `CheckoutService::placeOrder` is
