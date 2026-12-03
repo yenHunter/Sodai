@@ -104,15 +104,17 @@ class ProductModuleTest extends TestCase
         $response = $this->actingAsAdmin($admin)
             ->get(route('admin.ecommerce.product.index'));
 
-        $response->assertOk();
-
-        // The products table has no sku column: the row has to read the default
-        // variant's, not $product->sku (which is always null).
-        $response->assertSee('SOD-ROW-DEFAULT');
-
-        // The count comes from products.variant_count, not an unselected
-        // variants_count, so a two-variant product says "2 variants".
-        $response->assertSee('2 variants', false);
+        // Raw-content assertions on purpose: assertSeeText() strips tags through
+        // SeeInHtml, and PHP's strip_tags() takes the `<=` in the admin layout's
+        // inline theme script ("window.innerWidth <= 767") for the start of a tag
+        // and deletes everything up to the next `>` — most of the body, table
+        // included. Only the raw response can be asserted on below that script.
+        $response->assertOk()
+            // The products table has no sku column: the cell reads the default
+            // variant's SKU, not $product->sku, which is always null.
+            ->assertSee('SOD-ROW-DEFAULT')
+            // From products.variant_count, not an unselected variants_count.
+            ->assertSee('2 variants', false);
     }
 
     private function optionValue(string $option, string $value): ProductOptionValue
