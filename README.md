@@ -359,6 +359,8 @@ tests/Feature/                  # Module-level test suites
   19 groups over 5 roles, enforced on the route and mirrored in the buttons
 - [`docs/publishing.md`](docs/publishing.md) — where the case study is published and the
   copy used for each cross-post
+- [`docs/directory-submissions.md`](docs/directory-submissions.md) — the three directories
+  Sodai qualifies for, their rules, and the copy prepared for each submission
 - [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
   storefront, admin, both auth guards, services, database, queue, scheduler and mail
 - [`docs/queue-operations.md`](docs/queue-operations.md) — workers, retries, and the
