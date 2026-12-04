@@ -227,9 +227,10 @@ Admin accounts also support TOTP two-factor with recovery codes.
 **RBAC is enforced per route.** Spatie permissions live on the `admin` guard, seeded as
 **65 permissions across 19 groups and 5 roles** (`super-admin`, `manager`, `order-manager`,
 `content-editor`, `support`). Routes are gated by `CheckAdminPermission`, which accepts
-any of the permission strings it is given and short-circuits for `super-admin`. The
-navigation and buttons read those same permission names, so the UI cannot drift from the
-route rules.
+any of the permission strings it is given and short-circuits for `super-admin`. Buttons are
+wrapped in `@admincan` with those same names, so a control is hidden whenever its route
+would refuse it. The sidebar is the exception: every menu item renders for every admin, so
+a support user meets a locked page as a 403 rather than as a missing link.
 
 **Checkout is one transaction or nothing.** `CheckoutService::placeOrder` runs inside
 `DB::transaction`: every cart line re-reads its variant with `lockForUpdate()`, then
