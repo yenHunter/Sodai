@@ -1,6 +1,6 @@
 # Deploying the public demo
 
-The demo runs as one container: Apache 8.3 serving the Laravel app, with SQLite,
+The demo runs as one container: PHP 8.3 + Apache serving the Laravel app, with SQLite,
 the seeded photos and uploads on a persistent volume. There is no queue worker —
 demo mode forces `QUEUE_CONNECTION=sync` — and no mail provider, because demo mode
 replaces every mailer with the log transport (see [`demo-mode.md`](demo-mode.md)).
@@ -18,8 +18,11 @@ The repository ships everything the host needs:
 ## 1. Create the service
 
 1. On [Railway](https://railway.com), **New Project → Deploy from GitHub repo**, pick
-   `yenHunter/Sodai` and the `main` branch. `railway.json` selects the Dockerfile, so
-   no build command needs configuring.
+   `yenHunter/Sodai`. Deploy `main` once PR #47 (`feature/week3-content`) is merged;
+   until then point the service at that branch. `main` still runs `laravel/framework`
+   v13.43.0 — inside the CVE-2026-142610 range — and lacks the variant-count fix and its
+   migration (audited 2026-12-04). `railway.json` selects the Dockerfile, so no build
+   command needs configuring.
 2. Add a **volume** to the service and mount it at **`/data`**. One gigabyte is plenty.
    Without it, every redeploy starts from an empty database and re-seeds.
 
@@ -36,6 +39,7 @@ refuses to start with a readable message.
 | `APP_URL` | `https://<the domain you generate in step 3>` |
 | `DEMO_MODE` | `true` |
 | `SEED_DEMO_PASSWORD` | a long random string; this is the demo account password |
+| `DEMO_CREDENTIALS_PASSWORD` | the same value; this is what the notice bar prints so visitors can sign in |
 | `DB_CONNECTION` | `sqlite` |
 | `DB_DATABASE` | `/data/demo.sqlite` |
 | `LOG_CHANNEL` | `stderr` |
@@ -49,7 +53,9 @@ refuses to start with a readable message.
 Add `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` too. `APP_ENV=production` does not skip
 the reCAPTCHA check, so without a v3 key pair for the domain in step 3 the sign-in,
 registration, password-reset and contact forms reject every submission (see the
-[troubleshooting table](../README.md#troubleshooting)).
+[troubleshooting table](../README.md#troubleshooting)). A v3 key pair is bound to domains,
+so generate the domain in step 3 first (or add it to the key afterwards), then set both
+variables and redeploy.
 
 ## 3. Generate the domain, then fix `APP_URL`
 
@@ -116,10 +122,33 @@ The reset and the two commands it wraps refuse anything but `DEMO_MODE` deployme
 about a second; the storefront can look empty while it runs. To start from a clean database
 instead, delete `/data/demo.sqlite` and redeploy; the volume is re-seeded on boot.
 
+## Pre-flight audit (2026-12-04)
+
+Repository-side checks; the account-side steps below are still required.
+
+| Check | Result |
+|---|---|
+| `main` contains `Dockerfile`, `railway.json`, `docker/entrypoint.sh` and `config/demo.php` | Yes — identical to `feature/week3-content` |
+| `main` is safe to deploy today | **No.** It runs `laravel/framework` v13.43.0 (CVE-2026-142610 range) and lacks the variant-count fix and migration. Deploy the PR #47 branch, or merge it first |
+| Image builds, boots on a scratch `/data` volume and serves `/up`, the storefront, a product page, the cart, `/admin/login`, the built CSS and JS, and a demo photo | CI `Docker image` job, green on 2026-12-04 |
+| A second boot reuses the volume without reseeding | Asserted by the same CI job |
+| The scheduler starts and `demo:reset` is registered inside the image | Asserted by the same CI job |
+| `DEMO_MODE` forces the log mailer and the sync queue | `tests/Feature/DemoModeTest.php` |
+| Local Docker or Railway CLI available for a dry run | Neither is installed on the audit machine; the build is verified only in CI |
+
+Still needed before a directory submission can use the URL: the owner's Railway account,
+a `/data` volume, the variables above (including `DEMO_CREDENTIALS_PASSWORD`), a generated
+domain copied into `APP_URL`, a reCAPTCHA v3 key pair for that domain, and the verification
+walk in step 5. Then put the URL in `README.md` and in
+[`directory-submissions.md`](directory-submissions.md).
+
 ## Limitations
 
 - **Single instance.** SQLite and the local volume assume one container; do not scale to
   several replicas.
+- **The scheduler is not supervised.** `schedule:work` runs beside Apache; if it dies the
+  site keeps serving but the nightly reset stops. Reboot the service if the log stops
+  showing the 03:00 reset.
 - **Sessions and cache in SQLite.** Fine for a demo; a real deployment should use MySQL
   and Redis.
 - **No queue worker.** Everything runs synchronously, deliberately.

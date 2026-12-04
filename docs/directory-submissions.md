@@ -126,7 +126,10 @@ URL.
 
 ## Before sending
 
-1. Deploy the demo and add its URL to `README.md`; replace every "pending" above.
+1. Deploy the demo from the PR #47 branch (or `main` after it merges — `main` still has the
+   vulnerable framework version), then add its URL to `README.md` and replace every
+   "pending" above. The repository-side checks are in the
+   [deploy pre-flight audit](deploy-demo.md#pre-flight-audit-2026-12-04).
 2. Use the owner's name and email, not a placeholder identity.
 3. Send each form once, then record the date and any resulting URL in the table at the top
    of this file and in the plan's Day 21 entry.

@@ -40,10 +40,11 @@
 <p align="center"><sub>Storefront → product variant → cart → checkout → the order confirmation → the same
 order in the admin panel, recorded from the seeded demo catalog.</sub></p>
 
-**Live demo:** hosted on Railway from the seeded demo catalog — deployment notes in
-[`docs/deploy-demo.md`](docs/deploy-demo.md). The public URL is added here once the first
-deploy finishes; meanwhile the [quick start](#quick-start) below brings the same catalog
-up locally in two commands.
+**Live demo:** not live yet. The public demo is configured for Railway — one container
+from the seeded demo catalog, with SQLite and uploads on a volume; deployment notes and
+the current pre-flight audit are in [`docs/deploy-demo.md`](docs/deploy-demo.md). The URL
+goes here once the first deploy finishes; meanwhile the [quick start](#quick-start) below
+brings the same catalog up locally in two commands.
 
 > **License note:** Sodai's own code is MIT. The bundled **UBold** admin theme and
 > **Ekka** storefront theme are commercially licensed on ThemeForest and are excluded
