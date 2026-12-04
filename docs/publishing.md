@@ -3,6 +3,11 @@
 The draft is [`case-study.md`](case-study.md). This file is the checklist and the copy for
 each destination, so what goes out matches what is in the repository.
 
+The cover card is generated: `npm run card` re-renders
+[`screenshots/case-study-card.png`](screenshots/case-study-card.png) with the current test,
+permission and variant counts (tests from the README badge, permissions and variants from
+the seeders). Override one with `npm run card -- --tests 492`.
+
 ## Canonical destination
 
 Publish on **Dev.to** first and treat that URL as canonical. Every other copy — Hashnode,
