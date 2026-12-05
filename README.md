@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Open-source Laravel 13 e-commerce platform: a customer storefront and a
-  permission-gated admin panel around a variant-based catalog, covered by 459 tests.</strong>
+  permission-gated admin panel around a variant-based catalog, covered by 504 tests.</strong>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap" alt="Bootstrap">
   <img src="https://img.shields.io/badge/Vite-7.x-646CFF?logo=vite" alt="Vite">
   <a href="https://github.com/yenHunter/Sodai/actions/workflows/laravel.yml"><img src="https://github.com/yenHunter/Sodai/actions/workflows/laravel.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/tests-459%20passing-2ea44f" alt="459 tests passing">
+  <img src="https://img.shields.io/badge/tests-504%20passing-2ea44f" alt="504 tests passing">
 </p>
 
 <p align="center">
@@ -40,10 +40,11 @@
 <p align="center"><sub>Storefront → product variant → cart → checkout → the order confirmation → the same
 order in the admin panel, recorded from the seeded demo catalog.</sub></p>
 
-**Live demo:** hosted on Railway from the seeded demo catalog — deployment notes in
-[`docs/deploy-demo.md`](docs/deploy-demo.md). The public URL is added here once the first
-deploy finishes; meanwhile the [quick start](#quick-start) below brings the same catalog
-up locally in two commands.
+**Live demo:** not live yet. The public demo is configured for Railway — one container
+from the seeded demo catalog, with SQLite and uploads on a volume; deployment notes and
+the current pre-flight audit are in [`docs/deploy-demo.md`](docs/deploy-demo.md). The URL
+goes here once the first deploy finishes; meanwhile the [quick start](#quick-start) below
+brings the same catalog up locally in two commands.
 
 > **License note:** Sodai's own code is MIT. The bundled **UBold** admin theme and
 > **Ekka** storefront theme are commercially licensed on ThemeForest and are excluded
@@ -118,6 +119,25 @@ it). Demo rows use their own identifiers (`DEMO-ORD-…` order numbers, `demo-�
 demo product still referenced by a real order, a demo coupon on a real order, or any
 setting a shop has since changed is kept and reported. Settings the seeder created are
 removed with it, and the demo photos copied into `storage/app/public` are cleaned up too.
+
+### Upgrading an existing install
+
+Permissions are rows, not code. `RolePermissionSeeder` creates them with `firstOrCreate`, so a
+permission added after your database was seeded does nothing until the seeder runs there:
+
+```bash
+php artisan migrate --force
+php artisan db:seed --class=RolePermissionSeeder --force
+```
+
+The queue and log pages (`/admin/system/*`) require `system.view`, added on 2026-12-05. Until
+that seeder runs, the admin sidebar hides the Jobs and Log entries even from a super admin —
+the menu asks `@admincan('system.view')`, and only the route middleware short-circuits for the
+`super-admin` role. Every UBold demo page was deleted rather than guarded — `/apps`, `/ui`,
+`/layouts`, `/tables`, `/form`, `/charts`, `/icons`, `/pages`, `/plugins`, `/maps`, `/error`,
+`/auth`, `/auth-split`, `/widgets`, `/configuration`, `/index`, `/landing` and
+`/dashboard/projects` — so those URLs now return 404 and `routes/web.php` holds only the three
+email-verification endpoints.
 
 ## Screenshots
 
@@ -225,11 +245,18 @@ account state on every request, so a deactivated admin is logged out by
 Admin accounts also support TOTP two-factor with recovery codes.
 
 **RBAC is enforced per route.** Spatie permissions live on the `admin` guard, seeded as
-**65 permissions across 19 groups and 5 roles** (`super-admin`, `manager`, `order-manager`,
+**66 permissions across 20 groups and 5 roles** (`super-admin`, `manager`, `order-manager`,
 `content-editor`, `support`). Routes are gated by `CheckAdminPermission`, which accepts
-any of the permission strings it is given and short-circuits for `super-admin`. The
-navigation and buttons read those same permission names, so the UI cannot drift from the
-route rules.
+any of the permission strings it is given and short-circuits for `super-admin`. Buttons are
+wrapped in `@admincan` with those same names, so a control is hidden whenever its route
+would refuse it. The sidebar is gated from the same strings: every item is wrapped in
+`@admincan`/`@admincanany`, and a heading disappears with its last item, so a support agent
+sees Dashboard, Website, Orders, Customers, Reviews and their own profile — nothing that
+would answer 403. The System tools (queue, logs) sit behind `system.view`, which only
+`super-admin` holds, and the theme's demo pages are no longer in the menu at all.
+Two tests keep it honest: `AdminSidebarTest` renders the menu for a support account and then
+requests every hidden route, and `AdminPermissionSweepTest` walks the router and fails when
+an admin route mounts without `permission:` middleware.
 
 **Checkout is one transaction or nothing.** `CheckoutService::placeOrder` runs inside
 `DB::transaction`: every cart line re-reads its variant with `lockForUpdate()`, then
@@ -275,15 +302,16 @@ content.
 ## Testing
 
 ```bash
-composer test                      # 459 tests, 1,899 assertions
+composer test                      # 504 tests, 2,124 assertions
 php artisan test --filter=ProductModuleTest
 ```
 
 Tests run against in-memory SQLite, so no database setup is needed. The feature suites
 cover permissions and validation edges as well as business rules (stock locking, coupon
 eligibility, refund balances, report window anchoring); the unit suites cover pure
-services. Every pull request runs five GitHub Actions jobs: Pint style, asset build,
-the PHP 8.3 test suite, a Playwright browser run, and a blocking `composer audit`.
+services. Every pull request runs six GitHub Actions jobs: Pint style, asset build,
+the PHP 8.3 test suite, a Playwright browser run, a blocking `composer audit`, and a
+Docker image build that boots the container and checks it serves.
 
 ## Troubleshooting
 
@@ -343,12 +371,27 @@ app/
 routes/
 ├── admin.php                   # Prefixed /admin, permission-gated
 ├── visitor.php                 # Customer routes
-├── web.php                     # Public + legacy template demo routes
+├── web.php                     # Public routes: email verification, about
 tests/Feature/                  # Module-level test suites
 ```
 
 ## Documentation
 
+- [`docs/case-study.md`](docs/case-study.md) — the long-form case study: the problem,
+  the architecture, the tradeoffs, the security decisions and the test strategy
+- [`docs/articles/variant-modeling.md`](docs/articles/variant-modeling.md) — how the variant
+  graph is modelled: the five tables, the merge key, the cached aggregates and the lessons
+- [`docs/articles/rbac.md`](docs/articles/rbac.md) — the permission model: 66 permissions in
+  20 groups over 5 roles, enforced on the route and mirrored in the buttons
+- [`docs/publishing.md`](docs/publishing.md) — where the case study is published and the
+  copy used for each cross-post
+- [`docs/show-hn.md`](docs/show-hn.md) — the Show HN post, its first comment, the prepared
+  replies and the pre-post checklist
+- [`docs/reddit-laravel.md`](docs/reddit-laravel.md) — the r/laravel post: the rules read,
+  three candidate titles, the body, the answers to the schema and RBAC questions, and why it
+  has not been posted yet
+- [`docs/directory-submissions.md`](docs/directory-submissions.md) — the directories Sodai
+  was submitted to, the rules, the copy actually sent, and the two still pending
 - [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
   storefront, admin, both auth guards, services, database, queue, scheduler and mail
 - [`docs/queue-operations.md`](docs/queue-operations.md) — workers, retries, and the

@@ -16,7 +16,6 @@ class Product extends Model
     protected $fillable = [
         'name',
         'slug',
-        'sku',
         'short_description',
         'description',
         'category_id',
@@ -38,6 +37,7 @@ class Product extends Model
             'min_price' => 'decimal:2',
             'max_price' => 'decimal:2',
             'total_stock' => 'integer',
+            'variant_count' => 'integer',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'average_rating' => 'decimal:2',
@@ -190,8 +190,15 @@ class Product extends Model
     public function getHasVariantsAttribute(): bool
     {
         // "Real" variants = more than just the auto-created default one,
-        // i.e. the product actually has option values attached.
-        return $this->variants()->whereHas('optionValues')->exists();
+        // i.e. the product actually has option values attached. The count is
+        // cached in products.variant_count by refreshPriceAndStockCache(), so
+        // a listing page does not run one query per card; the query below only
+        // covers callers that selected a partial column list.
+        if (! array_key_exists('variant_count', $this->getAttributes())) {
+            return $this->variants()->whereHas('optionValues')->exists();
+        }
+
+        return (int) $this->variant_count > 0;
     }
 
     public function getPriceRangeLabelAttribute(): string
@@ -229,18 +236,23 @@ class Product extends Model
     }
 
     /**
-     * Recalculates min_price/max_price/total_stock from active variants.
+     * Recalculates min_price/max_price/total_stock from active variants, and
+     * variant_count from the variants that carry option values — active or not,
+     * which is the set has_variants means.
      * Call this after any variant create/update/delete.
      */
     public function refreshPriceAndStockCache(): void
     {
         $variants = $this->variants()->active()->get();
 
-        $this->update([
+        // Derived state, never mass-assigned from a form: forceFill so the
+        // count is written even though it stays out of $fillable.
+        $this->forceFill([
             'min_price' => $variants->min('price') ?? 0,
             'max_price' => $variants->max('price') ?? 0,
             'total_stock' => $variants->sum('stock_quantity'),
-        ]);
+            'variant_count' => $this->variants()->whereHas('optionValues')->count(),
+        ])->save();
     }
 
     /**

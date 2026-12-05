@@ -45,8 +45,12 @@ modules previously marked pending in older versions of this doc are already buil
   separate from the customer self-service reset flow.
 
 ### 2.2 Routing
-- `routes/web.php` — visitor/public + many legacy UBold template demo routes (non-functional demo pages,
-  safe to delete once no longer needed for reference).
+- `routes/web.php` — only the three email-verification routes (`about` and the storefront live
+  in `routes/visitor.php`; its duplicate `about` closure was a name collision). Every
+  UBold template demo route was deleted on 2026-12-05 (`/apps`, `/ui`, `/layouts`, `/tables`,
+  `/form`, `/charts`, `/icons`, `/pages`, `/plugins`, `/maps`, `/error`, `/auth`, `/auth-split`,
+  `/widgets`, `/configuration`, `/index`, `/landing`, `/dashboard/projects`), and
+  `AdminPermissionSweepTest::test_the_template_demo_routes_are_gone` fails if one comes back.
 - `routes/admin.php` — registered with `prefix('admin')` + `name('admin.')` in `bootstrap/app.php`.
   All admin routes gated by `auth.admin` + `prevent.back.history` middleware, and per-resource
   `permission:<name>` middleware (Spatie).
@@ -109,7 +113,7 @@ ProductImage      — product_id + nullable product_variant_id (null = shared ga
 | Settings / Configuration | ✅ Done | 10 groups, generic `SettingService` with cache-per-group |
 | CMS static pages (privacy/terms/shipping/refund policy) | ✅ Done | `CmsPage` model + admin Quill editor + storefront rendering (`CmsPageService::getPage()`) |
 | Reports | ✅ Done | `ReportService` (sales-by-date, top products, low stock) + weekly/monthly summary emails with `reports:send-weekly-summary` / `reports:send-monthly-summary` scheduled commands |
-| File Manager / Chat / Calendar (sidebar links) | ❌ Template demo only | Not wired to real features — decide whether to build or remove from sidebar |
+| File Manager / Chat / Calendar (sidebar links) | ❌ Removed from the sidebar | Removed 2026-12-05 with the CRM Email/Chat entries; the underlying demo routes (`/apps/*`) were deleted with the other template pages, and `/apps`, `/ui`, `/layouts`, `/tables` now return 404 |
 
 ### 2.6 Visitor/Storefront Module Status
 - Controllers + services exist and are **wired to the views** for: product catalog +
@@ -142,8 +146,11 @@ ProductImage      — product_id + nullable product_variant_id (null = shared ga
 2. Queued guest order confirmations are the only queued job; other mail sends and heavy
    operations still run synchronously in the request. Keep a worker running and move
    remaining mail to the queue before production (`QUEUE_CONNECTION=database` is configured).
-3. `routes/web.php` still contains ~150 lines of unused UBold template demo routes
-   (charts, tables, layouts, plugins showcase). Safe to prune once no longer needed as reference.
+3. `resources/views` is down to 111 live blades: the whole UBold demo tree (apps, ui,
+   layouts, tables, form, charts, icons, maps, plugins, pages, error, dashboard demo, the
+   template auth screens) and the `horizontal-nav` partial that only linked to them were
+   deleted on 2026-12-05. `TemplateReferenceTest` fails if a view links to one of those URLs
+   or renders one of those view names again.
 4. No `.env.testing` — `phpunit.xml` inlines test env vars instead, which is fine but worth
    knowing when adding new required env vars.
 5. `laravel/sail` is a dev dependency but there's no `docker-compose.yml` — Sail was never
@@ -217,6 +224,7 @@ composer run dev            # server + queue:listen + pail + vite, concurrently
 # Database
 php artisan migrate:fresh --seed
 php artisan migrate:status
+php artisan db:seed --class=RolePermissionSeeder --force   # upgrade step: adds permissions shipped since the install
 
 # Cache
 php artisan optimize:clear
