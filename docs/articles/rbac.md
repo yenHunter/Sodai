@@ -8,7 +8,7 @@ will be wrong within a month.
 
 Sodai runs its whole admin panel on Spatie's `laravel-permission`, with **66 permissions
 across 20 groups and 5 roles**, enforced at the route and reflected in the UI. This is how the
-pieces fit, what it costs, and the one place where the affordance layer has already drifted
+pieces fit, what it costs, and the one place where the affordance layer had already drifted
 from the rules.
 
 ## Permissions are a schema, not a list
@@ -147,7 +147,7 @@ Route::middleware(['auth.admin', 'prevent.back.history', 'demo.guard'])->group(f
 });
 ```
 
-There are 111 `permission:` usages across the file, and the pattern is deliberate: the group
+There are 112 `permission:` usages across the file, and the pattern is deliberate: the group
 answers "can you see this section", each route answers "can you do this thing". A new write
 route added inside the group inherits the view check and nothing else, which is why the
 per-action middleware is on the route and not in a controller `__construct` — it is visible in
@@ -214,8 +214,8 @@ Hiding a button is not security. Hiding a button you may not press is still wort
 because a support agent who can see "Delete" and gets a 403 on click learns to distrust the
 screen.
 
-Ninety-three `@admincan` blocks across 18 admin views do that, through two directives
-registered in `AppServiceProvider`:
+A hundred and twelve `@admincan` blocks and three `@admincanany` group headings across 19
+admin views do that, through two directives registered in `AppServiceProvider`:
 
 ```php
 Blade::directive('admincan', function ($permission) {

@@ -73,6 +73,28 @@ Code: github.com/yenHunter/Sodai
 LinkedIn truncates around 200 characters before "see more", so the first two lines have to
 carry the hook. Avoid posting the same text on LinkedIn and on Dev.to's social card.
 
+## The two technical articles (Days 18 and 20)
+
+Both drafts live in [`docs/articles/`](articles/) and are published the same way as the case
+study: paste the body from the `#` title, leave the canonical field empty on the first copy.
+Publish them after the case study — both link back to it, and the case study is the canonical
+entry point.
+
+| Article | Dev.to title | Tags |
+|---|---|---|
+| [`articles/variant-modeling.md`](articles/variant-modeling.md) | Modelling product variants in Laravel without a six-column table | `laravel`, `php`, `database`, `webdev` |
+| [`articles/rbac.md`](articles/rbac.md) | Practical RBAC in a Laravel admin panel: 66 permissions, five roles, and the UI that drifts | `laravel`, `php`, `security`, `webdev` |
+
+Each ends with a links list pointing at the sibling article and the case study, and the
+conclusion carries the repository link — so nothing has to be edited before pasting. If you
+publish on Hashnode as well, set **Original article URL** to the matching Dev.to URL, exactly
+as in the cross-post above.
+
+The three posts also cross-reference each other, so publish them in this order to avoid a
+reader following a dead link from a live post: case study, variant article, RBAC article.
+After all three are up, the `docs/` cross-links between them can point at the published URLs
+instead of `blob/main/` if that reads better — the repository copy stays the source.
+
 ## After publishing
 
 - Record the URL below and set it as the canonical URL anywhere else the post appears.
@@ -85,6 +107,8 @@ carry the hook. Avoid posting the same text on LinkedIn and on Dev.to's social c
 
 | Destination | URL | Date |
 |---|---|---|
-| Dev.to (canonical) | _not published yet — needs the account owner_ | — |
-| Hashnode (cross-post) | — | — |
-| LinkedIn | — | — |
+| Dev.to — case study (canonical) | _not published yet — needs the account owner_ | — |
+| Hashnode — case study (cross-post) | — | — |
+| LinkedIn — case study | — | — |
+| Dev.to — variant modelling | _not published yet — needs the account owner_ | — |
+| Dev.to — RBAC | _not published yet — needs the account owner_ | — |
