@@ -230,8 +230,11 @@ Admin accounts also support TOTP two-factor with recovery codes.
 `content-editor`, `support`). Routes are gated by `CheckAdminPermission`, which accepts
 any of the permission strings it is given and short-circuits for `super-admin`. Buttons are
 wrapped in `@admincan` with those same names, so a control is hidden whenever its route
-would refuse it. The sidebar is the exception: every menu item renders for every admin, so
-a support user meets a locked page as a 403 rather than as a missing link.
+would refuse it. The sidebar is gated from the same strings: every item is wrapped in
+`@admincan`/`@admincanany`, and a heading disappears with its last item, so a support agent
+sees Dashboard, Orders, Customers, Reviews and their own profile — nothing that would answer
+403. `AdminSidebarTest` renders the menu for a support account and then requests every
+hidden route, so the two lists cannot drift apart without a failing test.
 
 **Checkout is one transaction or nothing.** `CheckoutService::placeOrder` runs inside
 `DB::transaction`: every cart line re-reads its variant with `lockForUpdate()`, then

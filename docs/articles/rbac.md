@@ -245,11 +245,15 @@ The permission string is in the route *and* in the Blade block, which is the cos
 disagree, and nothing fails when they do. The save is that they are written in the same
 feature commit, and the route is the one that decides — the Blade block is only a mirror.
 
-**The honest gap is the sidebar.** The navigation is not permission-gated: every admin sees
-every menu item, and a support user finds out what they cannot open by clicking it and getting
-a 403. That is exactly the drift this layer is supposed to prevent, and it is on the list to
-fix — the sidebar needs the same permission strings per menu item, and a test that renders it
-for a low-privilege admin and asserts the absent links.
+**The sidebar reads the same strings.** Every item in `sidenav.blade.php` is wrapped in
+`@admincan` with the permission its route enforces, and the collapsible groups use
+`@admincanany` so a heading disappears with its last item. A support agent — dashboard,
+orders, customers, reviews — sees five links instead of twenty, and the profile link survives
+because that route checks no permission at all. `AdminSidebarTest` pins both directions: it
+renders the partial as the seeded support role and asserts the absent hrefs, then requests
+each hidden route and asserts 403, so a menu that offers a locked page fails the suite. The
+caveat is that it is still a second list — a new route whose menu item is not wrapped stays
+invisible to the test until someone adds it.
 
 ## Protecting the editor itself
 
@@ -338,8 +342,10 @@ same rows the deployed seeder would.
    permission, half the possible privilege bugs are not a matter of code review.
 4. **Super admin is a short-circuit, not just a role.** Otherwise every new permission is a
    deploy away from locking the owner out of the page it protects.
-5. **The UI mirror is worth having and worth distrusting.** 93 Blade blocks make the panel
-   honest; none of them are security, and the sidebar proves the mirror can rot.
+5. **The UI mirror is worth having and worth distrusting.** 114 Blade blocks across 19 views
+   make the panel honest — the sidebar among them now — but none of them are security, and
+   the sidebar is the cautionary example: the routes were right for months while the menu
+   still offered links that answered 403.
 6. **Test the refusal, not only the permission.** The 403 tests are the ones that catch a
    removed middleware; the happy-path tests cannot.
 
@@ -353,8 +359,10 @@ same rows the deployed seeder would.
   `permission:` middleware at all. The repo already does this for authentication
   (`AdminAuthRedirectSweepTest` iterates the router at runtime) — the same shape would work
   here.
-- **Gate the sidebar from the same list as the routes.** See above: it is the one place where
-  the affordance layer and the rules disagree today.
+- **A rendered-menu test per role.** `AdminSidebarTest` covers support, super-admin and one
+  single-permission role; a new role needs a line there, or the menu can drift from the
+  routes again. Testing the two lists against each other beats trusting that they were
+  written in the same commit.
 
 ## Try it
 

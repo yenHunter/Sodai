@@ -84,7 +84,10 @@
                         <span class="menu-text" data-lang="landing">Website</span>
                     </a>
                 </li>
+                @admincanany(['product.view', 'category.view', 'brand.view', 'order.view', 'customer.view', 'cart.view', 'refund.view', 'coupon.view', 'review.view', 'report.view', 'attribute.view'])
                 <li class="side-nav-title mt-2" data-lang="ecommerce">Ecommerce</li>
+                @endadmincanany
+                @admincanany(['product.view', 'category.view', 'brand.view'])
                 <li class="side-nav-item">
                     <a aria-controls="products" aria-expanded="false" class="side-nav-link" data-bs-toggle="collapse"
                         href="#products">
@@ -94,97 +97,130 @@
                     </a>
                     <div class="collapse" id="products">
                         <ul class="sub-menu">
+                            @admincan('product.view')
                             <li class="side-nav-item">
                                 <a class="side-nav-link" href="{{ route('admin.ecommerce.product.index') }}">
                                     <span class="menu-text" data-lang="apps-ecommerce-products">Products</span>
                                 </a>
                             </li>
+                            @endadmincan
+                            @admincan('category.view')
                             <li class="side-nav-item">
                                 <a class="side-nav-link" href="{{ route('admin.ecommerce.category.index') }}">
                                     <span class="menu-text" data-lang="apps-ecommerce-categories">Categories</span>
                                 </a>
                             </li>
+                            @endadmincan
+                            @admincan('brand.view')
                             <li class="side-nav-item">
                                 <a class="side-nav-link" href="{{ route('admin.ecommerce.brand.index') }}">
                                     <span class="menu-text" data-lang="apps-ecommerce-order-add">Brand</span>
                                 </a>
                             </li>
+                            @endadmincan
                         </ul>
                     </div>
                 </li>
+                @endadmincanany
+                @admincan('order.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.ecommerce.order.index') }}">
                         <span class="menu-icon"><i data-lucide="shopping-cart"></i></span>
                         <span class="menu-text" data-lang="orders">Orders</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincan('customer.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.ecommerce.customer.index') }}">
                         <span class="menu-icon"><i data-lucide="users-round"></i></span>
                         <span class="menu-text" data-lang="apps-ecommerce-customers">Customers</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincan('cart.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.ecommerce.cart.index') }}">
                         <span class="menu-icon"><i data-lucide="shopping-bag"></i></span>
                         <span class="menu-text" data-lang="apps-ecommerce-cart">Cart</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincan('refund.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.ecommerce.refund.index') }}">
                         <span class="menu-icon"><i data-lucide="dollar-sign"></i></span>
                         <span class="menu-text" data-lang="apps-ecommerce-refunds">Refunds</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincan('coupon.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.ecommerce.coupon.index') }}">
                         <span class="menu-icon"><i data-lucide="ticket-percent"></i></span>
                         <span class="menu-text" data-lang="apps-ecommerce-coupons">Coupons</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincan('review.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.ecommerce.review.index') }}">
                         <span class="menu-icon"><i data-lucide="star"></i></span>
                         <span class="menu-text" data-lang="apps-ecommerce-reviews">Reviews</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincan('report.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.reports.index') }}">
                         <span class="menu-icon"><i data-lucide="chart-no-axes-combined"></i></span>
                         <span class="menu-text" data-lang="reports">Reports</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincan('attribute.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.ecommerce.attribute.index') }}">
                         <span class="menu-icon"><i data-lucide="columns-3-cog"></i></span>
                         <span class="menu-text" data-lang="apps-ecommerce-attributes">Attributes</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincanany(['banner.view', 'offer.view', 'cms.view', 'faq.view'])
                 <li class="side-nav-title mt-2" data-lang="ecommerce">CMS</li>
+                @endadmincanany
+                @admincan('banner.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.cms.banner.index') }}">
                         <span class="menu-icon"><i data-lucide="image"></i></span>
                         <span class="menu-text" data-lang="apps-ecommerce-banners">Banners</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincan('offer.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.cms.offer.index') }}">
                         <span class="menu-icon"><i data-lucide="badge-percent"></i></span>
                         <span class="menu-text">Offers</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincan('cms.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.cms.pages.index') }}">
                         <span class="menu-icon"><i data-lucide="book"></i></span>
                         <span class="menu-text">Static Pages</span>
                     </a>
                 </li>
+                @endadmincan
+                @admincan('faq.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.cms.faq.index') }}">
                         <span class="menu-icon"><i data-lucide="shield-question-mark"></i></span>
                         <span class="menu-text" data-lang="apps-ecommerce-banners">FAQ</span>
                     </a>
                 </li>
+                @endadmincan
                 <li class="side-nav-title mt-2" data-lang="ecommerce">CRM</li>
                 <li class="side-nav-item">
                     <a aria-controls="email" aria-expanded="false" class="side-nav-link" data-bs-toggle="collapse"
@@ -229,11 +265,14 @@
                     </a>
                     <div class="collapse" id="users">
                         <ul class="sub-menu">
+                            @admincan('admin.view')
                             <li class="side-nav-item">
                                 <a class="side-nav-link" href="{{ route('admin.users.index') }}">
                                     <span class="menu-text" data-lang="apps-users-contacts">Users</span>
                                 </a>
                             </li>
+                            @endadmincan
+                            @admincan('role.view')
                             <li class="side-nav-item">
                                 <a class="side-nav-link" href="{{ route('admin.users.roles.index') }}">
                                     <span class="menu-text" data-lang="apps-users-roles">Roles</span>
@@ -244,6 +283,7 @@
                                     <span class="menu-text" data-lang="apps-users-permissions">Permissions</span>
                                 </a>
                             </li>
+                            @endadmincan
                             <li class="side-nav-item">
                                 <a class="side-nav-link" href="{{ route('admin.users.profile.show') }}">
                                     <span class="menu-text" data-lang="apps-users-profile">Profile</span>
@@ -252,12 +292,14 @@
                         </ul>
                     </div>
                 </li>
+                @admincan('setting.view')
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ route('admin.settings.index') }}">
                         <span class="menu-icon"><i data-lucide="settings"></i></span>
                         <span class="menu-text" data-lang="apps-social-feed">Configuration</span>
                     </a>
                 </li>
+                @endadmincan
                 <li class="side-nav-title mt-2" data-lang="ecommerce">System</li>
                 <li class="side-nav-item">
                     <a class="side-nav-link" href="{{ url('/apps/file-manager') }}">

@@ -95,9 +95,8 @@ Use the first unless the demo is live, in which case the second is the better ho
 >    sanitizer against a payload that tries to break out of its `<script>` tag, and the demo
 >    write guard.
 >
-> **What is not finished, in the same spirit:** COD only, no payment gateway; the admin
-> sidebar is not permission-gated, so a support user meets a 403 instead of a missing menu
-> item; the CSP still allows `'unsafe-inline'` because of the bundled themes; `lockForUpdate()`
+> **What is not finished, in the same spirit:** COD only, no payment gateway; no tagged
+> release yet; the CSP still allows `'unsafe-inline'` because of the bundled themes; `lockForUpdate()`
 > compiles to an empty string on SQLite, so the row-lock guarantee is reasoned and tested for
 > logic but not stress-tested under concurrent load; and the two ThemeForest themes (UBold
 > admin, Ekka storefront) are committed but excluded from the MIT grant, so this is not

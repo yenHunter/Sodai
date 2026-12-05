@@ -241,10 +241,11 @@ regression.
   production deployment needs those replaced.
 - **Cash On Delivery only.** Checkout is complete, but the payment step is deliberately out
   of scope for a portfolio project with synthetic data.
-- **The admin sidebar is not permission-gated.** Every menu item renders for every admin; the
-  93 `@admincan` blocks gate the buttons, but a support user discovers what they cannot open
-  by clicking it and getting a 403. Gating the navigation from the same permission strings is
-  on the list.
+- **The sidebar gate is a mirror, not a rule.** Menu items read the same permission strings
+  as their routes (`@admincan`/`@admincanany`, with a heading hidden once nothing is left
+  under it), and `AdminSidebarTest` renders the menu for a support account and then asserts
+  every hidden link really answers 403. It is still a second list: add a route without
+  wrapping its menu item and the drift is silent until someone adds that case to the test.
 
 ## What I would do differently
 
