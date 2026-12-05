@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Open-source Laravel 13 e-commerce platform: a customer storefront and a
-  permission-gated admin panel around a variant-based catalog, covered by 500 tests.</strong>
+  permission-gated admin panel around a variant-based catalog, covered by 501 tests.</strong>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap" alt="Bootstrap">
   <img src="https://img.shields.io/badge/Vite-7.x-646CFF?logo=vite" alt="Vite">
   <a href="https://github.com/yenHunter/Sodai/actions/workflows/laravel.yml"><img src="https://github.com/yenHunter/Sodai/actions/workflows/laravel.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/tests-500%20passing-2ea44f" alt="500 tests passing">
+  <img src="https://img.shields.io/badge/tests-501%20passing-2ea44f" alt="501 tests passing">
 </p>
 
 <p align="center">
@@ -299,7 +299,7 @@ content.
 ## Testing
 
 ```bash
-composer test                      # 500 tests, 2,104 assertions
+composer test                      # 501 tests, 2,105 assertions
 php artisan test --filter=ProductModuleTest
 ```
 
