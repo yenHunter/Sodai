@@ -8,6 +8,15 @@ The cover card is generated: `npm run card` re-renders
 permission and variant counts (tests from the README badge, permissions and variants from
 the seeders). Override one with `npm run card -- --tests 492`.
 
+## Publish after PR #47 merges
+
+The drafts cross-link each other with `blob/main/` URLs — the case study to
+`docs/case-study.md` and the variant article, the articles back to the case study and
+between themselves. Those files only exist on `feature/week3-content` until the Week 3 PR
+merges, so on `main` today they answer 404. Publishing before the merge would ship dead
+links in the body of every article. The `raw.githubusercontent.com/.../main/` images
+(`storefront-home.png`, `demo.gif`) are on `main` and resolve now.
+
 ## Canonical destination
 
 Publish on **Dev.to** first and treat that URL as canonical. Every other copy — Hashnode,

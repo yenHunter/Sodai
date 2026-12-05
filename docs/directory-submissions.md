@@ -1,8 +1,10 @@
 # Directory submissions
 
 Day 21 of the plan: three legitimate Laravel/open-source directories where Sodai
-qualifies, their current rules, and the copy to send. **Nothing here has been sent.**
-Rules were read on 2026-12-04; re-check a form before submitting because field sets change.
+qualifies, their rules, and the copy sent. **Three submissions were sent on 2026-12-05**
+through the directories' public guest forms — no directory accounts were created and
+nothing was paid for. Rules were read on 2026-12-04 and re-checked on 2026-12-05; re-check
+a form before re-submitting because field sets change.
 
 Shared links:
 
@@ -13,85 +15,96 @@ Shared links:
 
 ## Status
 
-| Directory | Route | Rules read | Verdict | Status |
-|---|---|---|---|---|
-| Made with Laravel | <https://madewithlaravel.com/submit> | Curated by Nifty Software GmbH; projects reviewed personally, prefer continuously supported work; ~6–8 week review; entries shared on X/Bluesky | Qualifies as an app built with Laravel | **Drafted — not sent.** Needs the owner's name/email and final demo URL |
-| LibHunt | <https://www.libhunt.com/repo/submit> | Open-source project with a GitHub/GitLab repository; add by suggesting it as an alternative to an existing, relevant listing | Qualifies. Suggest as an alternative to Bagisto on the PHP E-commerce topic | **Drafted — not sent.** Needs the owner to confirm the comparison |
-| Laraveled | <https://laraveled.com/register> | Free project submissions, account required; project pages carry description, category, Laravel version, tech stack, demo and repository | Qualifies in the E-commerce category | **Drafted — not sent.** Needs an account and final demo URL |
+| Directory | Route | Result |
+|---|---|---|
+| LibHunt | <https://www.libhunt.com/repo/submit> | **Live** — auto-approved on submission, 2026-12-05: <https://www.libhunt.com/r/Sodai> |
+| Made with Laravel | <https://madewithlaravel.com/submit> | **Submitted 2026-12-05** — "Thanks for submitting your project"; personal review, ~6–8 weeks, e-mail notification on publish |
+| MadeWithWhat Laravel gallery | <https://madewithwhat.net/laravel/submit> | **Submitted 2026-12-05** — "Submission received"; review within 48 hours |
+| Laraveled | <https://laraveled.com/register> | **Not sent** — account required, and creating one under the owner's e-mail would mean inventing a password for them |
+| LaravelMade | <https://laravelmade.com/start/project> | **Blocked by their site** — the guest form's reCAPTCHA throws `Invalid action name` and the form never submits, in any browser |
+| SaaSHub | <https://www.saashub.com/services/submit> | **Left to the owner** — the form says an AI agent should ask its operator to submit instead |
 
-Evaluated and rejected (rules read the same day):
+Evaluated and rejected (rules read 2026-12-04):
 
 | Directory | Why Sodai does not qualify |
 |---|---|
 | `chiraggude/awesome-laravel` | Codebases need 500+ GitHub stars; Sodai has 1 |
-| MadeWithWhat Laravel gallery | Auto-indexes repositories with at least 50 stars; Sodai has 1 |
 | `awesome-selfhosted` | Needs a tagged release more than four months old and fully free software; Sodai has no tags and bundles commercially licensed themes |
 | Built with Laravel (Tighten) | Lists organizations using Laravel, not open-source projects |
 | `ziadoz/awesome-php` | Lists libraries and tools, not applications |
 
-## Draft 1 — Made with Laravel
+MadeWithWhat was on that list as "auto-indexes repositories with at least 50 stars", which
+turned out to describe its automated import only: the gallery also takes manual submissions
+of any open-source repository, and that is the form used above.
 
-Submit at <https://madewithlaravel.com/submit>. Have the project name, URL, description,
-tech stack and repository link ready; confirm the live field set and use the account
-owner's email when the form opens.
+## Sent — LibHunt
 
-**Name:** Sodai
-
-**URL:** <https://github.com/yenHunter/Sodai> — replace with the Railway demo URL once it
-is live.
-
-**Category:** App / E-Commerce
-
-**Short description (for the listing):**
-
-> A single-vendor Laravel 13 storefront and admin panel with a variant catalog, two auth
-> guards and 491 tests.
-
-**Description:**
-
-> Sodai is an open-source e-commerce platform split into a Blade storefront and a
-> permission-gated admin panel. Products are modelled as a five-table variant graph — one
-> mug in three colours and two sizes becomes six SKUs with their own stock — checkout runs
-> in a single transaction with cash on delivery, and 65 granular permissions across five
-> roles guard every admin action. The interesting part is the backend: thin controllers
-> over a service layer, object-level ownership checks on customer resources, and a
-> 491-test suite that pins the money math, stock locking and authorization edges down.
-> It is a portfolio project rather than a hosted product, and the demo catalog is
-> synthetic.
-
-**Tech stack:** Laravel 13, PHP 8.3, Blade, Bootstrap 5.3, Vite 7, SQLite (MySQL-ready),
-Spatie Laravel Permission, PHPUnit 12, Playwright
+Route taken: <https://www.libhunt.com/repo/submit> (the "Submit a project" form linked from
+the footer), not the "suggest an alternative" flow on the Bagisto page. It needs no account,
+only the repository URL and a few details. Approved automatically, no review queue.
 
 **Repository:** <https://github.com/yenHunter/Sodai>
 
-**Notes for the reviewer:** Sodai's own code is MIT; the bundled UBold admin and Ekka
-storefront themes are commercially licensed and excluded from that grant
+**Name:** Sodai
+
+**Description:**
+
+> Sodai is a single-vendor Laravel 13 e-commerce platform: a Blade storefront plus a
+> permission-gated admin panel, a five-table variant catalog and 491 tests.
+
+**Topics:** laravel, php, ecommerce, admin-dashboard, open-source
+
+**Programming language:** PHP · **License:** MIT · **Self-hosted:** yes
+
+Website and docs URLs were left empty on purpose — the demo is not live, and the repository
+is the only real project URL. LibHunt imports the description and topics from GitHub on its
+own as well; the GitHub description already ends "…and 491 tests", so the listing will not
+fall back to an old count.
+
+## Sent — Made with Laravel
+
+Submitted at <https://madewithlaravel.com/submit> on 2026-12-05. Guest form; the only
+personal detail is an e-mail address for the review, which was the address on the commits.
+
+**Project Title:** Sodai
+
+**Description:** A single-vendor Laravel 13 storefront and admin panel: a five-table variant
+catalog, two auth guards, 65 granular permissions and 491 tests.
+
+**Tech Stack:** Laravel 13, PHP 8.3, Blade, Bootstrap 5.3, Vite 7, Spatie Laravel Permission,
+SQLite (MySQL-ready), PHPUnit 12, Playwright
+
+**Project Link:** <https://github.com/yenHunter/Sodai> — the form requires a website, landing
+page or demo URL, and the repository is the only one that exists until the demo is deployed.
+Replace it with the demo URL through their "Request project update" link once it is live.
+
+**GitHub Repo:** <https://github.com/yenHunter/Sodai>
+
+**Notes for the reviewer (not a form field):** Sodai's own code is MIT; the bundled UBold
+admin and Ekka storefront themes are commercially licensed and excluded from that grant
 (`THIRD-PARTY-NOTICES.md`). Screenshots and the cover card are in `docs/screenshots/`;
 `case-study-card.png` works as the listing image.
 
-## Draft 2 — LibHunt
+## Sent — MadeWithWhat Laravel gallery
 
-LibHunt only adds missing projects through an existing comparison. Open
-<https://www.libhunt.com/l/php/topic/ecommerce>, open **Bagisto**, then **Suggest
-alternative** and submit the repository URL.
+Submitted at <https://madewithwhat.net/laravel/submit> on 2026-12-05, in the E-commerce
+category. The form posts JSON to the site's `/api/submit` endpoint and shows an inline
+success message; there is no confirmation e-mail, so the visible "Submission received" is
+the only receipt.
 
-**Repo URL:** <https://github.com/yenHunter/Sodai>
+**Repository:** <https://github.com/yenHunter/Sodai>
 
-**Comparison:** Bagisto (multi-vendor marketplace) → Sodai (single-vendor storefront +
-admin). Be explicit that this is the smaller, readable option, not a marketplace:
+**Name:** Sodai
 
-> A smaller, single-vendor Laravel 13 storefront and admin panel you can read end to end:
-> a five-table variant catalog, two auth guards and 491 tests. Not a multi-vendor
-> marketplace.
+**Short description:** A single-vendor Laravel 13 storefront and admin panel with a
+five-table variant catalog, two auth guards, 65 permissions and 491 tests.
 
-**Note:** LibHunt imports the repository description and topics from GitHub, so the listing
-will read "300+ tests" until the GitHub description is refreshed. That is accurate but
-stale; update it with `gh repo edit --description` before submitting if the count matters.
+**Category:** E-commerce · **Demo:** left empty (not deployed yet)
 
-## Draft 3 — Laraveled
+## Draft — Laraveled (not sent)
 
-Register at <https://laraveled.com/register> (name, email, password), then use the
-site's submit-project flow under the account.
+Register at <https://laraveled.com/register> (name, e-mail, password), then use the site's
+submit-project flow under the account. The copy is ready:
 
 **Project name:** Sodai
 
@@ -111,9 +124,7 @@ site's submit-project flow under the account.
 > The demo catalog is synthetic and the project is a portfolio piece, not a hosted
 > product. Cash on delivery is the only payment method today.
 
-**Category:** E-commerce
-
-**Laravel version:** 13
+**Category:** E-commerce · **Laravel version:** 13
 
 **Tech stack:** Blade, Bootstrap 5.3, Vite, SQLite (MySQL-ready), Spatie Laravel Permission
 
@@ -124,14 +135,16 @@ URL.
 
 **Image:** `docs/screenshots/case-study-card.png`
 
-## Before sending
+## Still to do
 
 1. Deploy the demo from the PR #47 branch (or `main` after it merges — `main` still has the
-   vulnerable framework version), then add its URL to `README.md` and replace every
-   "pending" above. The repository-side checks are in the
+   vulnerable framework version), then add its URL to `README.md`, to the LibHunt "Edit
+   details" page and to Made with Laravel's "Request project update" form. The
+   repository-side checks are in the
    [deploy pre-flight audit](deploy-demo.md#pre-flight-audit-2026-12-04).
-2. Use the owner's name and email, not a placeholder identity.
-3. Send each form once, then record the date and any resulting URL in the table at the top
-   of this file and in the plan's Day 21 entry.
-4. Skip any directory that starts asking for payment, a reciprocal link, or stars Sodai
-   does not have.
+2. Watch for the two review outcomes: Made with Laravel (e-mail, ~6–8 weeks) and
+   MadeWithWhat (within 48 hours). Record the resulting URLs in the table above.
+3. Laraveled still needs an account under the owner's name and e-mail; SaaSHub asks that the
+   owner submit it personally rather than an agent.
+4. Skip any directory that starts asking for payment, a reciprocal link, or stars Sodai does
+   not have.
