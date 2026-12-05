@@ -146,10 +146,11 @@ ProductImage      — product_id + nullable product_variant_id (null = shared ga
 2. Queued guest order confirmations are the only queued job; other mail sends and heavy
    operations still run synchronously in the request. Keep a worker running and move
    remaining mail to the queue before production (`QUEUE_CONNECTION=database` is configured).
-3. The UBold demo *views* are still in the tree (`resources/views/admin/{apps,ui,layouts,
-   tables,form,charts,icons,pages,plugins,maps,error,auth,auth-split,...}`) even though every
-   route that rendered them was deleted on 2026-12-05. They are unreachable; deleting the
-   directories is a mechanical cleanup left for when the theme reference is no longer needed.
+3. `resources/views` is down to 111 live blades: the whole UBold demo tree (apps, ui,
+   layouts, tables, form, charts, icons, maps, plugins, pages, error, dashboard demo, the
+   template auth screens) and the `horizontal-nav` partial that only linked to them were
+   deleted on 2026-12-05. `TemplateReferenceTest` fails if a view links to one of those URLs
+   or renders one of those view names again.
 4. No `.env.testing` — `phpunit.xml` inlines test env vars instead, which is fine but worth
    knowing when adding new required env vars.
 5. `laravel/sail` is a dev dependency but there's no `docker-compose.yml` — Sail was never

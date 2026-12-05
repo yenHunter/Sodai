@@ -604,11 +604,6 @@
                         </a>
                         <!-- Divider -->
                         <div class="dropdown-divider"></div>
-                        <!-- Lock -->
-                        <a class="dropdown-item" href="{{ url("/auth/lock-screen") }}">
-                            <i class="me-1 fs-lg align-middle" data-lucide="lock-keyhole"></i>
-                            <span class="align-middle">Lock Screen</span>
-                        </a>
                         <!-- Logout -->
                         <a class="dropdown-item text-danger fw-semibold" href="javascript:void(0);">
                             <i class="me-1 fs-lg align-middle" data-lucide="log-out"></i>
