@@ -156,7 +156,7 @@ public demo cannot deliver real email even if its `.env` is copied from a real s
 | Guards, providers, password brokers | `config/auth.php` |
 | Storefront routes | `routes/visitor.php` |
 | Admin routes and permission groups | `routes/admin.php` |
-| Email verification and template demo pages | `routes/web.php` |
+| Email verification and the remaining template demo pages (`/form`, `/charts`, `/icons`, …) | `routes/web.php` |
 | Schedule | `routes/console.php` |
 | Business logic | `app/Services/{Visitor,Admin,Shared}` |
 | Route middleware | `app/Http/Middleware` |

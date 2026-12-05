@@ -54,9 +54,11 @@ editing. The same logic gives `refund.approve` next to `refund.edit`, and `custo
 to `customer.edit`.
 
 **The seeder is the source of truth, and it is idempotent.** `firstOrCreate` means running it
-on an existing install adds the new permissions without touching the old rows; it also means
-renaming a permission in the seeder silently orphans the old row, which is the trade you make
-for not writing a migration per permission.
+on an existing install adds the new permissions without touching the old rows —
+`php artisan db:seed --class=RolePermissionSeeder --force` is the upgrade step, and the
+sidebar keeps hiding a new permission's menu item until it runs. It also means renaming a
+permission in the seeder silently orphans the old row, which is the trade you make for not
+writing a migration per permission.
 
 **The list is grouped by domain, not by controller.** 20 groups (`product`, `order`,
 `refund`, `setting`, `cms`, …) — the same grouping the role editor renders as a matrix, and

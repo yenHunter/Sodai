@@ -120,6 +120,22 @@ demo product still referenced by a real order, a demo coupon on a real order, or
 setting a shop has since changed is kept and reported. Settings the seeder created are
 removed with it, and the demo photos copied into `storage/app/public` are cleaned up too.
 
+### Upgrading an existing install
+
+Permissions are rows, not code. `RolePermissionSeeder` creates them with `firstOrCreate`, so a
+permission added after your database was seeded does nothing until the seeder runs there:
+
+```bash
+php artisan migrate --force
+php artisan db:seed --class=RolePermissionSeeder --force
+```
+
+The queue and log pages (`/admin/system/*`) require `system.view`, added on 2026-12-05. Until
+that seeder runs, the admin sidebar hides the Jobs and Log entries even from a super admin —
+the menu asks `@admincan('system.view')`, and only the route middleware short-circuits for the
+`super-admin` role. The UBold demo pages (`/apps`, `/ui`, `/layouts`, `/tables`) were deleted
+rather than guarded, so those URLs now return 404.
+
 ## Screenshots
 
 Every screenshot is captured from the seeded demo catalog.

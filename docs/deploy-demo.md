@@ -122,6 +122,23 @@ The reset and the two commands it wraps refuse anything but `DEMO_MODE` deployme
 about a second; the storefront can look empty while it runs. To start from a clean database
 instead, delete `/data/demo.sqlite` and redeploy; the volume is re-seeded on boot.
 
+## 7. Updating an existing deployment
+
+`docker/entrypoint.sh` seeds only when the volume's `products` table is empty, so a permission
+added after the first boot never reaches a deployed volume on its own. After a deploy that
+adds one, run the seeder once from the Railway service shell:
+
+```bash
+php artisan db:seed --class=RolePermissionSeeder --force
+```
+
+`demo:reset` already does this — `DemoCatalogSeeder` calls `RolePermissionSeeder` — so the
+nightly reset, or a manual `php artisan demo:reset --force`, repairs it too. Until one of them
+runs, the sidebar hides the Jobs and Log entries even for the demo super admin: the menu asks
+`@admincan('system.view')`, and only the route middleware short-circuits for the `super-admin`
+role. The template demo pages (`/apps`, `/ui`, `/layouts`, `/tables`) are gone in the same
+release and return 404.
+
 ## Pre-flight audit (2026-12-04)
 
 Repository-side checks; the account-side steps below are still required.

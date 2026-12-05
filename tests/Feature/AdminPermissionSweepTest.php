@@ -151,4 +151,31 @@ class AdminPermissionSweepTest extends TestCase
             );
         }
     }
+
+    /**
+     * The UBold demo pages were closure routes in web.php with no auth at all:
+     * /apps (including the fake ecommerce and CRM screens), /ui, /layouts and
+     * /tables. They were deleted rather than guarded, because none of them is
+     * wired to shop data. This keeps a copy-pasted demo route from coming back.
+     */
+    public function test_the_template_demo_routes_are_gone(): void
+    {
+        $prefixes = ['apps/', 'ui/', 'layouts/', 'tables/'];
+        $registered = [];
+
+        foreach (RouteFacade::getRoutes()->getRoutes() as $route) {
+            foreach ($prefixes as $prefix) {
+                if (str_starts_with($route->uri(), $prefix)) {
+                    $registered[] = $route->uri();
+                    break;
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $registered,
+            "Template demo pages must not be served again — delete the route rather than guarding it:\n  ".implode("\n  ", $registered)
+        );
+    }
 }
