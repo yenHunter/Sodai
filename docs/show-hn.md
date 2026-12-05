@@ -52,7 +52,7 @@ Use the first unless the demo is live, in which case the second is the better ho
 
 > Hi HN. Sodai is an open-source, single-vendor e-commerce platform in Laravel 13 / PHP 8.3:
 > a Blade storefront for customers, and a separate admin panel behind its own auth guard and
-> 65 granular permissions. It is a portfolio project, not a product — cash on delivery only,
+> 66 granular permissions. It is a portfolio project, not a product — cash on delivery only,
 > synthetic demo data — but the parts I care about are the ones a CRUD tutorial skips.
 >
 > **Trying it.** There is no hosted demo yet. The Docker/Railway deployment is written and
@@ -127,7 +127,7 @@ SQLite serialises writers at the database level. The lock exists for MySQL, whic
 supports. This is stated in the article rather than hidden, and concurrent-load testing is on
 the list.
 
-**"Isn't 65 permissions over-engineering for one shop?"** — Possibly. The granularity buys
+**"Isn't 66 permissions over-engineering for one shop?"** — Possibly. The granularity buys
 one thing: the route and the button read the same string, so a support agent who may change
 an order's status but not delete it sees exactly those controls. Coarser flags move that
 decision into Blade templates, where it drifts.
@@ -167,7 +167,7 @@ and start with a nonce-based CSP instead of retrofitting one into a bundled them
 2. Deploy the Railway demo if possible; if it is live, replace the "Trying it" paragraph and
    the URL field, and keep the local commands as the secondary path.
 3. Re-check the counts in the comment against a green CI run (495 tests, 2,067 assertions,
-   65 permissions, 19 groups, 5 roles, 8 products, 22 variants, 14 orders).
+   66 permissions, 20 groups, 5 roles, 8 products, 22 variants, 14 orders).
 4. Title under 80 characters, starts with `Show HN:`, no exclamation marks.
 5. Open the repository in a private window once: README images, the GIF and the docs links
    all load while signed out.

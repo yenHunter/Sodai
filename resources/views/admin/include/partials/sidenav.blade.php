@@ -221,40 +221,6 @@
                     </a>
                 </li>
                 @endadmincan
-                <li class="side-nav-title mt-2" data-lang="ecommerce">CRM</li>
-                <li class="side-nav-item">
-                    <a aria-controls="email" aria-expanded="false" class="side-nav-link" data-bs-toggle="collapse"
-                        href="#email">
-                        <span class="menu-icon"><i data-lucide="mail"></i></span>
-                        <span class="menu-text" data-lang="email">Email</span>
-                        <span class="menu-arrow"></span>
-                    </a>
-                    <div class="collapse" id="email">
-                        <ul class="sub-menu">
-                            <li class="side-nav-item">
-                                <a class="side-nav-link" href="{{ url('/apps/email/inbox') }}">
-                                    <span class="menu-text" data-lang="apps-email-inbox">Inbox</span>
-                                </a>
-                            </li>
-                            <li class="side-nav-item">
-                                <a class="side-nav-link" href="{{ url('/apps/email/details') }}">
-                                    <span class="menu-text" data-lang="apps-email-details">Details</span>
-                                </a>
-                            </li>
-                            <li class="side-nav-item">
-                                <a class="side-nav-link" href="{{ url('/apps/email/compose') }}">
-                                    <span class="menu-text" data-lang="apps-email-compose">Compose</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-                <li class="side-nav-item">
-                    <a class="side-nav-link" href="{{ url('/apps/chat') }}">
-                        <span class="menu-icon"><i data-lucide="message-square-text"></i></span>
-                        <span class="menu-text" data-lang="apps-chat">Chat</span>
-                    </a>
-                </li>
                 <li class="side-nav-title mt-2" data-lang="ecommerce">Settings</li>
                 <li class="side-nav-item">
                     <a aria-controls="users" aria-expanded="false" class="side-nav-link" data-bs-toggle="collapse"
@@ -300,27 +266,21 @@
                     </a>
                 </li>
                 @endadmincan
+                @admincan('system.view')
                 <li class="side-nav-title mt-2" data-lang="ecommerce">System</li>
                 <li class="side-nav-item">
-                    <a class="side-nav-link" href="{{ url('/apps/file-manager') }}">
-                        <span class="menu-icon"><i data-lucide="folder-open-dot"></i></span>
-                        <span class="menu-text" data-lang="apps-file-manager">File Manager</span>
+                    <a class="side-nav-link" href="{{ route('admin.system.queued-jobs.index') }}">
+                        <span class="menu-icon"><i data-lucide="list-checks"></i></span>
+                        <span class="menu-text">Jobs</span>
                     </a>
                 </li>
-                @if (auth('admin')->user()?->isSuperAdmin())
-                    <li class="side-nav-item">
-                        <a class="side-nav-link" href="{{ route('admin.system.queued-jobs.index') }}">
-                            <span class="menu-icon"><i data-lucide="list-checks"></i></span>
-                            <span class="menu-text">Jobs</span>
-                        </a>
-                    </li>
-                    <li class="side-nav-item">
-                        <a class="side-nav-link" href="{{ route('admin.system.logs.index') }}">
-                            <span class="menu-icon"><i data-lucide="file-text"></i></span>
-                            <span class="menu-text">Log</span>
-                        </a>
-                    </li>
-                @endif
+                <li class="side-nav-item">
+                    <a class="side-nav-link" href="{{ route('admin.system.logs.index') }}">
+                        <span class="menu-icon"><i data-lucide="file-text"></i></span>
+                        <span class="menu-text">Log</span>
+                    </a>
+                </li>
+                @endadmincan
             </ul>
         </div>
     </div>

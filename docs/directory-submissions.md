@@ -6,7 +6,9 @@ through the directories' public guest forms — no directory accounts were creat
 nothing was paid for. Rules were read on 2026-12-04 and re-checked on 2026-12-05; re-check
 a form before re-submitting because field sets change. The copy below is what was actually
 typed, and it says "491 tests" because that is what the suite had that morning — it is 495
-now, so the GitHub description (which LibHunt imports) was refreshed to match.
+now, so the GitHub description (which LibHunt imports) was refreshed to match. It also says
+"65 permissions" and the model has 66 since `system.view` was added for the queue and log
+tools; the listings read the repository, not this file.
 
 Shared links:
 
@@ -119,7 +121,7 @@ submit-project flow under the account. The copy is ready:
 > Sodai pairs a Blade storefront with a separate, permission-gated admin panel. The catalog
 > uses a five-table variant graph, so every colour/size combination has its own SKU, price
 > and stock; checkout writes the order and its stock movements in one transaction; and
-> 65 permissions over five roles decide what each admin can do. It is built to be read:
+> 66 permissions over five roles decide what each admin can do. It is built to be read:
 > thin controllers, a service layer that owns the business rules, and 495 tests covering
 > checkout, refunds, coupons, imports and the authorization edges.
 >

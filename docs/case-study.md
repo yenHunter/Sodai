@@ -9,7 +9,7 @@ page?
 
 Sodai is my attempt at answering those questions in one place. It is an open-source
 single-vendor shop: a Blade storefront for customers and a separate admin panel behind its
-own authentication guard, roles and 65 granular permissions, built on Laravel 13 and PHP
+own authentication guard, roles and 66 granular permissions, built on Laravel 13 and PHP
 8.3. It is a portfolio project, not a product — payment is Cash On Delivery only and the
 demo data is synthetic — but the interesting parts are real, and they are the parts this
 post is about.
@@ -147,7 +147,7 @@ A dead worker is indistinguishable from a working shop until someone notices the
 
 ### 5. One permission per action, not per screen
 
-65 permissions across 19 groups is a lot for a project this size, and I would argue about
+66 permissions across 20 groups is a lot for a project this size, and I would argue about
 it with myself. The alternative — five role checks like `canManageOrders` — is less code
 and less ceremony.
 

@@ -26,7 +26,7 @@ flowchart TB
     subgraph identity["Identity — two guards, two tables"]
         customerGuard["customer guard<br/>User model"]
         adminGuard["admin guard<br/>Admin model"]
-        rbac["Spatie roles and permissions<br/>65 permissions, 5 roles"]
+        rbac["Spatie roles and permissions<br/>66 permissions, 5 roles"]
     end
 
     subgraph domain["Service layer — business logic"]

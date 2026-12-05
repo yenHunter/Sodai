@@ -145,6 +145,28 @@ class AdminSidebarTest extends TestCase
         $sidebar->assertSee('>Settings</li>', false);
     }
 
+    public function test_sidebar_offers_no_template_demo_pages(): void
+    {
+        // The UBold demo pages (email, chat, file manager) were never wired to
+        // shop data; offering them from the menu made "every link works" false.
+        foreach ([$this->supportAdmin(), $this->createSuperAdmin()] as $admin) {
+            $sidebar = $this->sidebar($admin);
+
+            foreach ([
+                '/apps/email/inbox',
+                '/apps/email/details',
+                '/apps/email/compose',
+                '/apps/chat',
+                '/apps/file-manager',
+            ] as $url) {
+                $sidebar->assertDontSee('href="'.url($url).'"', false);
+            }
+
+            $sidebar->assertDontSee('>CRM</li>', false);
+            $sidebar->assertDontSee('File Manager', false);
+        }
+    }
+
     public function test_navigation_follows_a_single_granted_view_permission(): void
     {
         // A role that can only read abandoned carts: the Cart item appears on

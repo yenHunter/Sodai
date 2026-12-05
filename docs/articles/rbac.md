@@ -1,4 +1,4 @@
-# Practical RBAC in a Laravel admin panel: 65 permissions, five roles, and the UI that drifts
+# Practical RBAC in a Laravel admin panel: 66 permissions, five roles, and the UI that drifts
 
 The first real permission question on an e-commerce admin panel is never "can this person log
 in". It is: *may this person change an order's status without being able to delete it, or
@@ -6,8 +6,8 @@ open the settings page?* Answer that for a support agent, an order manager and a
 editor and you have a permission model. Answer it with `is_admin` and you have a boolean that
 will be wrong within a month.
 
-Sodai runs its whole admin panel on Spatie's `laravel-permission`, with **65 permissions
-across 19 groups and 5 roles**, enforced at the route and reflected in the UI. This is how the
+Sodai runs its whole admin panel on Spatie's `laravel-permission`, with **66 permissions
+across 20 groups and 5 roles**, enforced at the route and reflected in the UI. This is how the
 pieces fit, what it costs, and the one place where the affordance layer has already drifted
 from the rules.
 
@@ -58,7 +58,7 @@ on an existing install adds the new permissions without touching the old rows; i
 renaming a permission in the seeder silently orphans the old row, which is the trade you make
 for not writing a migration per permission.
 
-**The list is grouped by domain, not by controller.** 19 groups (`product`, `order`,
+**The list is grouped by domain, not by controller.** 20 groups (`product`, `order`,
 `refund`, `setting`, `cms`, …) — the same grouping the role editor renders as a matrix, and
 the same one a reviewer scans to answer "what can this role do".
 
@@ -248,8 +248,9 @@ feature commit, and the route is the one that decides — the Blade block is onl
 **The sidebar reads the same strings.** Every item in `sidenav.blade.php` is wrapped in
 `@admincan` with the permission its route enforces, and the collapsible groups use
 `@admincanany` so a heading disappears with its last item. A support agent — dashboard,
-orders, customers, reviews — sees five links instead of twenty, and the profile link survives
-because that route checks no permission at all. `AdminSidebarTest` pins both directions: it
+orders, customers, reviews — sees six links instead of the full navigation, and the profile
+survives because that route checks no permission at all. The queue and log tools carry their
+own `system.view` permission rather than a role check hidden in Blade. `AdminSidebarTest` pins both directions: it
 renders the partial as the seeded support role and asserts the absent hrefs, then requests
 each hidden route and asserts 403, so a menu that offers a locked page fails the suite. The
 caveat is that it is still a second list — a new route whose menu item is not wrapped stays
@@ -342,10 +343,10 @@ same rows the deployed seeder would.
    permission, half the possible privilege bugs are not a matter of code review.
 4. **Super admin is a short-circuit, not just a role.** Otherwise every new permission is a
    deploy away from locking the owner out of the page it protects.
-5. **The UI mirror is worth having and worth distrusting.** 114 Blade blocks across 19 views
-   make the panel honest — the sidebar among them now — but none of them are security, and
-   the sidebar is the cautionary example: the routes were right for months while the menu
-   still offered links that answered 403.
+5. **The UI mirror is worth having and worth distrusting.** The Blade blocks make the panel
+   honest — the sidebar among them now — but none of them are security, and the sidebar is
+   the cautionary example: the routes were right for months while the menu still offered
+   links that answered 403.
 6. **Test the refusal, not only the permission.** The 403 tests are the ones that catch a
    removed middleware; the happy-path tests cannot.
 
@@ -354,11 +355,13 @@ same rows the deployed seeder would.
 - **Permission names as constants or an enum.** Today they are strings in three places: the
   seeder, the routes and the Blade blocks. A `Permission::PRODUCT_EDIT`-style enum would make a
   typo a static error instead of a silently-failing `@admincan` block.
-- **A route sweep that asserts the middleware exists.** The suite proves individual routes
-  refuse the wrong admin, but nothing walks the router and fails when an admin route has no
-  `permission:` middleware at all. The repo already does this for authentication
-  (`AdminAuthRedirectSweepTest` iterates the router at runtime) — the same shape would work
-  here.
+- **The sweep is there; the allowlist is the soft spot.** `AdminPermissionSweepTest` now
+  walks the router and fails when an admin route mounts without `permission:`, and it also
+  checks that every permission string a route names exists in the seeder — a typo used to
+  make a route unreachable for everyone except the super admin. The remaining risk is the
+  small self-service allowlist (dashboard, own profile, two-factor, logout): the test
+  asserts it names only real routes, but a reviewer still has to reject a new entry added to
+  silence the sweep.
 - **A rendered-menu test per role.** `AdminSidebarTest` covers support, super-admin and one
   single-permission role; a new role needs a line there, or the menu can drift from the
   routes again. Testing the two lists against each other beats trusting that they were
@@ -376,7 +379,7 @@ composer run dev
 ```
 
 Sign in at `/admin/login` as `demo-admin@example.com` / `Demo#12345` (super admin), open
-**Users → Roles**, and look at the `manager` matrix: 55 of the 65 permissions ticked, `role.*`
+**Users → Roles**, and look at the `manager` matrix: 55 of the 66 permissions ticked, `role.*`
 and the admin-user permissions not. Then create a role with only `order.view`, assign it to a new admin,
 and watch the order list open while the delete button never renders.
 

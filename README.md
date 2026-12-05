@@ -226,15 +226,18 @@ account state on every request, so a deactivated admin is logged out by
 Admin accounts also support TOTP two-factor with recovery codes.
 
 **RBAC is enforced per route.** Spatie permissions live on the `admin` guard, seeded as
-**65 permissions across 19 groups and 5 roles** (`super-admin`, `manager`, `order-manager`,
+**66 permissions across 20 groups and 5 roles** (`super-admin`, `manager`, `order-manager`,
 `content-editor`, `support`). Routes are gated by `CheckAdminPermission`, which accepts
 any of the permission strings it is given and short-circuits for `super-admin`. Buttons are
 wrapped in `@admincan` with those same names, so a control is hidden whenever its route
 would refuse it. The sidebar is gated from the same strings: every item is wrapped in
 `@admincan`/`@admincanany`, and a heading disappears with its last item, so a support agent
-sees Dashboard, Orders, Customers, Reviews and their own profile — nothing that would answer
-403. `AdminSidebarTest` renders the menu for a support account and then requests every
-hidden route, so the two lists cannot drift apart without a failing test.
+sees Dashboard, Website, Orders, Customers, Reviews and their own profile — nothing that
+would answer 403. The System tools (queue, logs) sit behind `system.view`, which only
+`super-admin` holds, and the theme's demo pages are no longer in the menu at all.
+Two tests keep it honest: `AdminSidebarTest` renders the menu for a support account and then
+requests every hidden route, and `AdminPermissionSweepTest` walks the router and fails when
+an admin route mounts without `permission:` middleware.
 
 **Checkout is one transaction or nothing.** `CheckoutService::placeOrder` runs inside
 `DB::transaction`: every cart line re-reads its variant with `lockForUpdate()`, then
@@ -359,8 +362,8 @@ tests/Feature/                  # Module-level test suites
   the architecture, the tradeoffs, the security decisions and the test strategy
 - [`docs/articles/variant-modeling.md`](docs/articles/variant-modeling.md) — how the variant
   graph is modelled: the five tables, the merge key, the cached aggregates and the lessons
-- [`docs/articles/rbac.md`](docs/articles/rbac.md) — the permission model: 65 permissions in
-  19 groups over 5 roles, enforced on the route and mirrored in the buttons
+- [`docs/articles/rbac.md`](docs/articles/rbac.md) — the permission model: 66 permissions in
+  20 groups over 5 roles, enforced on the route and mirrored in the buttons
 - [`docs/publishing.md`](docs/publishing.md) — where the case study is published and the
   copy used for each cross-post
 - [`docs/show-hn.md`](docs/show-hn.md) — the Show HN post, its first comment, the prepared

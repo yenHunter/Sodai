@@ -109,7 +109,7 @@ ProductImage      — product_id + nullable product_variant_id (null = shared ga
 | Settings / Configuration | ✅ Done | 10 groups, generic `SettingService` with cache-per-group |
 | CMS static pages (privacy/terms/shipping/refund policy) | ✅ Done | `CmsPage` model + admin Quill editor + storefront rendering (`CmsPageService::getPage()`) |
 | Reports | ✅ Done | `ReportService` (sales-by-date, top products, low stock) + weekly/monthly summary emails with `reports:send-weekly-summary` / `reports:send-monthly-summary` scheduled commands |
-| File Manager / Chat / Calendar (sidebar links) | ❌ Template demo only | Not wired to real features — decide whether to build or remove from sidebar |
+| File Manager / Chat / Calendar (sidebar links) | ❌ Removed from the sidebar | Removed 2026-12-05 with the CRM Email/Chat entries; the demo pages still exist as public routes in `routes/web.php` — delete them or put them behind the admin guard |
 
 ### 2.6 Visitor/Storefront Module Status
 - Controllers + services exist and are **wired to the views** for: product catalog +
