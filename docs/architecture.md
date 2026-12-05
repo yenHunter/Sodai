@@ -107,9 +107,11 @@ reverse. `config/auth.php` is the single place that names them.
 3. `DemoGuard` — only active when `DEMO_MODE=true`; refuses deletes, settings, roles,
    admin accounts and CSV imports so one visitor cannot break the demo for the next.
 4. `CheckAdminPermission` — the permission string on the route group, short-circuiting for
-   `super-admin`. The Blade directives re-read the same names for the buttons; the
-   navigation is not gated at all, so every admin sees every menu item and meets the
-   refusal by following the link.
+   `super-admin`. The Blade directives re-read the same names for row-action buttons, and
+   `sidenav.blade.php` wraps every menu item in the permission its route enforces (groups
+   use `@admincanany`, so a heading leaves with its last child), so a support agent sees six
+   links instead of the full navigation. The menu is still a mirror of the routes, never the
+   rule.
 
 **Controllers are thin.** Anything with a rule in it — pricing, the checkout transaction,
 stock locking, refund balances, CSV parsing — lives in `app/Services`. Visitor-facing and
