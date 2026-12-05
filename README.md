@@ -360,6 +360,8 @@ tests/Feature/                  # Module-level test suites
   19 groups over 5 roles, enforced on the route and mirrored in the buttons
 - [`docs/publishing.md`](docs/publishing.md) — where the case study is published and the
   copy used for each cross-post
+- [`docs/show-hn.md`](docs/show-hn.md) — the Show HN post, its first comment, the prepared
+  replies and the pre-post checklist
 - [`docs/directory-submissions.md`](docs/directory-submissions.md) — the directories Sodai
   was submitted to, the rules, the copy actually sent, and the two still pending
 - [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
