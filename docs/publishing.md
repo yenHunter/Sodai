@@ -52,8 +52,8 @@ makes the Dev.to copy canonical. Cover image as above.
 
 One post, with the card image attached:
 
-- **Image:** `docs/screenshots/case-study-card.png` (1200×627, the same file used as the
-  cover)
+- **Image:** `docs/screenshots/case-study-card.png` (2400×1254, rendered at 2× the 1200×627
+  canvas so it stays sharp on a retina feed; the same file used as the cover)
 - **Text:**
 
 ```text
