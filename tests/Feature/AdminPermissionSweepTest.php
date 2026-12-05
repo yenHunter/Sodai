@@ -154,21 +154,34 @@ class AdminPermissionSweepTest extends TestCase
 
     /**
      * The UBold demo pages were closure routes in web.php with no auth at all:
-     * /apps (including the fake ecommerce and CRM screens), /ui, /layouts and
-     * /tables. They were deleted rather than guarded, because none of them is
-     * wired to shop data. This keeps a copy-pasted demo route from coming back.
+     * /apps (including the fake ecommerce and CRM screens), /ui, /layouts,
+     * /tables, /form, /charts, /icons, /pages, /plugins, /maps, /error, /auth,
+     * /auth-split and the four dashboard screens. They were deleted rather than
+     * guarded, because none of them is wired to shop data. This keeps a
+     * copy-pasted demo route from coming back.
      */
     public function test_the_template_demo_routes_are_gone(): void
     {
-        $prefixes = ['apps/', 'ui/', 'layouts/', 'tables/'];
+        $prefixes = [
+            'apps/', 'ui/', 'layouts/', 'tables/', 'form/', 'charts/', 'icons/', 'pages/',
+            'plugins/', 'maps/', 'error/', 'auth/', 'auth-split/',
+        ];
+        $exact = ['widgets', 'configuration', 'index', 'landing', 'dashboard/projects'];
+
         $registered = [];
 
         foreach (RouteFacade::getRoutes()->getRoutes() as $route) {
+            $uri = $route->uri();
+
             foreach ($prefixes as $prefix) {
-                if (str_starts_with($route->uri(), $prefix)) {
-                    $registered[] = $route->uri();
+                if (str_starts_with($uri, $prefix)) {
+                    $registered[] = $uri;
                     break;
                 }
+            }
+
+            if (in_array($uri, $exact, true)) {
+                $registered[] = $uri;
             }
         }
 

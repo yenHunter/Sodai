@@ -136,8 +136,10 @@ php artisan db:seed --class=RolePermissionSeeder --force
 nightly reset, or a manual `php artisan demo:reset --force`, repairs it too. Until one of them
 runs, the sidebar hides the Jobs and Log entries even for the demo super admin: the menu asks
 `@admincan('system.view')`, and only the route middleware short-circuits for the `super-admin`
-role. The template demo pages (`/apps`, `/ui`, `/layouts`, `/tables`) are gone in the same
-release and return 404.
+role. Every template demo page is gone in the same release — `/apps`, `/ui`, `/layouts`,
+`/tables`, `/form`, `/charts`, `/icons`, `/pages`, `/plugins`, `/maps`, `/error`, `/auth`,
+`/auth-split`, `/widgets`, `/configuration`, `/index`, `/landing` and `/dashboard/projects` —
+and those URLs return 404.
 
 ## Pre-flight audit (2026-12-04)
 

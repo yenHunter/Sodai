@@ -45,10 +45,11 @@ modules previously marked pending in older versions of this doc are already buil
   separate from the customer self-service reset flow.
 
 ### 2.2 Routing
-- `routes/web.php` — visitor/public + the remaining legacy UBold template demo routes (`/form`,
-  `/charts`, `/icons`, `/pages`, …). `/apps`, `/ui`, `/layouts` and `/tables` were deleted on
-  2026-12-05, and `AdminPermissionSweepTest::test_the_template_demo_routes_are_gone` fails if
-  any of them is registered again.
+- `routes/web.php` — only four public routes: email verification (three) and `about`. Every
+  UBold template demo route was deleted on 2026-12-05 (`/apps`, `/ui`, `/layouts`, `/tables`,
+  `/form`, `/charts`, `/icons`, `/pages`, `/plugins`, `/maps`, `/error`, `/auth`, `/auth-split`,
+  `/widgets`, `/configuration`, `/index`, `/landing`, `/dashboard/projects`), and
+  `AdminPermissionSweepTest::test_the_template_demo_routes_are_gone` fails if one comes back.
 - `routes/admin.php` — registered with `prefix('admin')` + `name('admin.')` in `bootstrap/app.php`.
   All admin routes gated by `auth.admin` + `prevent.back.history` middleware, and per-resource
   `permission:<name>` middleware (Spatie).
@@ -144,9 +145,10 @@ ProductImage      — product_id + nullable product_variant_id (null = shared ga
 2. Queued guest order confirmations are the only queued job; other mail sends and heavy
    operations still run synchronously in the request. Keep a worker running and move
    remaining mail to the queue before production (`QUEUE_CONNECTION=database` is configured).
-3. `routes/web.php` still contains ~90 UBold template demo routes (`/charts`, `/form`, `/icons`,
-   `/pages`, `/plugins`, `/maps`, …). `/apps`, `/ui`, `/layouts` and `/tables` were deleted on
-   2026-12-05; the rest are safe to prune once no longer needed as reference.
+3. The UBold demo *views* are still in the tree (`resources/views/admin/{apps,ui,layouts,
+   tables,form,charts,icons,pages,plugins,maps,error,auth,auth-split,...}`) even though every
+   route that rendered them was deleted on 2026-12-05. They are unreachable; deleting the
+   directories is a mechanical cleanup left for when the theme reference is no longer needed.
 4. No `.env.testing` — `phpunit.xml` inlines test env vars instead, which is fine but worth
    knowing when adding new required env vars.
 5. `laravel/sail` is a dev dependency but there's no `docker-compose.yml` — Sail was never

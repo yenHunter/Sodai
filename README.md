@@ -133,8 +133,11 @@ php artisan db:seed --class=RolePermissionSeeder --force
 The queue and log pages (`/admin/system/*`) require `system.view`, added on 2026-12-05. Until
 that seeder runs, the admin sidebar hides the Jobs and Log entries even from a super admin —
 the menu asks `@admincan('system.view')`, and only the route middleware short-circuits for the
-`super-admin` role. The UBold demo pages (`/apps`, `/ui`, `/layouts`, `/tables`) were deleted
-rather than guarded, so those URLs now return 404.
+`super-admin` role. Every UBold demo page was deleted rather than guarded — `/apps`, `/ui`,
+`/layouts`, `/tables`, `/form`, `/charts`, `/icons`, `/pages`, `/plugins`, `/maps`, `/error`,
+`/auth`, `/auth-split`, `/widgets`, `/configuration`, `/index`, `/landing` and
+`/dashboard/projects` — so those URLs now return 404 and `routes/web.php` serves only email
+verification and the `about` page.
 
 ## Screenshots
 
@@ -368,7 +371,7 @@ app/
 routes/
 ├── admin.php                   # Prefixed /admin, permission-gated
 ├── visitor.php                 # Customer routes
-├── web.php                     # Public + legacy template demo routes
+├── web.php                     # Public routes: email verification, about
 tests/Feature/                  # Module-level test suites
 ```
 
@@ -384,6 +387,9 @@ tests/Feature/                  # Module-level test suites
   copy used for each cross-post
 - [`docs/show-hn.md`](docs/show-hn.md) — the Show HN post, its first comment, the prepared
   replies and the pre-post checklist
+- [`docs/reddit-laravel.md`](docs/reddit-laravel.md) — the r/laravel post: the rules read,
+  three candidate titles, the body, the answers to the schema and RBAC questions, and why it
+  has not been posted yet
 - [`docs/directory-submissions.md`](docs/directory-submissions.md) — the directories Sodai
   was submitted to, the rules, the copy actually sent, and the two still pending
 - [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
