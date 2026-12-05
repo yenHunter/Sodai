@@ -136,8 +136,8 @@ the menu asks `@admincan('system.view')`, and only the route middleware short-ci
 `super-admin` role. Every UBold demo page was deleted rather than guarded — `/apps`, `/ui`,
 `/layouts`, `/tables`, `/form`, `/charts`, `/icons`, `/pages`, `/plugins`, `/maps`, `/error`,
 `/auth`, `/auth-split`, `/widgets`, `/configuration`, `/index`, `/landing` and
-`/dashboard/projects` — so those URLs now return 404 and `routes/web.php` serves only email
-verification and the `about` page.
+`/dashboard/projects` — so those URLs now return 404 and `routes/web.php` holds only the three
+email-verification endpoints.
 
 ## Screenshots
 

@@ -45,7 +45,8 @@ modules previously marked pending in older versions of this doc are already buil
   separate from the customer self-service reset flow.
 
 ### 2.2 Routing
-- `routes/web.php` — only four public routes: email verification (three) and `about`. Every
+- `routes/web.php` — only the three email-verification routes (`about` and the storefront live
+  in `routes/visitor.php`; its duplicate `about` closure was a name collision). Every
   UBold template demo route was deleted on 2026-12-05 (`/apps`, `/ui`, `/layouts`, `/tables`,
   `/form`, `/charts`, `/icons`, `/pages`, `/plugins`, `/maps`, `/error`, `/auth`, `/auth-split`,
   `/widgets`, `/configuration`, `/index`, `/landing`, `/dashboard/projects`), and
