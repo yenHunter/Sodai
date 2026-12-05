@@ -4,7 +4,9 @@ Day 21 of the plan: three legitimate Laravel/open-source directories where Sodai
 qualifies, their rules, and the copy sent. **Three submissions were sent on 2026-12-05**
 through the directories' public guest forms — no directory accounts were created and
 nothing was paid for. Rules were read on 2026-12-04 and re-checked on 2026-12-05; re-check
-a form before re-submitting because field sets change.
+a form before re-submitting because field sets change. The copy below is what was actually
+typed, and it says "491 tests" because that is what the suite had that morning — it is 495
+now, so the GitHub description (which LibHunt imports) was refreshed to match.
 
 Shared links:
 
@@ -58,8 +60,8 @@ only the repository URL and a few details. Approved automatically, no review que
 
 Website and docs URLs were left empty on purpose — the demo is not live, and the repository
 is the only real project URL. LibHunt imports the description and topics from GitHub on its
-own as well; the GitHub description already ends "…and 491 tests", so the listing will not
-fall back to an old count.
+own as well; the GitHub description ends "…and 495 tests" (refreshed on 2026-12-05 after four
+sidebar tests were added), so the listing re-imports the current figure rather than 491.
 
 ## Sent — Made with Laravel
 
@@ -118,7 +120,7 @@ submit-project flow under the account. The copy is ready:
 > uses a five-table variant graph, so every colour/size combination has its own SKU, price
 > and stock; checkout writes the order and its stock movements in one transaction; and
 > 65 permissions over five roles decide what each admin can do. It is built to be read:
-> thin controllers, a service layer that owns the business rules, and 491 tests covering
+> thin controllers, a service layer that owns the business rules, and 495 tests covering
 > checkout, refunds, coupons, imports and the authorization edges.
 >
 > The demo catalog is synthetic and the project is a portfolio piece, not a hosted

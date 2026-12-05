@@ -194,7 +194,7 @@ sanitizer is doing that work alone. It is on the list, not done.
 
 ## Test strategy: pin rules, not pages
 
-The suite is **491 tests and 1,992 assertions**, running in about 48 seconds against
+The suite is **495 tests and 2,067 assertions**, running in about 34 seconds against
 in-memory SQLite. It is behavioural rather than smoke-level:
 
 - `VisitorCheckoutTest` covers stock exhaustion found *after* add-to-cart, a variant
