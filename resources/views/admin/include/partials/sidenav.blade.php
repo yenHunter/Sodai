@@ -24,7 +24,7 @@
             style="background: url({{ asset('images/user-bg-pattern.svg') }})">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <a class="link-reset" href="#!">
+                    <a class="link-reset" href="{{ route('admin.users.profile.show') }}">
                         <img alt="{{ $currentAdmin?->name ?? 'Administrator' }}" class="rounded-circle mb-2 avatar-md"
                             src="{{ $currentAdmin?->avatar_url ?? asset('images/users/user-1.jpg') }}" />
                         <span class="sidenav-user-name fw-bold">{{ $currentAdmin?->name ?? 'Administrator' }}</span>
@@ -34,31 +34,36 @@
                     </a>
                 </div>
                 <div>
-                    <a aria-expanded="false" aria-haspopup="false"
-                        class="dropdown-toggle drop-arrow-none link-reset sidenav-user-set-icon" data-bs-offset="0,12"
-                        data-bs-toggle="dropdown" href="#!">
+                    <button aria-expanded="false" aria-haspopup="false"
+                        class="dropdown-toggle drop-arrow-none link-reset sidenav-user-set-icon border-0 bg-transparent p-0"
+                        data-bs-offset="0,12" data-bs-toggle="dropdown" type="button">
                         <i class="fs-24 align-middle ms-1" data-lucide="settings"></i>
-                    </a>
+                    </button>
                     <div class="dropdown-menu">
                         <!-- Header -->
                         <div class="dropdown-header noti-title">
                             <h6 class="text-overflow m-0">Welcome back!</h6>
                         </div>
                         <!-- My Profile -->
-                        <a class="dropdown-item" href="#!">
+                        <a class="dropdown-item" href="{{ route('admin.users.profile.show') }}">
                             <i class="me-1 fs-lg align-middle" data-lucide="circle-user-round"></i>
                             <span class="align-middle">Profile</span>
                         </a>
                         <!-- Settings -->
-                        <a class="dropdown-item" href="javascript:void(0);">
-                            <i class="me-1 fs-lg align-middle" data-lucide="bolt"></i>
-                            <span class="align-middle">Account Settings</span>
-                        </a>
+                        @admincan('setting.view')
+                            <a class="dropdown-item" href="{{ route('admin.settings.index') }}">
+                                <i class="me-1 fs-lg align-middle" data-lucide="bolt"></i>
+                                <span class="align-middle">Account Settings</span>
+                            </a>
+                        @endadmincan
                         <!-- Logout -->
-                        <a class="dropdown-item text-danger fw-semibold" href="javascript:void(0);">
-                            <i class="me-1 fs-lg align-middle" data-lucide="log-out"></i>
-                            <span class="align-middle">Log Out</span>
-                        </a>
+                        <form action="{{ route('admin.logout') }}" method="POST">
+                            @csrf
+                            <button class="dropdown-item text-danger fw-semibold" type="submit">
+                                <i class="me-1 fs-lg align-middle" data-lucide="log-out"></i>
+                                <span class="align-middle">Log Out</span>
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>

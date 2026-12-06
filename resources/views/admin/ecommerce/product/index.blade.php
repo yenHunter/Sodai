@@ -169,9 +169,9 @@
                                                     @endfor
                                                 </span>
                                                 <span class="ms-1">
-                                                    <a class="link-reset fw-semibold" href="#" title="Reviews">
+                                                    <span class="fw-semibold" title="Reviews">
                                                         ({{ $product->review_count }})
-                                                    </a>
+                                                    </span>
                                                 </span>
                                             @else
                                                 <span class="text-muted small">No reviews</span>

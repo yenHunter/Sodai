@@ -119,7 +119,7 @@
                     <div class="ec-shop-leftside filter-sidebar">
                         <div class="ec-sidebar-heading">
                             <h1>Filter Products By</h1>
-                            <a class="filter-cls-btn" href="javascript:void(0)">×</a>
+                            <button class="filter-cls-btn" type="button">×</button>
                         </div>
                         <div class="ec-sidebar-wrap">
 
@@ -137,7 +137,7 @@
                                                         <input type="checkbox" name="size[]" value="{{ $size }}"
                                                             class="filter-auto-submit"
                                                             {{ in_array($size, $filters['size']) ? 'checked' : '' }} />
-                                                        <a href="#">{{ $size }}</a><span
+                                                        <span>{{ $size }}</span><span
                                                             class="checked"></span>
                                                     </div>
                                                 </li>
