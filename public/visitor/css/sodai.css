@@ -12,6 +12,21 @@
   cursor: pointer;
 }
 
+/* The theme draws a "+" expander on every sidebar category; one without
+   children has nothing to expand. */
+.category-sidebar .ec-sidebar-block-item:not(.has-children)::after {
+  display: none;
+}
+
+/* The mobile category-sidebar toggle opens the sidebar from a click handler on
+   .ec-sidebar-toggle, so it is a button; this removes the browser chrome. */
+.ec-main-menu .ec-sidebar-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
 /* .ec-pro-color li a used to give the swatch its box and let the <li> take the
    hover/click, which the price-swap script reads; keep both behaviours. */
 .ec-pro-color li .product-swatch-option {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use FilesystemIterator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RecursiveDirectoryIterator;
@@ -14,39 +15,67 @@ class PlaceholderLinkTest extends TestCase
     use AdminTestHelpers, RefreshDatabase;
 
     /**
-     * The storefront header still ships the template's demo category navigation,
-     * which is waiting on the real category mega-menu in the roadmap. It is the
-     * only view allowed to ship a placeholder href; the count is asserted below
-     * so the list cannot grow without a deliberate edit.
+     * No live view may ship an anchor that goes nowhere. A dropdown, modal or tab
+     * toggle is a control rather than navigation, so it is allowed to point at
+     * "#" or javascript:; everything else has to name a real destination.
      */
-    private const KNOWN_THEME_DEBT = [
-        'visitor/include/header.blade.php',
-    ];
-
     public function test_no_live_blade_ships_a_placeholder_link(): void
     {
         $offenders = [];
 
         foreach ($this->bladeFiles() as $relative => $path) {
-            if (in_array($relative, self::KNOWN_THEME_DEBT, true)) {
-                continue;
-            }
-
-            foreach ($this->placeholderLinks(file_get_contents($path)) as $link) {
-                $offenders[] = "{$relative} {$link}";
+            foreach ($this->anchors(file_get_contents($path)) as $anchor) {
+                if ($this->isPlaceholder($anchor) && ! $this->isToggle($anchor)) {
+                    $offenders[] = "{$relative} line {$anchor['line']}: {$anchor['tag']}";
+                }
             }
         }
 
         $this->assertSame([], $offenders, "Placeholder hrefs found:\n".implode("\n", $offenders));
     }
 
-    public function test_the_known_theme_debt_list_is_accurate(): void
+    /**
+     * The theme's demo navigation linked at static .html files that were never
+     * part of this application. A link to one is a 404 that looks like a page.
+     */
+    public function test_no_live_blade_links_to_a_static_html_page(): void
     {
-        $this->assertCount(1, self::KNOWN_THEME_DEBT);
+        $offenders = [];
 
-        foreach (self::KNOWN_THEME_DEBT as $relative) {
-            $this->assertFileExists(resource_path('views/'.$relative));
+        foreach ($this->bladeFiles() as $relative => $path) {
+            foreach ($this->anchors(file_get_contents($path)) as $anchor) {
+                if (preg_match('/\.html?([?#]|$)/i', $anchor['href']) === 1) {
+                    $offenders[] = "{$relative} line {$anchor['line']}: {$anchor['href']}";
+                }
+            }
         }
+
+        $this->assertSame([], $offenders, "Links to static .html pages found:\n".implode("\n", $offenders));
+    }
+
+    /**
+     * The header mega menu and the mobile menu are built from the catalog, so a
+     * category that exists in the admin is reachable from every storefront page.
+     */
+    public function test_the_storefront_navigation_links_to_real_categories(): void
+    {
+        $parent = Category::factory()->create([
+            'name' => 'Stoneware',
+            'slug' => 'stoneware',
+            'parent_id' => null,
+            'is_active' => true,
+        ]);
+        $child = Category::factory()->create([
+            'name' => 'Mugs',
+            'slug' => 'mugs',
+            'parent_id' => $parent->id,
+            'is_active' => true,
+        ]);
+
+        $this->get(route('visitor.index'))
+            ->assertOk()
+            ->assertSee(route('visitor.products.category', $parent->slug), false)
+            ->assertSee(route('visitor.products.category', $child->slug), false);
     }
 
     public function test_the_admin_user_menu_links_to_real_pages(): void
@@ -88,34 +117,47 @@ class PlaceholderLinkTest extends TestCase
     }
 
     /**
-     * @return list<string>
+     * @return list<array{href: string, line: int, tag: string}>
      */
-    private function placeholderLinks(string $html): array
+    private function anchors(string $html): array
     {
         preg_match_all('/<a\b[^>]*>/s', $html, $matches, PREG_OFFSET_CAPTURE);
 
-        $links = [];
+        $anchors = [];
 
         foreach ($matches[0] as [$tag, $offset]) {
             if (! preg_match('/href\s*=\s*["\']([^"\']*)["\']/i', $tag, $href)) {
                 continue;
             }
 
-            $value = trim($href[1]);
-            $isPlaceholder = $value === ''
-                || $value === '#'
-                || $value === '#!'
-                || str_starts_with($value, 'javascript:');
-
-            // A toggle anchor opens a menu, modal or tab: it is a control, not navigation.
-            $isControl = (bool) preg_match('/data-bs-toggle|data-toggle|role\s*=\s*["\']tab["\']/i', $tag);
-
-            if ($isPlaceholder && ! $isControl) {
-                $line = substr_count(substr($html, 0, $offset), "\n") + 1;
-                $links[] = 'line '.$line.': '.preg_replace('/\s+/', ' ', $tag);
-            }
+            $anchors[] = [
+                'href' => $href[1],
+                'line' => substr_count(substr($html, 0, $offset), "\n") + 1,
+                'tag' => preg_replace('/\s+/', ' ', $tag),
+            ];
         }
 
-        return $links;
+        return $anchors;
+    }
+
+    /**
+     * @param  array{href: string, line: int, tag: string}  $anchor
+     */
+    private function isPlaceholder(array $anchor): bool
+    {
+        $value = trim($anchor['href']);
+
+        return $value === ''
+            || $value === '#'
+            || $value === '#!'
+            || str_starts_with($value, 'javascript:');
+    }
+
+    /**
+     * @param  array{href: string, line: int, tag: string}  $anchor
+     */
+    private function isToggle(array $anchor): bool
+    {
+        return (bool) preg_match('/data-bs-toggle|data-toggle|role\s*=\s*["\']tab["\']/i', $anchor['tag']);
     }
 }
