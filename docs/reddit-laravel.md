@@ -32,7 +32,7 @@ window.
 2. **Deploy the Railway demo if possible** (Day 9). Without it the post has to say "clone and
    run it", which is the weakest sentence in the body. If the demo is live, swap the "Trying
    it" paragraph for the URL and keep the commands as the second option.
-3. **Re-check the numbers against a green CI run:** 509 tests / 2,135 assertions, 66
+3. **Re-check the numbers against a green CI run:** 509 tests / 2,137 assertions, 66
    permissions across 20 groups, 5 roles, 8 products / 22 variants / 14 demo orders.
 4. **Screenshots ready to upload** (Reddit-hosted, not hotlinked):
    `docs/screenshots/product-variants.png` (the variant matrix, which is the post's subject),
