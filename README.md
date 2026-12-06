@@ -392,6 +392,9 @@ tests/Feature/                  # Module-level test suites
   has not been posted yet
 - [`docs/linkedin-x.md`](docs/linkedin-x.md) — the launch posts for LinkedIn (the GIF and the
   decisions) and X (a five-post thread on the schema), written to not repeat each other
+- [`docs/laravel-communities.md`](docs/laravel-communities.md) — the Laravel Discord and
+  Laracasts plan: what each venue's rules allow, the copy, and why the Discord is now
+  community-run
 - [`docs/directory-submissions.md`](docs/directory-submissions.md) — the directories Sodai
   was submitted to, the rules, the copy actually sent, and the two still pending
 - [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
