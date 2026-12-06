@@ -69,8 +69,9 @@ through the workflow's steps.
   history.
 - One logical change per commit, with an imperative subject (`Fix the set-password view name`) and
   a body that explains *why*. Do not mix a refactor into a fix.
-- Open the pull request against `main`, say what changed and how you checked it, and link the
-  issue it closes.
+- Open the pull request against `main`; the
+  [pull request template](.github/PULL_REQUEST_TEMPLATE.md) asks for what changed, how it was
+  checked and the issue it closes, and lists the six CI jobs it has to pass.
 - Do not merge your own pull request; the maintainer merges once CI is green. Do not force-push a
   branch that is under review — push a follow-up commit instead.
 - If `main` moves ahead, merge it into your branch. The workflow cancels superseded runs on the
