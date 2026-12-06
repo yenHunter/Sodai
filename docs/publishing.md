@@ -32,7 +32,7 @@ LinkedIn's article link — points at it, so search engines credit one page inst
    | Field | Value |
    |---|---|
    | Title | Building Sodai: an e-commerce platform where the boring parts are the interesting ones |
-   | Description | Two auth guards, a five-table variant graph, checkout in one transaction, and the 504 tests that pin it down — a Laravel e-commerce case study, including the tradeoffs I would change. |
+   | Description | Two auth guards, a five-table variant graph, checkout in one transaction, and the 505 tests that pin it down — a Laravel e-commerce case study, including the tradeoffs I would change. |
    | Tags | `laravel`, `php`, `webdev`, `opensource` |
    | Cover image | upload `docs/screenshots/case-study-card.png` |
    | Canonical URL | leave empty (this is the original), unless publishing elsewhere first |
@@ -62,7 +62,7 @@ I wrote up how Sodai is built — the parts of an e-commerce app that a CRUD tut
 Two identity tables instead of users.is_admin, so a customer session has no row that could satisfy an admin route.
 A five-table variant graph, so one mug in three colours and two sizes has its own SKU and stock per combination.
 Checkout in a single transaction, with the confirmation email queued after the commit — a mail outage cannot roll back an order.
-504 tests that pin the rules down, and a demo mode that rewrites every configured mailer so a public copy cannot email anyone.
+505 tests that pin the rules down, and a demo mode that rewrites every configured mailer so a public copy cannot email anyone.
 
 The article also says what I would change: lockForUpdate() compiles to an empty string on SQLite, and the CSP still allows 'unsafe-inline'.
 
@@ -72,6 +72,10 @@ Code: github.com/yenHunter/Sodai
 
 LinkedIn truncates around 200 characters before "see more", so the first two lines have to
 carry the hook. Avoid posting the same text on LinkedIn and on Dev.to's social card.
+
+This is the follow-up share, not the launch post: [`linkedin-x.md`](linkedin-x.md) holds the
+Day 24 LinkedIn and X posts, with the GIF and a different body. Post one of the two in launch
+week, the other later.
 
 ## The two technical articles (Days 18 and 20)
 

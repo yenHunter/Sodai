@@ -457,6 +457,6 @@ selection.
 ---
 
 I'm **Firoz Ebna Jobaier**, a PHP and Laravel developer. Sodai is my open-source
-single-vendor shop — storefront, admin panel, 504 tests — and the place where I work out how
+single-vendor shop — storefront, admin panel, 505 tests — and the place where I work out how
 much structure a feature actually needs. Find me on [GitHub](https://github.com/yenHunter) or
 [LinkedIn](https://www.linkedin.com/in/firoz-ebna-jobaier).

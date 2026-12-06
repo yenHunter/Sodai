@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Open-source Laravel 13 e-commerce platform: a customer storefront and a
-  permission-gated admin panel around a variant-based catalog, covered by 504 tests.</strong>
+  permission-gated admin panel around a variant-based catalog, covered by 505 tests.</strong>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap" alt="Bootstrap">
   <img src="https://img.shields.io/badge/Vite-7.x-646CFF?logo=vite" alt="Vite">
   <a href="https://github.com/yenHunter/Sodai/actions/workflows/laravel.yml"><img src="https://github.com/yenHunter/Sodai/actions/workflows/laravel.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/tests-504%20passing-2ea44f" alt="504 tests passing">
+  <img src="https://img.shields.io/badge/tests-505%20passing-2ea44f" alt="505 tests passing">
 </p>
 
 <p align="center">
@@ -302,7 +302,7 @@ content.
 ## Testing
 
 ```bash
-composer test                      # 504 tests, 2,124 assertions
+composer test                      # 505 tests, 2,128 assertions
 php artisan test --filter=ProductModuleTest
 ```
 
@@ -390,6 +390,8 @@ tests/Feature/                  # Module-level test suites
 - [`docs/reddit-laravel.md`](docs/reddit-laravel.md) — the r/laravel post: the rules read,
   three candidate titles, the body, the answers to the schema and RBAC questions, and why it
   has not been posted yet
+- [`docs/linkedin-x.md`](docs/linkedin-x.md) — the launch posts for LinkedIn (the GIF and the
+  decisions) and X (a five-post thread on the schema), written to not repeat each other
 - [`docs/directory-submissions.md`](docs/directory-submissions.md) — the directories Sodai
   was submitted to, the rules, the copy actually sent, and the two still pending
 - [`docs/architecture.md`](docs/architecture.md) — one diagram of the system boundaries:
