@@ -40,14 +40,16 @@
                 </div>
                 <div class="ec-common-wrapper">
                     <div class="row">
-                        <div class="col-md-6 ec-cms-block ec-abcms-block text-center">
-                            <div class="ec-cms-block-inner">
-                                <img class="a-img"
-                                    src="{{ $page->image_url ?: asset('visitor/images/offer-image/1.jpg') }}"
-                                    alt="{{ $page->title }}">
+                        {{-- Only show the image column when the page has one; the old fallback
+                             rendered the theme's "1920 X 1080" placeholder box. --}}
+                        @if ($page->image_url)
+                            <div class="col-md-6 ec-cms-block ec-abcms-block text-center">
+                                <div class="ec-cms-block-inner">
+                                    <img class="a-img" src="{{ $page->image_url }}" alt="{{ $page->title }}">
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-6 ec-cms-block ec-abcms-block text-center">
+                        @endif
+                        <div class="{{ $page->image_url ? 'col-md-6' : 'col-md-12' }} ec-cms-block ec-abcms-block text-center">
                             <div class="ec-cms-block-inner">
                                 @if ($page->content)
                                     {!! $page->content !!}
@@ -75,103 +77,8 @@
         </div>
     </section>
 
-    {{-- Testimonial / Services / Brands sections unchanged — static template content --}}
-    <!-- ec testmonial Start -->
-    <section class="section ec-test-section section-space-ptb-100 section-space-m" id="reviews">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-12 text-center">
-                    <div class="section-title mb-0">
-                        <h2 class="ec-bg-title">Testimonial</h2>
-                        <h2 class="ec-title">Client Review</h2>
-                        <p class="sub-title mb-3">What say client about us</p>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="ec-test-outer">
-                    <ul id="ec-testimonial-slider">
-                        <li class="ec-test-item">
-                            <i class="fi-rr-quote-right top"></i>
-                            <div class="ec-test-inner">
-                                <div class="ec-test-img">
-                                    <img alt="testimonial" title="testimonial"
-                                        src="{{ asset('visitor/images/testimonial/1.jpg') }}" />
-                                </div>
-                                <div class="ec-test-content">
-                                    <div class="ec-test-desc">Lorem Ipsum is simply dummy text of the printing and
-                                        typesetting industry. Lorem Ipsum has been the industry's standard dummy text
-                                        ever since the 1500s, when an unknown printer took a galley of type and
-                                        scrambled it to make a type specimen</div>
-                                    <div class="ec-test-name">John Doe</div>
-                                    <div class="ec-test-designation">General Manager</div>
-                                    <div class="ec-test-rating">
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <i class="fi-rr-quote-right bottom"></i>
-                        </li>
-                        <li class="ec-test-item ">
-                            <i class="fi-rr-quote-right top"></i>
-                            <div class="ec-test-inner">
-                                <div class="ec-test-img">
-                                    <img alt="testimonial" title="testimonial"
-                                        src="{{ asset('visitor/images/testimonial/2.jpg') }}" />
-                                </div>
-                                <div class="ec-test-content">
-                                    <div class="ec-test-desc">Lorem Ipsum is simply dummy text of the printing and
-                                        typesetting industry. Lorem Ipsum has been the industry's standard dummy text
-                                        ever since the 1500s, when an unknown printer took a galley of type and
-                                        scrambled it to make a type specimen</div>
-                                    <div class="ec-test-name">John Doe</div>
-                                    <div class="ec-test-designation">General Manager</div>
-                                    <div class="ec-test-rating">
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <i class="fi-rr-quote-right bottom"></i>
-                        </li>
-                        <li class="ec-test-item">
-                            <i class="fi-rr-quote-right top"></i>
-                            <div class="ec-test-inner">
-                                <div class="ec-test-img">
-                                    <img alt="testimonial" title="testimonial"
-                                        src="{{ asset('visitor/images/testimonial/3.jpg') }}" />
-                                </div>
-                                <div class="ec-test-content">
-                                    <div class="ec-test-desc">Lorem Ipsum is simply dummy text of the printing and
-                                        typesetting industry. Lorem Ipsum has been the industry's standard dummy text
-                                        ever since the 1500s, when an unknown printer took a galley of type and
-                                        scrambled it to make a type specimen</div>
-                                    <div class="ec-test-name">John Doe</div>
-                                    <div class="ec-test-designation">General Manager</div>
-                                    <div class="ec-test-rating">
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                        <i class="ecicon eci-star fill"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <i class="fi-rr-quote-right bottom"></i>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- ec testmonial end -->
+    {{-- The theme's Client Review slider held three identical "John Doe" lorem testimonials
+         with placeholder avatars; it is gone rather than shown as real feedback. --}}
 
     <!--  services Section Start -->
     <section class="section ec-services-section section-space-p" id="services">

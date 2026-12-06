@@ -8,13 +8,13 @@
             <div class="col">
                 <a class="card h-100 text-reset text-decoration-none" href="{{ route('admin.ecommerce.order.index') }}">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-3">
                             <div class="avatar fs-60 avatar-img-size flex-shrink-0">
                                 <span class="avatar-title bg-primary-subtle text-primary rounded-circle fs-24">
                                     <i data-lucide="shopping-cart"></i>
                                 </span>
                             </div>
-                            <div class="text-end">
+                            <div>
                                 <h4 class="mb-1 fw-semibold">Orders</h4>
                                 <p class="mb-0 text-muted fs-xs">Review, update and refund orders</p>
                             </div>
@@ -27,13 +27,13 @@
             <div class="col">
                 <a class="card h-100 text-reset text-decoration-none" href="{{ route('admin.ecommerce.product.index') }}">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-3">
                             <div class="avatar fs-60 avatar-img-size flex-shrink-0">
                                 <span class="avatar-title bg-success-subtle text-success rounded-circle fs-24">
                                     <i data-lucide="package"></i>
                                 </span>
                             </div>
-                            <div class="text-end">
+                            <div>
                                 <h4 class="mb-1 fw-semibold">Products</h4>
                                 <p class="mb-0 text-muted fs-xs">Catalog, variants and stock</p>
                             </div>
@@ -46,13 +46,13 @@
             <div class="col">
                 <a class="card h-100 text-reset text-decoration-none" href="{{ route('admin.ecommerce.customer.index') }}">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-3">
                             <div class="avatar fs-60 avatar-img-size flex-shrink-0">
                                 <span class="avatar-title bg-info-subtle text-info rounded-circle fs-24">
                                     <i data-lucide="users"></i>
                                 </span>
                             </div>
-                            <div class="text-end">
+                            <div>
                                 <h4 class="mb-1 fw-semibold">Customers</h4>
                                 <p class="mb-0 text-muted fs-xs">Accounts, addresses and orders</p>
                             </div>
@@ -65,13 +65,13 @@
             <div class="col">
                 <a class="card h-100 text-reset text-decoration-none" href="{{ route('admin.reports.index') }}">
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-3">
                             <div class="avatar fs-60 avatar-img-size flex-shrink-0">
                                 <span class="avatar-title bg-warning-subtle text-warning rounded-circle fs-24">
                                     <i data-lucide="chart-line"></i>
                                 </span>
                             </div>
-                            <div class="text-end">
+                            <div>
                                 <h4 class="mb-1 fw-semibold">Reports</h4>
                                 <p class="mb-0 text-muted fs-xs">Sales, top products and low stock</p>
                             </div>

@@ -24,10 +24,10 @@
                         <i class="fi-rr-shopping-basket"></i>
                     </a>
                     @auth('customer')
-                        <a href="#" class="ec-btn-group wishlist toggle-wishlist"
+                        <button type="button" class="ec-btn-group wishlist toggle-wishlist"
                             data-product-id="{{ $product->id }}" title="Wishlist">
                             <i class="fi-rr-heart"></i>
-                        </a>
+                        </button>
                     @else
                         <a href="{{ route('visitor.login') }}" class="ec-btn-group wishlist"
                             title="Login to add to wishlist">
@@ -66,7 +66,7 @@
                         <ul class="ec-opt-swatch ec-change-img" data-default-thumb="{{ $defaultThumb }}">
                             @foreach ($swatches as $swatch)
                                 <li class="{{ $loop->first ? 'active' : '' }}">
-                                    <a href="javascript:void(0)" class="product-swatch-option"
+                                    <button type="button" class="product-swatch-option"
                                         data-price="{{ $swatch['final_price'] }}"
                                         data-old-price="{{ $swatch['price'] }}"
                                         title="{{ $swatch['label'] }}">
@@ -78,7 +78,7 @@
                                         @endif
                                         <span class="ec-opt-clr-img d-none"
                                             data-src="{{ $swatch['thumbnail_url'] ?? $defaultThumb }}"></span>
-                                    </a>
+                                    </button>
                                 </li>
                             @endforeach
                         </ul>

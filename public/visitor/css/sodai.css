@@ -1,0 +1,26 @@
+/*
+ * The theme styles the wishlist and colour-swatch controls as links. They are
+ * <button> elements now, so reset the browser's own button chrome. Everything
+ * else (size, border, background, hover) still comes from the theme's class
+ * rules in style.css.
+ */
+
+.ec-pro-actions .ec-btn-group.wishlist,
+.single-pro-content .ec-single-qty .ec-btn-group.wishlist {
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* .ec-pro-color li a used to give the swatch its box and let the <li> take the
+   hover/click, which the price-swap script reads; keep both behaviours. */
+.ec-pro-color li .product-swatch-option {
+  pointer-events: none;
+  display: block;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}

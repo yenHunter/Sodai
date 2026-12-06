@@ -165,9 +165,9 @@
                                                 </div>
                                                 <div class="ec-single-wishlist">
                                                     @auth('customer')
-                                                        <a href="#" class="ec-btn-group wishlist toggle-wishlist"
+                                                        <button type="button" class="ec-btn-group wishlist toggle-wishlist"
                                                             data-product-id="{{ $product->id }}" title="Wishlist"><i
-                                                                class="fi-rr-heart"></i></a>
+                                                                class="fi-rr-heart"></i></button>
                                                     @else
                                                         <a href="{{ route('visitor.login') }}" class="ec-btn-group wishlist"
                                                             title="Login to add to wishlist"><i class="fi-rr-heart"></i></a>

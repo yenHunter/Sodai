@@ -14,16 +14,13 @@ class PlaceholderLinkTest extends TestCase
     use AdminTestHelpers, RefreshDatabase;
 
     /**
-     * Storefront theme chrome that still uses anchors as JavaScript controls
-     * (`toggle-wishlist`, the colour swatches) and the template's demo category
-     * navigation, which is waiting on the real category mega-menu in the
-     * roadmap. These are the only views allowed to ship a placeholder href; the
-     * count is asserted below so the list cannot grow without a deliberate edit.
+     * The storefront header still ships the template's demo category navigation,
+     * which is waiting on the real category mega-menu in the roadmap. It is the
+     * only view allowed to ship a placeholder href; the count is asserted below
+     * so the list cannot grow without a deliberate edit.
      */
     private const KNOWN_THEME_DEBT = [
         'visitor/include/header.blade.php',
-        'visitor/partials/product-card.blade.php',
-        'visitor/pages/product-details.blade.php',
     ];
 
     public function test_no_live_blade_ships_a_placeholder_link(): void
@@ -45,7 +42,7 @@ class PlaceholderLinkTest extends TestCase
 
     public function test_the_known_theme_debt_list_is_accurate(): void
     {
-        $this->assertCount(3, self::KNOWN_THEME_DEBT);
+        $this->assertCount(1, self::KNOWN_THEME_DEBT);
 
         foreach (self::KNOWN_THEME_DEBT as $relative) {
             $this->assertFileExists(resource_path('views/'.$relative));

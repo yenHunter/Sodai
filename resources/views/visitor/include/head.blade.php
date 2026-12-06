@@ -34,6 +34,7 @@
 @yield("styles")
 <link rel="stylesheet" href="{{ asset('visitor/css/style.css') }}" />
 <link rel="stylesheet" href="{{ asset('visitor/css/responsive.css') }}" />
+<link rel="stylesheet" href="{{ asset('visitor/css/sodai.css') }}" />
 
 <!-- Background css -->
 <link rel="stylesheet" id="bg-switcher-css" href="{{ asset('visitor/css/backgrounds/bg-4.css') }}">
