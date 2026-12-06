@@ -431,8 +431,11 @@ up-to-date backlog. Near-term priorities:
 
 ## Contributing
 
-This is currently a solo portfolio project, but the [contribution guide](CONTRIBUTING.md)
-documents the branching strategy and coding standards used, in case that changes.
+This is currently a solo portfolio project, but the workflow is documented so a pull request can
+land without a round trip: [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, the six CI jobs, and
+the branch and commit conventions. Bugs and feature requests have
+[issue templates](.github/ISSUE_TEMPLATE/), and security problems go through
+[SECURITY.md](SECURITY.md) rather than a public issue.
 
 ## License
 
