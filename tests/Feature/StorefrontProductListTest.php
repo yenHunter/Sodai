@@ -82,6 +82,40 @@ class StorefrontProductListTest extends TestCase
         $this->assertStringNotContainsString($plain->name, $offerBlock);
     }
 
+    /**
+     * The section used to be gated on the featured products alone, so a shop
+     * with featured products and nothing discounted rendered the heading over
+     * an empty state.
+     */
+    public function test_the_offer_column_is_hidden_when_nothing_is_discounted(): void
+    {
+        Product::factory()->create(['name' => 'Featured Board', 'is_featured' => true]);
+        Product::factory()->create(['name' => 'Plain Board']);
+
+        $this->get(route('visitor.index'))
+            ->assertOk()
+            ->assertSee('Feature Items')
+            ->assertSee('Featured Board')
+            ->assertDontSee('Limited Time Offer');
+    }
+
+    public function test_the_offer_column_renders_without_any_featured_products(): void
+    {
+        $discounted = Product::factory()->create(['name' => 'Discounted Tray']);
+        $discounted->variants()->update([
+            'price' => 500,
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+        ]);
+        $discounted->refreshPriceAndStockCache();
+
+        $this->get(route('visitor.index'))
+            ->assertOk()
+            ->assertSee('Limited Time Offer')
+            ->assertSee('Discounted Tray')
+            ->assertDontSee('Feature Items');
+    }
+
     private function featuredSection(): string
     {
         $html = $this->get(route('visitor.index'))->assertOk()->getContent();

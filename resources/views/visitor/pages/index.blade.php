@@ -160,13 +160,15 @@
     <!-- Category Section End -->
 
     <!-- Featured Products Start -->
-    @if ($featuredProducts->isNotEmpty())
+    @if ($featuredProducts->isNotEmpty() || $limitedTimeOffers->isNotEmpty())
         <!--  Feature & Special Section Start -->
         <section class="section ec-fre-spe-section section-space-p" id="offers">
             <div class="container">
                 <div class="row">
                     <!--  Feature Section Start -->
-                    <div class="ec-fre-section col-lg-6 col-md-6 col-sm-6 margin-b-30" data-animation="slideInRight">
+                    @if ($featureItems->isNotEmpty())
+                    <div class="ec-fre-section {{ $limitedTimeOffers->isNotEmpty() ? 'col-lg-6 col-md-6 col-sm-6' : 'col-lg-12 col-md-12 col-sm-12' }} margin-b-30"
+                        data-animation="slideInRight">
                         <div class="col-md-12 text-left">
                             <div class="section-title">
                                 <h2 class="ec-bg-title">Feature Items</h2>
@@ -175,7 +177,7 @@
                         </div>
 
                         <div class="ec-fre-products">
-                            @forelse ($featureItems as $product)
+                            @foreach ($featureItems as $product)
                                 <div class="ec-fs-product">
                                     <div class="ec-fs-pro-inner">
                                         <div class="ec-fs-pro-image-outer col-lg-6 col-md-6 col-sm-6">
@@ -225,14 +227,14 @@
                                         </div>
                                     </div>
                                 </div>
-                            @empty
-                                <p class="text-muted">No feature items available right now.</p>
-                            @endforelse
+                            @endforeach
                         </div>
                     </div>
+                    @endif
                     <!--  Feature Section End -->
 
                     <!--  Special Section Start -->
+                    @if ($limitedTimeOffers->isNotEmpty())
                     <div class="ec-spe-section col-lg-6 col-md-6 col-sm-6" data-animation="slideInLeft">
                         <div class="col-md-12 text-left">
                             <div class="section-title">
@@ -242,7 +244,7 @@
                         </div>
 
                         <div class="ec-spe-products">
-                            @forelse ($limitedTimeOffers as $product)
+                            @foreach ($limitedTimeOffers as $product)
                                 <div class="ec-fs-product">
                                     <div class="ec-fs-pro-inner">
                                         <div class="ec-fs-pro-image-outer col-lg-6 col-md-6 col-sm-6">
@@ -290,11 +292,10 @@
                                         </div>
                                     </div>
                                 </div>
-                            @empty
-                                <p class="text-muted">No limited time offers available right now.</p>
-                            @endforelse
+                            @endforeach
                         </div>
                     </div>
+                    @endif
                     <!--  Special Section End -->
                 </div>
             </div>
