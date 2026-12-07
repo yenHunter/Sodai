@@ -27,10 +27,9 @@
   color: inherit;
 }
 
-/* .ec-pro-color li a used to give the swatch its box and let the <li> take the
-   hover/click, which the price-swap script reads; keep both behaviours. */
+/* The swatch is a <button> so it takes focus and its own click; the theme's
+   li keeps the active ring and the image swap. */
 .ec-pro-color li .product-swatch-option {
-  pointer-events: none;
   display: block;
   width: 20px;
   height: 20px;
@@ -38,4 +37,28 @@
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+/* The variation chips keep the theme's 30px box on the <li>; the button inside
+   fills it, so the chip is focusable while the theme styles stay in charge. */
+.ec-pro-variation-content .variant-value-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ec-pro-color .product-swatch-option:focus-visible,
+.ec-pro-variation-content .variant-value-option:focus-visible {
+  outline: 2px solid #444444;
+  outline-offset: 2px;
+  border-radius: inherit;
 }

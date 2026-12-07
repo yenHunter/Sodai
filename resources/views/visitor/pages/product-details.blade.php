@@ -123,18 +123,21 @@
                                                                             );
                                                                         $isImageSwatch = $swatch && !$isColorSwatch;
                                                                     @endphp
-                                                                    <li class="variant-value-option"
-                                                                        data-value-id="{{ $value['id'] }}"
-                                                                        title="{{ $value['value'] }}">
-                                                                        @if ($isColorSwatch)
-                                                                            <span
-                                                                                style="background-color: {{ $swatch }};"></span>
-                                                                        @elseif ($isImageSwatch)
-                                                                            <span
-                                                                                style="background-image: url('{{ asset('storage/' . $swatch) }}'); background-size: cover; background-position: center;"></span>
-                                                                        @else
-                                                                            <span>{{ $value['value'] }}</span>
-                                                                        @endif
+                                                                    <li>
+                                                                        <button type="button"
+                                                                            class="variant-value-option"
+                                                                            data-value-id="{{ $value['id'] }}"
+                                                                            title="{{ $value['value'] }}">
+                                                                            @if ($isColorSwatch)
+                                                                                <span
+                                                                                    style="background-color: {{ $swatch }};"></span>
+                                                                            @elseif ($isImageSwatch)
+                                                                                <span
+                                                                                    style="background-image: url('{{ asset('storage/' . $swatch) }}'); background-size: cover; background-position: center;"></span>
+                                                                            @else
+                                                                                <span>{{ $value['value'] }}</span>
+                                                                            @endif
+                                                                        </button>
                                                                     </li>
                                                                 @endforeach
                                                             </ul>

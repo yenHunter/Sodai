@@ -3,17 +3,16 @@ import { formatMoney, moneyOptions } from '../currency'
 document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('mouseenter', handleSwap, true)
     document.addEventListener('click', handleSwap, true)
+    document.addEventListener('focusin', handleSwap, true)
     document.addEventListener('mouseleave', handleReset, true)
+    document.addEventListener('focusout', handleReset, true)
 })
 
 function handleSwap(e) {
-    const li = e.target.closest && e.target.closest('.ec-opt-swatch li')
-    if (!li) return
-
-    const option = li.querySelector('.product-swatch-option')
+    const option = e.target.closest && e.target.closest('.product-swatch-option')
     if (!option) return
 
-    const card = li.closest('.ec-product-inner')
+    const card = option.closest('.ec-product-inner')
     if (!card) return
 
     const priceWrap = card.querySelector('.product-card-price')
