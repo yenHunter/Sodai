@@ -83,6 +83,7 @@ class HomeService
     {
         return Product::active()
             ->inStock()
+            ->featured()
             ->newest()
             ->with([
                 'category',
@@ -100,6 +101,9 @@ class HomeService
     {
         return Product::active()
             ->inStock()
+            ->whereHas('defaultVariant', fn ($variant) => $variant
+                ->whereNotNull('discount_type')
+                ->whereNotNull('discount_value'))
             ->newest()
             ->with([
                 'category',

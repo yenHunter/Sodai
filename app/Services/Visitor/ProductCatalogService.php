@@ -61,7 +61,7 @@ class ProductCatalogService
             $query->priceRange($min, $max);
         }
 
-        $this->applySort($query, $filters['sort'] ?? 'relevance');
+        $this->applySort($query, $filters['sort'] ?? 'newest');
 
         return $query->paginate(self::PER_PAGE)->withQueryString();
     }
@@ -85,6 +85,8 @@ class ProductCatalogService
             'name_desc' => $query->orderBy('name', 'desc'),
             'price_asc' => $query->orderBy('min_price', 'asc'),
             'price_desc' => $query->orderBy('max_price', 'desc'),
+            // "newest" is the default the select offers; an unknown or legacy
+            // value falls back to the same order rather than to nothing.
             default => $query->latest(),
         };
     }

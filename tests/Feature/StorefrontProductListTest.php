@@ -1,0 +1,95 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Product;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class StorefrontProductListTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_the_sort_select_offers_the_order_it_actually_uses(): void
+    {
+        $html = $this->get(route('visitor.products.index'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('value="newest"', $html);
+        $this->assertStringNotContainsString('Relevance', $html);
+    }
+
+    public function test_the_default_order_is_newest_first_and_price_sort_still_works(): void
+    {
+        $cheapOlder = Product::factory()->create([
+            'name' => 'Cheap Older Mug',
+            'created_at' => now()->subDays(2),
+        ]);
+        $cheapOlder->variants()->update(['price' => 100]);
+        $cheapOlder->refreshPriceAndStockCache();
+
+        $dearNewer = Product::factory()->create(['name' => 'Dear Newer Mug']);
+        $dearNewer->variants()->update(['price' => 900]);
+        $dearNewer->refreshPriceAndStockCache();
+
+        $this->get(route('visitor.products.index'))
+            ->assertOk()
+            ->assertSeeInOrder([$dearNewer->name, $cheapOlder->name]);
+
+        $this->get(route('visitor.products.index', ['sort' => 'price_asc']))
+            ->assertOk()
+            ->assertSeeInOrder([$cheapOlder->name, $dearNewer->name]);
+    }
+
+    public function test_feature_items_lists_the_products_marked_as_featured(): void
+    {
+        $featured = Product::factory()->create([
+            'name' => 'Featured Board',
+            'is_featured' => true,
+            'created_at' => now()->subDay(),
+        ]);
+        $plain = Product::factory()->create([
+            'name' => 'Plain Board',
+            'is_featured' => false,
+        ]);
+
+        $featureBlock = Str::before($this->featuredSection(), 'Limited Time Offer');
+
+        $this->assertStringContainsString($featured->name, $featureBlock);
+        $this->assertStringNotContainsString($plain->name, $featureBlock);
+    }
+
+    public function test_limited_time_offer_lists_products_that_are_actually_discounted(): void
+    {
+        $discounted = Product::factory()->create([
+            'name' => 'Discounted Tray',
+            'created_at' => now()->subDay(),
+        ]);
+        $discounted->variants()->update([
+            'price' => 500,
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+        ]);
+        $discounted->refreshPriceAndStockCache();
+
+        $plain = Product::factory()->create(['name' => 'Plain Tray']);
+
+        $offerBlock = Str::after($this->featuredSection(), 'Limited Time Offer');
+
+        $this->assertStringContainsString($discounted->name, $offerBlock);
+        $this->assertStringNotContainsString($plain->name, $offerBlock);
+    }
+
+    private function featuredSection(): string
+    {
+        $html = $this->get(route('visitor.index'))->assertOk()->getContent();
+
+        $section = Str::between($html, '<!-- Featured Products Start -->', '<!-- Featured Products End -->');
+
+        $this->assertNotSame('', trim($section), 'The feature and offer section did not render.');
+
+        return $section;
+    }
+}

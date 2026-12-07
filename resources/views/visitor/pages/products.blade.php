@@ -56,8 +56,8 @@
                                 <span class="sort-by">Sort by</span>
                                 <div class="ec-select-inner">
                                     <select name="sort" id="ec-select" class="filter-auto-submit">
-                                        <option value="relevance" {{ $filters['sort'] == 'relevance' ? 'selected' : '' }}>
-                                            Relevance</option>
+                                        <option value="newest" {{ $filters['sort'] == 'newest' ? 'selected' : '' }}>
+                                            Newest</option>
                                         <option value="name_asc" {{ $filters['sort'] == 'name_asc' ? 'selected' : '' }}>
                                             Name, A to Z</option>
                                         <option value="name_desc" {{ $filters['sort'] == 'name_desc' ? 'selected' : '' }}>
