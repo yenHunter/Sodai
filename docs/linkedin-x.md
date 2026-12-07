@@ -31,7 +31,7 @@ platforms resize images, and a link preview competing with an attachment looks b
 4. **Do not post on the same day as Show HN (Day 22) or r/laravel (Day 23).** The plan and both
    drafts already sequence them apart; three launch posts in one week from one account reads as
    a campaign, not a project.
-5. **Re-check the numbers** against a green CI run: 511 tests / 2128 assertions, 66 permissions
+5. **Re-check the numbers** against a green CI run: 513 tests / 2128 assertions, 66 permissions
    in 20 groups, 5 roles, a five-table variant graph.
 
 ## LinkedIn
@@ -39,7 +39,7 @@ platforms resize images, and a link preview competing with an attachment looks b
 One post. Text below, GIF attached, link in the body.
 
 ```text
-Two identity tables, one transaction per checkout, and 511 tests. Those are the parts of an e-commerce build that a CRUD tutorial skips.
+Two identity tables, one transaction per checkout, and 513 tests. Those are the parts of an e-commerce build that a CRUD tutorial skips.
 
 I finished Sodai: an open-source storefront and admin panel in Laravel 13 — Blade, MySQL or SQLite, Spatie permissions, a queue, and a demo mode that cannot email anyone.
 
@@ -64,7 +64,7 @@ Code: github.com/yenHunter/Sodai
 Notes:
 
 - LinkedIn cuts the feed view at roughly 200 characters. The opening sentence — two tables, one
-  transaction, 511 tests — is the whole hook, so nothing important sits below the fold.
+  transaction, 513 tests — is the whole hook, so nothing important sits below the fold.
 - Keep the bullets. The one-line paragraphs are what makes it readable on a phone; a wall of
   prose gets collapsed and skipped.
 - Three hashtags is plenty. More reads as growth-hacking on a technical post.
@@ -85,7 +85,7 @@ and the emoji — the link in the last post counts as 23 whatever its length, so
 ```text
 An e-commerce platform where the schema is the interesting part, not the CRUD.
 
-Laravel 13 · two auth guards · a five-table variant graph · 66 permissions · 511 tests.
+Laravel 13 · two auth guards · a five-table variant graph · 66 permissions · 513 tests.
 
 Open source, two commands to run it locally. 🧵
 ```
