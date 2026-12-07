@@ -66,7 +66,7 @@ class HomeService
     {
         return Product::active()
             ->inStock()
-            ->newest()
+            ->topRated()
             ->with([
                 'category',
                 'brand',

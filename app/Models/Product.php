@@ -369,8 +369,16 @@ class Product extends Model
         return $query->orderBy('total_sales', 'desc');
     }
 
+    /**
+     * Highest rated first. Unrated products are left out — a product nobody has
+     * reviewed has no rating to rank — and ties break on the number of reviews
+     * and then on recency, so the order is stable between requests.
+     */
     public function scopeTopRated($query)
     {
-        return $query->where('review_count', '>', 0)->orderBy('average_rating', 'desc');
+        return $query->where('review_count', '>', 0)
+            ->orderBy('average_rating', 'desc')
+            ->orderBy('review_count', 'desc')
+            ->orderBy('created_at', 'desc');
     }
 }
