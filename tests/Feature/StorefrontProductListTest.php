@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -100,6 +101,54 @@ class StorefrontProductListTest extends TestCase
             // of stretching across the empty row.
             ->assertSee('ec-fre-section-solo', false)
             ->assertDontSee('Limited Time Offer');
+    }
+
+    /**
+     * The card prints the default variant's final price, so the struck price
+     * has to be that variant's base price. Taking the priciest variant from
+     * max_price advertised a discount nobody could buy.
+     */
+    public function test_the_cards_strike_the_list_price_of_the_variant_they_show(): void
+    {
+        $product = Product::factory()->create(['name' => 'Range Mug', 'is_featured' => true]);
+        $product->variants()->update([
+            'price' => 500,
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+        ]);
+        ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'price' => 900,
+            'is_default' => false,
+        ]);
+        $product->refreshPriceAndStockCache();
+
+        $section = $this->featuredSection();
+        $featureBlock = Str::before($section, 'Limited Time Offer');
+        $offerBlock = Str::after($section, 'Limited Time Offer');
+
+        foreach (['feature' => $featureBlock, 'offer' => $offerBlock] as $column => $block) {
+            $this->assertStringContainsString(money(500), $block, "{$column} column list price");
+            $this->assertStringContainsString(money(450), $block, "{$column} column final price");
+            $this->assertStringNotContainsString(money(900), $block, "{$column} column shows the wrong variant's price");
+        }
+    }
+
+    public function test_no_struck_price_when_only_a_sibling_variant_is_pricier(): void
+    {
+        $product = Product::factory()->create(['name' => 'Plain Range Mug', 'is_featured' => true]);
+        $product->variants()->update(['price' => 500]);
+        ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'price' => 900,
+            'is_default' => false,
+        ]);
+        $product->refreshPriceAndStockCache();
+
+        $featureBlock = Str::before($this->featuredSection(), 'Limited Time Offer');
+
+        $this->assertStringNotContainsString('old-price', $featureBlock);
+        $this->assertStringContainsString(money(500), $featureBlock);
     }
 
     public function test_the_offer_column_renders_without_any_featured_products(): void

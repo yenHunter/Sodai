@@ -123,20 +123,33 @@ class Product extends Model
         return (float) ($this->defaultVariant?->final_price ?? $this->min_price);
     }
 
+    /**
+     * The price a card strikes through. The card prints the default variant's
+     * final price, so the list price has to be that same variant's base price
+     * — the cheapest or the priciest variant is a different configuration and
+     * would advertise a discount the customer cannot get.
+     */
+    public function getListPriceAttribute(): float
+    {
+        $variant = $this->relationLoaded('defaultVariant')
+            ? $this->defaultVariant
+            : $this->defaultVariant()->first();
+
+        return (float) ($variant?->price ?? $this->min_price);
+    }
+
     public function getDiscountAmountAttribute(): float
     {
-        // List price = highest variant base price (max_price is the
-        // denormalized cache maintained by refreshPriceAndStockCache()).
-        return (float) max(0, $this->max_price - $this->final_price);
+        return (float) max(0, $this->list_price - $this->final_price);
     }
 
     public function getDiscountPercentageAttribute(): float
     {
-        if ($this->max_price <= 0) {
+        if ($this->list_price <= 0) {
             return 0;
         }
 
-        return (float) (($this->discount_amount / $this->max_price) * 100);
+        return (float) (($this->discount_amount / $this->list_price) * 100);
     }
 
     public function getIsInStockAttribute(): bool

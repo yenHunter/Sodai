@@ -211,7 +211,7 @@
                                             <div class="ec-fs-price">
                                                 @if ($product->has_discount)
                                                     <span
-                                                        class="old-price">{{ money($product->min_price) }}</span>
+                                                        class="old-price">{{ money($product->list_price) }}</span>
                                                 @endif
                                                 <span
                                                     class="new-price">{{ money($product->final_price) }}</span>
@@ -276,8 +276,10 @@
                                                     Review{{ $product->review_count === 1 ? '' : 's' }}</span>
                                             </div>
                                             <div class="ec-fs-price">
-                                                <span
-                                                    class="old-price">{{ money($product->min_price) }}</span>
+                                                @if ($product->has_discount)
+                                                    <span
+                                                        class="old-price">{{ money($product->list_price) }}</span>
+                                                @endif
                                                 <span
                                                     class="new-price">{{ money($product->final_price) }}</span>
                                             </div>
