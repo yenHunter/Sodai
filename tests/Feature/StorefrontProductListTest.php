@@ -110,18 +110,22 @@ class StorefrontProductListTest extends TestCase
      */
     public function test_the_cards_strike_the_list_price_of_the_variant_they_show(): void
     {
-        $product = Product::factory()->create(['name' => 'Range Mug', 'is_featured' => true]);
-        $product->variants()->update([
-            'price' => 500,
-            'discount_type' => 'percentage',
-            'discount_value' => 10,
-        ]);
-        ProductVariant::factory()->create([
-            'product_id' => $product->id,
-            'price' => 900,
-            'is_default' => false,
-        ]);
-        $product->refreshPriceAndStockCache();
+        $featured = Product::factory()->create(['name' => 'Range Mug', 'is_featured' => true]);
+        $offered = Product::factory()->create(['name' => 'Range Tray', 'created_at' => now()->subDay()]);
+
+        foreach ([$featured, $offered] as $product) {
+            $product->variants()->update([
+                'price' => 500,
+                'discount_type' => 'percentage',
+                'discount_value' => 10,
+            ]);
+            ProductVariant::factory()->create([
+                'product_id' => $product->id,
+                'price' => 900,
+                'is_default' => false,
+            ]);
+            $product->refreshPriceAndStockCache();
+        }
 
         $section = $this->featuredSection();
         $featureBlock = Str::before($section, 'Limited Time Offer');
@@ -132,6 +136,41 @@ class StorefrontProductListTest extends TestCase
             $this->assertStringContainsString(money(450), $block, "{$column} column final price");
             $this->assertStringNotContainsString(money(900), $block, "{$column} column shows the wrong variant's price");
         }
+    }
+
+    /**
+     * A product can be both featured and discounted. Listing it twice made the
+     * demo show the same mug in both columns, so the offer column picks the
+     * next discounted product instead.
+     */
+    public function test_the_offer_column_skips_products_already_in_feature_items(): void
+    {
+        $shared = Product::factory()->create(['name' => 'Shared Mug', 'is_featured' => true]);
+        $shared->variants()->update([
+            'price' => 500,
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+        ]);
+        $shared->refreshPriceAndStockCache();
+
+        $offerOnly = Product::factory()->create([
+            'name' => 'Offer Tray',
+            'created_at' => now()->subDay(),
+        ]);
+        $offerOnly->variants()->update([
+            'price' => 300,
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+        ]);
+        $offerOnly->refreshPriceAndStockCache();
+
+        $section = $this->featuredSection();
+        $featureBlock = Str::before($section, 'Limited Time Offer');
+        $offerBlock = Str::after($section, 'Limited Time Offer');
+
+        $this->assertStringContainsString($shared->name, $featureBlock);
+        $this->assertStringNotContainsString($shared->name, $offerBlock);
+        $this->assertStringContainsString($offerOnly->name, $offerBlock);
     }
 
     public function test_no_struck_price_when_only_a_sibling_variant_is_pricier(): void

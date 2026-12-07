@@ -15,6 +15,8 @@ class HomeController extends Controller
 
     public function index()
     {
+        $featureItems = $this->homeService->getFeatureItems();
+
         return view('visitor.pages.index', [
             'sliderBanners' => $this->homeService->getBanners('home_slider'),
             'promoBanners' => $this->homeService->getBanners('home_promo', 2),
@@ -22,8 +24,10 @@ class HomeController extends Controller
             'newArrivals' => $this->homeService->getNewArrivals(),
             'topRatedProducts' => $this->homeService->getTopRatedProducts(),
             'categories' => $this->homeService->getTopCategories(),
-            'featureItems' => $this->homeService->getFeatureItems(),
-            'limitedTimeOffers' => $this->homeService->getLimitedTimeOffers(),
+            'featureItems' => $featureItems,
+            // The feature column has already shown these, so the offer column
+            // picks up the next discounted products instead of repeating them.
+            'limitedTimeOffers' => $this->homeService->getLimitedTimeOffers(2, $featureItems->pluck('id')->all()),
         ]);
     }
 

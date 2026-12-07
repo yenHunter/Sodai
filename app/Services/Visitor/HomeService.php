@@ -97,10 +97,16 @@ class HomeService
             ->get();
     }
 
-    public function getLimitedTimeOffers(int $limit = 2)
+    /**
+     * @param  list<int>  $excludeProductIds  products already shown above the
+     *                                        section, so the columns do not
+     *                                        repeat each other
+     */
+    public function getLimitedTimeOffers(int $limit = 2, array $excludeProductIds = [])
     {
         return Product::active()
             ->inStock()
+            ->when($excludeProductIds !== [], fn ($query) => $query->whereNotIn('id', $excludeProductIds))
             ->whereHas('defaultVariant', fn ($variant) => $variant
                 ->whereNotNull('discount_type')
                 ->whereNotNull('discount_value'))
