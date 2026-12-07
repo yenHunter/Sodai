@@ -96,6 +96,9 @@ class StorefrontProductListTest extends TestCase
             ->assertOk()
             ->assertSee('Feature Items')
             ->assertSee('Featured Board')
+            // The card keeps the width it has beside the offer column instead
+            // of stretching across the empty row.
+            ->assertSee('ec-fre-section-solo', false)
             ->assertDontSee('Limited Time Offer');
     }
 

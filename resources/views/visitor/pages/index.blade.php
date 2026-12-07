@@ -167,7 +167,7 @@
                 <div class="row">
                     <!--  Feature Section Start -->
                     @if ($featureItems->isNotEmpty())
-                    <div class="ec-fre-section {{ $limitedTimeOffers->isNotEmpty() ? 'col-lg-6 col-md-6 col-sm-6' : 'col-lg-12 col-md-12 col-sm-12' }} margin-b-30"
+                    <div class="ec-fre-section {{ $limitedTimeOffers->isNotEmpty() ? 'col-lg-6 col-md-6 col-sm-6' : 'col-lg-12 col-md-12 col-sm-12 ec-fre-section-solo' }} margin-b-30"
                         data-animation="slideInRight">
                         <div class="col-md-12 text-left">
                             <div class="section-title">

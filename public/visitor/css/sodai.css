@@ -27,6 +27,22 @@
   color: inherit;
 }
 
+/*
+ * The feature column takes the full row when there is no offer column beside
+ * it. The card is a one-slide slider, so it would stretch to the whole
+ * container; cap it at the width it has in the two-column layout and centre
+ * it, title included, instead of leaving half the row empty.
+ */
+.ec-fre-section-solo .ec-fre-products {
+  max-width: 620px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ec-fre-section-solo .section-title {
+  text-align: center;
+}
+
 /* The swatch is a <button> so it takes focus and its own click; the theme's
    li keeps the active ring and the image swap. */
 .ec-pro-color li .product-swatch-option {
