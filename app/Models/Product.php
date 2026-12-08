@@ -242,15 +242,29 @@ class Product extends Model
 
     /**
      * The one price rule for storefront cards: print what the product costs,
-     * as a range when its variants differ. The listing, the related rail and
-     * the home columns all use this, so a product cannot show one price in a
-     * grid and another beside it.
+     * and "From" the entry price when its variants cost different amounts.
+     * The listing, the related rail and the home columns all use this, so a
+     * product cannot show one price in a grid and another beside it.
+     *
+     * The "From" number is the same min_final_price the shop sorts and filters
+     * on, so the card agrees with where the product appears in a sorted list.
      */
-    public function getPayablePriceRangeLabelAttribute(): string
+    public function getPayablePriceLabelAttribute(): string
     {
         [$min, $max] = $this->payablePriceBounds();
 
-        return $min === $max ? money($min) : money($min).' – '.money($max);
+        return $min === $max ? money($min) : 'From '.money($min);
+    }
+
+    /**
+     * The list price the struck figure shows: the entry price before discounts,
+     * which is what "From" refers to. A whole range is never struck through,
+     * because a discount on one variant would read as a reduction of all of
+     * them.
+     */
+    public function getListEntryPriceLabelAttribute(): string
+    {
+        return money($this->min_price);
     }
 
     /**

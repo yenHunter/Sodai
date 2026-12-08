@@ -211,10 +211,10 @@
                                             <div class="ec-fs-price">
                                                 @if ($product->price_range_discounted)
                                                     <span
-                                                        class="old-price">{{ $product->price_range_label }}</span>
+                                                        class="old-price">{{ $product->list_entry_price_label }}</span>
                                                 @endif
                                                 <span
-                                                    class="new-price">{{ $product->payable_price_range_label }}</span>
+                                                    class="new-price">{{ $product->payable_price_label }}</span>
                                             </div>
                                             <div class="ec-fs-pro-desc">{{ $product->short_description }}</div>
                                             <div class="ec-fs-pro-book">Total Sold:
@@ -278,10 +278,10 @@
                                             <div class="ec-fs-price">
                                                 @if ($product->price_range_discounted)
                                                     <span
-                                                        class="old-price">{{ $product->price_range_label }}</span>
+                                                        class="old-price">{{ $product->list_entry_price_label }}</span>
                                                 @endif
                                                 <span
-                                                    class="new-price">{{ $product->payable_price_range_label }}</span>
+                                                    class="new-price">{{ $product->payable_price_label }}</span>
                                             </div>
                                             <div class="ec-fs-pro-desc">{{ $product->short_description }}</div>
                                             <div class="ec-fs-pro-book">Total Sold:

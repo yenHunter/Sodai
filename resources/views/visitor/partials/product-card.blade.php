@@ -50,9 +50,9 @@
                 data-currency-position="{{ currency_position() }}"
                 data-currency-decimals="{{ \App\Support\Currency::decimals() }}">
                 @if ($product->price_range_discounted)
-                    <span class="old-price">{{ $product->price_range_label }}</span>
+                    <span class="old-price">{{ $product->list_entry_price_label }}</span>
                 @endif
-                <span class="new-price">{{ $product->payable_price_range_label }}</span>
+                <span class="new-price">{{ $product->payable_price_label }}</span>
             </span>
 
             @if ($swatches->count() > 1)
