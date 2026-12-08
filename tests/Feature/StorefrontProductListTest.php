@@ -166,11 +166,13 @@ class StorefrontProductListTest extends TestCase
     }
 
     /**
-     * The card prints the default variant's final price, so the struck price
-     * has to be that variant's base price. Taking the priciest variant from
-     * max_price advertised a discount nobody could buy.
+     * One price rule for a product with several variants: every storefront
+     * card prints the range a customer can pay, struck through the list range
+     * when the cheapest configuration is discounted. The listing used to print
+     * a list range while Feature Items printed the default variant's price, so
+     * the same product carried two prices on one page.
      */
-    public function test_the_cards_strike_the_list_price_of_the_variant_they_show(): void
+    public function test_every_card_prints_the_same_payable_price_range(): void
     {
         $featured = Product::factory()->create(['name' => 'Range Mug', 'is_featured' => true]);
         $offered = Product::factory()->create(['name' => 'Range Tray', 'created_at' => now()->subDay()]);
@@ -189,14 +191,25 @@ class StorefrontProductListTest extends TestCase
             $product->refreshPriceAndStockCache();
         }
 
-        $section = $this->featuredSection();
-        $featureBlock = Str::before($section, 'Limited Time Offer');
-        $offerBlock = Str::after($section, 'Limited Time Offer');
+        $struck = money(500).' – '.money(900);
+        $payable = money(450).' – '.money(900);
 
-        foreach (['feature' => $featureBlock, 'offer' => $offerBlock] as $column => $block) {
-            $this->assertStringContainsString(money(500), $block, "{$column} column list price");
-            $this->assertStringContainsString(money(450), $block, "{$column} column final price");
-            $this->assertStringNotContainsString(money(900), $block, "{$column} column shows the wrong variant's price");
+        $section = $this->featuredSection();
+        $listing = $this->get(route('visitor.products.index'))->assertOk()->getContent();
+
+        $surfaces = [
+            'feature' => Str::before($section, 'Limited Time Offer'),
+            'offer' => Str::after($section, 'Limited Time Offer'),
+            'listing' => $listing,
+        ];
+
+        foreach ($surfaces as $surface => $html) {
+            $this->assertStringContainsString($struck, $html, "{$surface} struck range");
+            $this->assertStringContainsString($payable, $html, "{$surface} payable range");
+
+            // No endpoint on its own: that is how the two rules disagreed.
+            $this->assertStringNotContainsString('<span class="new-price">'.money(450).'</span>', $html);
+            $this->assertStringNotContainsString('<span class="new-price">'.money(500).'</span>', $html);
         }
     }
 
@@ -248,8 +261,10 @@ class StorefrontProductListTest extends TestCase
 
         $featureBlock = Str::before($this->featuredSection(), 'Limited Time Offer');
 
+        // Nothing is on offer, so there is no struck range — and the card
+        // still prints the whole span a customer can pay.
         $this->assertStringNotContainsString('old-price', $featureBlock);
-        $this->assertStringContainsString(money(500), $featureBlock);
+        $this->assertStringContainsString(money(500).' – '.money(900), $featureBlock);
     }
 
     public function test_the_offer_column_renders_without_any_featured_products(): void

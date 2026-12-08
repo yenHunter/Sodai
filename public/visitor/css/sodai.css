@@ -78,3 +78,13 @@
   outline-offset: 2px;
   border-radius: inherit;
 }
+
+/* Price labels now read as ranges ("৳5,200 – ৳5,600"). Keep each label whole
+   so a narrow column wraps between the struck and the current price instead of
+   splitting a range in half. */
+.ec-fs-price .old-price,
+.ec-fs-price .new-price,
+.product-card-price .old-price,
+.product-card-price .new-price {
+  white-space: nowrap;
+}

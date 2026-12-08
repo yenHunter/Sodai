@@ -49,14 +49,10 @@
             <span class="ec-price product-card-price" data-currency-symbol="{{ currency_symbol() }}"
                 data-currency-position="{{ currency_position() }}"
                 data-currency-decimals="{{ \App\Support\Currency::decimals() }}">
-                @if ($product->has_variants)
-                    <span class="new-price">{{ $product->price_range_label }}</span>
-                @elseif ($product->has_discount)
-                    <span class="old-price">{{ money($product->min_price) }}</span>
-                    <span class="new-price">{{ money($product->final_price) }}</span>
-                @else
-                    <span class="new-price">{{ money($product->final_price) }}</span>
+                @if ($product->price_range_discounted)
+                    <span class="old-price">{{ $product->price_range_label }}</span>
                 @endif
+                <span class="new-price">{{ $product->payable_price_range_label }}</span>
             </span>
 
             @if ($swatches->count() > 1)

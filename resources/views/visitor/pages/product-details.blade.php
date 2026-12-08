@@ -279,7 +279,7 @@
                                             href="{{ route('visitor.products.show', $related->slug) }}">{{ $related->name }}</a>
                                     </h5>
                                     <span class="ec-price"><span
-                                            class="new-price">{{ $related->price_range_label }}</span></span>
+                                            class="new-price">{{ $related->payable_price_range_label }}</span></span>
                                 </div>
                             </div>
                         </div>

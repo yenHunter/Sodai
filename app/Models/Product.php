@@ -226,6 +226,45 @@ class Product extends Model
     }
 
     /**
+     * The cheapest and dearest prices a customer can pay — each active
+     * variant after its own discount. Rows the price cache has not seen yet
+     * fall back to the list bounds.
+     *
+     * @return array{0: float, 1: float}
+     */
+    private function payablePriceBounds(): array
+    {
+        $min = (float) $this->min_final_price;
+        $max = (float) $this->max_final_price;
+
+        return $max > 0 ? [$min, $max] : [(float) $this->min_price, (float) $this->max_price];
+    }
+
+    /**
+     * The one price rule for storefront cards: print what the product costs,
+     * as a range when its variants differ. The listing, the related rail and
+     * the home columns all use this, so a product cannot show one price in a
+     * grid and another beside it.
+     */
+    public function getPayablePriceRangeLabelAttribute(): string
+    {
+        [$min, $max] = $this->payablePriceBounds();
+
+        return $min === $max ? money($min) : money($min).' – '.money($max);
+    }
+
+    /**
+     * True when the cheapest configuration is on offer, i.e. when a struck
+     * list range beside the payable range actually means something.
+     */
+    public function getPriceRangeDiscountedAttribute(): bool
+    {
+        [$min] = $this->payablePriceBounds();
+
+        return $min < (float) $this->min_price;
+    }
+
+    /**
      * Human-readable reason why this product cannot be deleted.
      * Returns null if the product is safe to delete.
      */

@@ -209,12 +209,12 @@
                                                     Review{{ $product->review_count === 1 ? '' : 's' }}</span>
                                             </div>
                                             <div class="ec-fs-price">
-                                                @if ($product->has_discount)
+                                                @if ($product->price_range_discounted)
                                                     <span
-                                                        class="old-price">{{ money($product->list_price) }}</span>
+                                                        class="old-price">{{ $product->price_range_label }}</span>
                                                 @endif
                                                 <span
-                                                    class="new-price">{{ money($product->final_price) }}</span>
+                                                    class="new-price">{{ $product->payable_price_range_label }}</span>
                                             </div>
                                             <div class="ec-fs-pro-desc">{{ $product->short_description }}</div>
                                             <div class="ec-fs-pro-book">Total Sold:
@@ -276,12 +276,12 @@
                                                     Review{{ $product->review_count === 1 ? '' : 's' }}</span>
                                             </div>
                                             <div class="ec-fs-price">
-                                                @if ($product->has_discount)
+                                                @if ($product->price_range_discounted)
                                                     <span
-                                                        class="old-price">{{ money($product->list_price) }}</span>
+                                                        class="old-price">{{ $product->price_range_label }}</span>
                                                 @endif
                                                 <span
-                                                    class="new-price">{{ money($product->final_price) }}</span>
+                                                    class="new-price">{{ $product->payable_price_range_label }}</span>
                                             </div>
                                             <div class="ec-fs-pro-desc">{{ $product->short_description }}</div>
                                             <div class="ec-fs-pro-book">Total Sold:
