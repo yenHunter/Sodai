@@ -32,7 +32,7 @@ LinkedIn's article link — points at it, so search engines credit one page inst
    | Field | Value |
    |---|---|
    | Title | Building Sodai: an e-commerce platform where the boring parts are the interesting ones |
-   | Description | Two auth guards, a five-table variant graph, checkout in one transaction, and the 522 tests that pin it down — a Laravel e-commerce case study, including the tradeoffs I would change. |
+   | Description | Two auth guards, a five-table variant graph, checkout in one transaction, and the 524 tests that pin it down — a Laravel e-commerce case study, including the tradeoffs I would change. |
    | Tags | `laravel`, `php`, `webdev`, `opensource` |
    | Cover image | upload `docs/screenshots/case-study-card.png` |
    | Canonical URL | leave empty (this is the original), unless publishing elsewhere first |
@@ -62,7 +62,7 @@ I wrote up how Sodai is built — the parts of an e-commerce app that a CRUD tut
 Two identity tables instead of users.is_admin, so a customer session has no row that could satisfy an admin route.
 A five-table variant graph, so one mug in three colours and two sizes has its own SKU and stock per combination.
 Checkout in a single transaction, with the confirmation email queued after the commit — a mail outage cannot roll back an order.
-522 tests that pin the rules down, and a demo mode that rewrites every configured mailer so a public copy cannot email anyone.
+524 tests that pin the rules down, and a demo mode that rewrites every configured mailer so a public copy cannot email anyone.
 
 The article also says what I would change: lockForUpdate() compiles to an empty string on SQLite, and the CSP still allows 'unsafe-inline'.
 

@@ -32,7 +32,7 @@ window.
 2. **Deploy the Railway demo if possible** (Day 9). Without it the post has to say "clone and
    run it", which is the weakest sentence in the body. If the demo is live, swap the "Trying
    it" paragraph for the URL and keep the commands as the second option.
-3. **Re-check the numbers against a green CI run:** 522 tests / 2,196 assertions, 66
+3. **Re-check the numbers against a green CI run:** 524 tests / 2,203 assertions, 66
    permissions across 20 groups, 5 roles, 8 products / 22 variants / 14 demo orders.
 4. **Screenshots ready to upload** (Reddit-hosted, not hotlinked):
    `docs/screenshots/product-variants.png` (the variant matrix, which is the post's subject),
@@ -47,9 +47,9 @@ characters; these are 60–90.
 
 | Title | Chars |
 |---|---|
-| `I built a Laravel 13 e-commerce platform to explore variant modelling, dual auth guards and RBAC — 522 tests, source and notes in the comments` | 150 |
-| `Variant modelling, two auth guards and route-level RBAC in a Laravel 13 shop — what I'd do differently after 522 tests` | 125 |
-| `A Laravel 13 storefront + admin where the interesting part is the schema, not the CRUD — 522 tests` | 103 |
+| `I built a Laravel 13 e-commerce platform to explore variant modelling, dual auth guards and RBAC — 524 tests, source and notes in the comments` | 150 |
+| `Variant modelling, two auth guards and route-level RBAC in a Laravel 13 shop — what I'd do differently after 524 tests` | 125 |
+| `A Laravel 13 storefront + admin where the interesting part is the schema, not the CRUD — 524 tests` | 103 |
 
 Use the second. It names three concrete topics a Laravel reader can argue with, and it does
 not promise a product. No link in the title, no "check out my project", no emoji.

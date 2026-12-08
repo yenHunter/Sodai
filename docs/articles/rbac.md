@@ -392,6 +392,6 @@ and watch the order list open while the delete button never renders.
 ---
 
 I'm **Firoz Ebna Jobaier**, a PHP and Laravel developer. Sodai is my open-source single-vendor
-shop — storefront, admin panel, 522 tests — and the place where I work out how much structure
+shop — storefront, admin panel, 524 tests — and the place where I work out how much structure
 a feature actually needs. Find me on [GitHub](https://github.com/yenHunter) or
 [LinkedIn](https://www.linkedin.com/in/firoz-ebna-jobaier).
