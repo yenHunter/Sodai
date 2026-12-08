@@ -679,26 +679,28 @@ function ecCheckCookie() {
     });
 
     /*----------------------------- Feature Product Slider   -------------------------------- */
-    $('.ec-fre-products').slick({
-        rows: 1,
-        dots: false,
-        arrows: true,
-        infinite: true,
-        speed: 500,
-        slidesToShow: 1,
-        slidesToScroll: 1
-    });
+    // A column holding a single product has nowhere to slide to, so it gets no
+    // arrows either — clicking one would do nothing.
+    var initProductSlider = function (selector) {
+        $(selector).each(function () {
+            var slideCount = $(this).children('.ec-fs-product').length;
+
+            $(this).slick({
+                rows: 1,
+                dots: false,
+                arrows: slideCount > 1,
+                infinite: slideCount > 1,
+                speed: 500,
+                slidesToShow: 1,
+                slidesToScroll: 1
+            });
+        });
+    };
+
+    initProductSlider('.ec-fre-products');
 
     /*-----------------------------  Offer Product Slider  -------------------------------- */
-    $('.ec-spe-products').slick({
-        rows: 1,
-        dots: false,
-        arrows: true,
-        infinite: true,
-        speed: 500,
-        slidesToShow: 1,
-        slidesToScroll: 1
-    });
+    initProductSlider('.ec-spe-products');
 
     /*----------------------------- Theme Color Change -------------------------------- */
     $('.ec-change-color').on('click', 'li', function () {
