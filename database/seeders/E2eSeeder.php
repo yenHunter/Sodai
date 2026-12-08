@@ -106,7 +106,11 @@ class E2eSeeder extends Seeder
                 'name' => 'E2E Checkout Product',
                 'category_id' => $category->id,
                 'is_active' => true,
-                'is_featured' => false,
+                // Two featured products give the home page a Feature Items
+                // column that can page, so the slider-arrow spec can prove a
+                // paged column keeps its arrows while a one-product column
+                // drops them.
+                'is_featured' => true,
             ],
         );
 
@@ -162,7 +166,7 @@ class E2eSeeder extends Seeder
                 'name' => 'E2E Accessory Product',
                 'category_id' => $category->id,
                 'is_active' => true,
-                'is_featured' => false,
+                'is_featured' => true,
             ],
         );
 

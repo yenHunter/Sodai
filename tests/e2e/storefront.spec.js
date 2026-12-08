@@ -57,6 +57,44 @@ test.describe('storefront smoke', () => {
         await expect(newPrice).toContainText('450');
     });
 
+    test('slider arrows only appear when a column has something to page to', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+        // E2eSeeder marks two products featured (Feature Items) and discounts
+        // one product that is not featured (Limited Time Offer). The theme's
+        // slick clones slides without a marker class, so count distinct names.
+        const distinctProducts = (selector) =>
+            page.evaluate(
+                (sel) => new Set([...document.querySelectorAll(sel)].map((a) => a.textContent.trim())).size,
+                selector,
+            );
+
+        await expect.poll(() => distinctProducts('.ec-fre-products .ec-fs-pro-title a')).toBe(2);
+        await expect.poll(() => distinctProducts('.ec-spe-products .ec-fs-pro-title a')).toBe(1);
+
+        // The slider is told whether to build arrows from the product count, so
+        // the one-product column must be initialised with arrows off — slick
+        // hides the buttons itself only while nothing can slide, and this is
+        // the option that keeps them off when that stops being true.
+        const arrowsEnabled = (selector) =>
+            page.evaluate((sel) => {
+                const $ = window.jQuery;
+
+                return $ && $(sel).hasClass('slick-initialized')
+                    ? $(sel).slick('slickGetOption', 'arrows')
+                    : null;
+            }, selector);
+
+        await expect.poll(() => arrowsEnabled('.ec-fre-products')).toBe(true);
+        await expect.poll(() => arrowsEnabled('.ec-spe-products')).toBe(false);
+
+        // Two products: the column can slide, so both arrows stay.
+        await expect(page.locator('.ec-fre-products .slick-arrow')).toHaveCount(2);
+
+        // One product: clicking an arrow would do nothing, so neither renders.
+        await expect(page.locator('.ec-spe-products .slick-arrow')).toHaveCount(0);
+    });
+
     test('contact page renders the form', async ({ page }) => {
         const response = await page.goto('/contact', { waitUntil: 'domcontentloaded' });
 
