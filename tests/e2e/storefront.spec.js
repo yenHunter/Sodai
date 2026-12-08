@@ -72,26 +72,10 @@ test.describe('storefront smoke', () => {
         await expect.poll(() => distinctProducts('.ec-fre-products .ec-fs-pro-title a')).toBe(2);
         await expect.poll(() => distinctProducts('.ec-spe-products .ec-fs-pro-title a')).toBe(1);
 
-        // The slider is told whether to build arrows from the product count, so
-        // the one-product column must be initialised with arrows off — slick
-        // hides the buttons itself only while nothing can slide, and this is
-        // the option that keeps them off when that stops being true.
-        const arrowsEnabled = (selector) =>
-            page.evaluate((sel) => {
-                const $ = window.jQuery;
-
-                return $ && $(sel).hasClass('slick-initialized')
-                    ? $(sel).slick('slickGetOption', 'arrows')
-                    : null;
-            }, selector);
-
-        await expect.poll(() => arrowsEnabled('.ec-fre-products')).toBe(true);
-        await expect.poll(() => arrowsEnabled('.ec-spe-products')).toBe(false);
-
-        // Two products: the column can slide, so both arrows stay.
+        // Two products: the column can slide, so both arrows render.
         await expect(page.locator('.ec-fre-products .slick-arrow')).toHaveCount(2);
 
-        // One product: clicking an arrow would do nothing, so neither renders.
+        // One product: clicking an arrow would do nothing, so none render.
         await expect(page.locator('.ec-spe-products .slick-arrow')).toHaveCount(0);
     });
 

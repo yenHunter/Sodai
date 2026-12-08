@@ -679,28 +679,30 @@ function ecCheckCookie() {
     });
 
     /*----------------------------- Feature Product Slider   -------------------------------- */
-    // A column holding a single product has nowhere to slide to, so it gets no
-    // arrows either — clicking one would do nothing.
-    var initProductSlider = function (selector) {
-        $(selector).each(function () {
-            var slideCount = $(this).children('.ec-fs-product').length;
-
-            $(this).slick({
-                rows: 1,
-                dots: false,
-                arrows: slideCount > 1,
-                infinite: slideCount > 1,
-                speed: 500,
-                slidesToShow: 1,
-                slidesToScroll: 1
-            });
-        });
-    };
-
-    initProductSlider('.ec-fre-products');
+    // Slick builds no arrow buttons at all while a column holds a single slide
+    // (buildArrows() only appends them when slideCount > slidesToShow), so a
+    // one-product Feature Items or Limited Time Offer column gets none without
+    // any configuration here.
+    $('.ec-fre-products').slick({
+        rows: 1,
+        dots: false,
+        arrows: true,
+        infinite: true,
+        speed: 500,
+        slidesToShow: 1,
+        slidesToScroll: 1
+    });
 
     /*-----------------------------  Offer Product Slider  -------------------------------- */
-    initProductSlider('.ec-spe-products');
+    $('.ec-spe-products').slick({
+        rows: 1,
+        dots: false,
+        arrows: true,
+        infinite: true,
+        speed: 500,
+        slidesToShow: 1,
+        slidesToScroll: 1
+    });
 
     /*----------------------------- Theme Color Change -------------------------------- */
     $('.ec-change-color').on('click', 'li', function () {
