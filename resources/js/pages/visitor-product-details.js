@@ -5,11 +5,18 @@ document.addEventListener('DOMContentLoaded', function () {
     const matrixDataEl = document.getElementById('variant-matrix-data')
     const combinations = matrixDataEl ? JSON.parse(matrixDataEl.textContent) : {}
     const priceEl = document.getElementById('variant-price')
+    const oldPriceEl = document.getElementById('variant-old-price')
     const stockEl = document.getElementById('variant-stock-status')
     const skuEl = document.getElementById('variant-sku')
     const variantIdInput = document.getElementById('selected_variant_id')
     const addToCartBtn = document.getElementById('addToCartBtn')
     const selected = {}
+
+    function hideOldPrice() {
+        if (!oldPriceEl) return
+        oldPriceEl.textContent = ''
+        oldPriceEl.classList.add('d-none')
+    }
 
     function rebuildGallery(images) {
         const $cover = window.jQuery && jQuery('.single-product-cover')
@@ -60,6 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!variant) {
             if (stockEl) stockEl.textContent = 'Not Available'
             if (addToCartBtn) addToCartBtn.disabled = true
+            hideOldPrice()
             return
         }
 
@@ -74,6 +82,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (addToCartBtn) addToCartBtn.disabled = !variant.is_in_stock
+
+        // Strike the variant's own list price — the same rule the listing
+        // cards use — so the saving stays honest when the selection changes.
+        if (oldPriceEl) {
+            const discounted = Number(variant.final_price) < Number(variant.price)
+            oldPriceEl.textContent = discounted ? formatMoney(variant.price, moneyOptions(priceEl)) : ''
+            oldPriceEl.classList.toggle('d-none', !discounted)
+        }
 
         // Show only this variant's own gallery images on click.
         // Falls back to its single thumbnail if it has no gallery images of its own.

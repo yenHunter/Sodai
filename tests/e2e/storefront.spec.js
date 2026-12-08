@@ -33,6 +33,30 @@ test.describe('storefront smoke', () => {
         await expect(page.locator('header').first()).toBeVisible();
     });
 
+    test('product page keeps the struck list price in step with the variant', async ({ page }) => {
+        await page.goto('/products/e2e-variant-price-product', { waitUntil: 'domcontentloaded' });
+
+        const oldPrice = page.locator('#variant-old-price');
+        const newPrice = page.locator('#variant-price');
+
+        // The seeded default (Sage) is 10% off, so the saving the home cards
+        // advertise survives the click through to the product page.
+        await expect(oldPrice).toBeVisible();
+        await expect(oldPrice).toContainText('500');
+        await expect(newPrice).toContainText('450');
+
+        // Clay is the same product at full price: no strike to show.
+        await page.locator('.variant-value-option[title="Clay"]').click();
+        await expect(oldPrice).toBeHidden();
+        await expect(newPrice).toContainText('900');
+
+        // Picking the discounted colour again brings the strike back.
+        await page.locator('.variant-value-option[title="Sage"]').click();
+        await expect(oldPrice).toBeVisible();
+        await expect(oldPrice).toContainText('500');
+        await expect(newPrice).toContainText('450');
+    });
+
     test('contact page renders the form', async ({ page }) => {
         const response = await page.goto('/contact', { waitUntil: 'domcontentloaded' });
 

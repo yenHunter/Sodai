@@ -89,7 +89,17 @@
                                                     id="variant-price" data-currency-symbol="{{ currency_symbol() }}"
                                                     data-currency-position="{{ currency_position() }}"
                                                     data-currency-decimals="{{ \App\Support\Currency::decimals() }}">{{ money($product->final_price) }}</span>
-                                                <span class="old-price d-none" id="variant-old-price"></span>
+                                                {{-- The default variant's list price, shown when it is on
+                                                    offer so the saving the listing cards advertise
+                                                    survives the click through; the variant script
+                                                    keeps it in step with the selection. --}}
+                                                @php
+                                                    $listPrice = $product->list_price;
+                                                    $finalPrice = $product->final_price;
+                                                @endphp
+                                                <span
+                                                    class="old-price{{ $listPrice > $finalPrice ? '' : ' d-none' }}"
+                                                    id="variant-old-price">{{ $listPrice > $finalPrice ? money($listPrice) : '' }}</span>
                                             </div>
                                             <div class="ec-single-stoke">
                                                 <span class="ec-single-ps-title"
