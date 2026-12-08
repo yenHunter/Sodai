@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\Visitor\ProductCatalogService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -42,6 +43,67 @@ class StorefrontProductListTest extends TestCase
         $this->get(route('visitor.products.index', ['sort' => 'price_asc']))
             ->assertOk()
             ->assertSeeInOrder([$cheapOlder->name, $dearNewer->name]);
+    }
+
+    /**
+     * A discount makes a product cheaper on the shelf, so the shop has to sort
+     * and filter on the price after it — not on the list price in min_price and
+     * max_price, which nobody is charged.
+     */
+    public function test_price_sort_and_filter_use_the_price_after_discount(): void
+    {
+        // 500 with 10% off costs 450, less than the 480 board beside it even
+        // though its list price is higher.
+        $discounted = Product::factory()->create([
+            'name' => 'Discounted Mug',
+            'created_at' => now()->subDays(2),
+        ]);
+        $discounted->variants()->update([
+            'price' => 500,
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+        ]);
+        $discounted->refreshPriceAndStockCache();
+
+        $regular = Product::factory()->create(['name' => 'Regular Board']);
+        $regular->variants()->update(['price' => 480]);
+        $regular->refreshPriceAndStockCache();
+
+        // Variants at 600 (10% off, so 540) and 900: dearest payable price 900.
+        $multi = Product::factory()->create(['name' => 'Multi Variant Tote']);
+        $multi->variants()->update([
+            'price' => 600,
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+        ]);
+        ProductVariant::factory()->create([
+            'product_id' => $multi->id,
+            'price' => 900,
+            'is_default' => false,
+        ]);
+        $multi->refreshPriceAndStockCache();
+
+        $this->get(route('visitor.products.index', ['sort' => 'price_asc']))
+            ->assertOk()
+            ->assertSeeInOrder([$discounted->name, $regular->name, $multi->name]);
+
+        $this->get(route('visitor.products.index', ['sort' => 'price_desc']))
+            ->assertOk()
+            ->assertSeeInOrder([$multi->name, $regular->name, $discounted->name]);
+
+        // 460–500 hides the mug that now costs 450 and the tote that starts at
+        // 540; only the 480 board belongs on that shelf.
+        $this->get(route('visitor.products.index', ['price_min' => 460, 'price_max' => 500]))
+            ->assertOk()
+            ->assertSee($regular->name)
+            ->assertDontSee($discounted->name)
+            ->assertDontSee($multi->name);
+
+        // The slider bounds describe the same payable prices.
+        $bounds = app(ProductCatalogService::class)->getPriceBounds();
+
+        $this->assertSame(450.0, $bounds['min']);
+        $this->assertSame(900.0, $bounds['max']);
     }
 
     public function test_feature_items_lists_the_products_marked_as_featured(): void

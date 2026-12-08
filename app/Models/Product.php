@@ -36,6 +36,8 @@ class Product extends Model
         return [
             'min_price' => 'decimal:2',
             'max_price' => 'decimal:2',
+            'min_final_price' => 'decimal:2',
+            'max_final_price' => 'decimal:2',
             'total_stock' => 'integer',
             'variant_count' => 'integer',
             'is_active' => 'boolean',
@@ -258,11 +260,17 @@ class Product extends Model
     {
         $variants = $this->variants()->active()->get();
 
+        // The prices a customer can actually pay: every active variant's own
+        // final price, so the shop can sort and filter on what is charged.
+        $finalPrices = $variants->map(fn ($variant) => (float) $variant->final_price);
+
         // Derived state, never mass-assigned from a form: forceFill so the
         // count is written even though it stays out of $fillable.
         $this->forceFill([
             'min_price' => $variants->min('price') ?? 0,
             'max_price' => $variants->max('price') ?? 0,
+            'min_final_price' => $finalPrices->min() ?? 0,
+            'max_final_price' => $finalPrices->max() ?? 0,
             'total_stock' => $variants->sum('stock_quantity'),
             'variant_count' => $this->variants()->whereHas('optionValues')->count(),
         ])->save();
@@ -361,13 +369,18 @@ class Product extends Model
         });
     }
 
+    /**
+     * Matches products whose payable price range overlaps the chosen one, so a
+     * shopper filtering 450–600 gets the item that costs 500 after a discount,
+     * not the one that is listed at 500 but costs 800.
+     */
     public function scopePriceRange($query, $min, $max)
     {
         return $query->where(function ($q) use ($min, $max) {
-            $q->whereBetween('min_price', [$min, $max])
-                ->orWhereBetween('max_price', [$min, $max])
+            $q->whereBetween('min_final_price', [$min, $max])
+                ->orWhereBetween('max_final_price', [$min, $max])
                 ->orWhere(function ($q2) use ($min, $max) {
-                    $q2->where('min_price', '<=', $min)->where('max_price', '>=', $max);
+                    $q2->where('min_final_price', '<=', $min)->where('max_final_price', '>=', $max);
                 });
         });
     }

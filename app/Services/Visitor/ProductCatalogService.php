@@ -83,8 +83,10 @@ class ProductCatalogService
         match ($sort) {
             'name_asc' => $query->orderBy('name', 'asc'),
             'name_desc' => $query->orderBy('name', 'desc'),
-            'price_asc' => $query->orderBy('min_price', 'asc'),
-            'price_desc' => $query->orderBy('max_price', 'desc'),
+            // Sort by what a customer pays, not by the list price a discount
+            // may already have cut.
+            'price_asc' => $query->orderBy('min_final_price', 'asc'),
+            'price_desc' => $query->orderBy('max_final_price', 'desc'),
             // "newest" is the default the select offers; an unknown or legacy
             // value falls back to the same order rather than to nothing.
             default => $query->latest(),
@@ -137,8 +139,8 @@ class ProductCatalogService
         $query = $this->baseAttributeQuery($scopeCategory);
 
         return [
-            'min' => (float) ($query->clone()->min('min_price') ?? 0),
-            'max' => (float) ($query->clone()->max('max_price') ?? 1000),
+            'min' => (float) ($query->clone()->min('min_final_price') ?? 0),
+            'max' => (float) ($query->clone()->max('max_final_price') ?? 1000),
         ];
     }
 
