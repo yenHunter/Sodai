@@ -281,6 +281,25 @@ class Product extends Model
     }
 
     /**
+     * The size of the entry variant's reduction, for the percent badge. The
+     * badge sits beside the struck price, so it must describe the same
+     * variant. The default variant's discount contradicted the sticker
+     * whenever the cheapest buyable configuration was a different variant.
+     */
+    public function getEntryDiscountPercentageAttribute(): float
+    {
+        $list = $this->entryListPrice();
+
+        if ($list <= 0) {
+            return 0;
+        }
+
+        [$min] = $this->payablePriceBounds();
+
+        return (float) (max(0, $list - $min) / $list * 100);
+    }
+
+    /**
      * The entry variant's list price. Rows written before the column existed
      * fall back to the product minimum, which is what they used to strike.
      */

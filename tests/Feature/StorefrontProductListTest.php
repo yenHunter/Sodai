@@ -150,6 +150,58 @@ class StorefrontProductListTest extends TestCase
             ->assertSeeInOrder([$dear->name, $middle->name, $wide->name]);
     }
 
+    /**
+     * The percent badge sits beside the struck price, so it has to describe
+     * the entry variant too. It read the default variant's discount, which
+     * contradicted the sticker whenever the cheapest buyable configuration
+     * was a different variant.
+     */
+    public function test_the_percent_badge_describes_the_entry_variant(): void
+    {
+        // Cheapest buyable configuration: 500 list, 20% off, so 400. The
+        // default variant costs 1,000 and is not on offer.
+        $entryDiscounted = Product::factory()->create(['name' => 'Entry Discount Mug']);
+        $entryDiscounted->variants()->update(['price' => 1000]);
+        ProductVariant::factory()->create([
+            'product_id' => $entryDiscounted->id,
+            'price' => 500,
+            'discount_type' => 'percentage',
+            'discount_value' => 20,
+            'is_default' => false,
+        ]);
+        $entryDiscounted->refreshPriceAndStockCache();
+        $entryDiscounted = $entryDiscounted->refresh();
+
+        // Only the 2,000 default variant is on offer. The 500 entry variant is
+        // full price, so the card shows no strike and no badge.
+        $siblingDiscounted = Product::factory()->create(['name' => 'Sibling Discount Board']);
+        $siblingDiscounted->variants()->update([
+            'price' => 2000,
+            'discount_type' => 'percentage',
+            'discount_value' => 25,
+        ]);
+        ProductVariant::factory()->create([
+            'product_id' => $siblingDiscounted->id,
+            'price' => 500,
+            'is_default' => false,
+        ]);
+        $siblingDiscounted->refreshPriceAndStockCache();
+        $siblingDiscounted = $siblingDiscounted->refresh();
+
+        $this->assertSame(20.0, round($entryDiscounted->entry_discount_percentage));
+        $this->assertSame(0.0, $siblingDiscounted->entry_discount_percentage);
+        $this->assertSame('From '.money(400), $entryDiscounted->payable_price_label);
+
+        $html = $this->get(route('visitor.products.index'))->assertOk()->getContent();
+
+        // The badge repeats the struck pair: 500 list cut to 400.
+        $this->assertStringContainsString('class="percentage">20%</span>', $html);
+        $this->assertStringContainsString('class="old-price">'.money(500).'</span>', $html);
+
+        // No badge over a full-price "From" number.
+        $this->assertStringNotContainsString('25%', $html);
+    }
+
     public function test_feature_items_lists_the_products_marked_as_featured(): void
     {
         $featured = Product::factory()->create([

@@ -9,8 +9,8 @@
                 <a href="{{ route('visitor.products.show', $product->slug) }}" class="image">
                     <img class="main-image" src="{{ $defaultThumb }}" alt="{{ $product->name }}" />
                 </a>
-                @if ($product->has_discount)
-                    <span class="percentage">{{ round($product->discount_percentage) }}%</span>
+                @if ($product->price_range_discounted)
+                    <span class="percentage">{{ round($product->entry_discount_percentage) }}%</span>
                 @endif
                 @if ($product->is_out_of_stock)
                     <span class="flags"><span class="sale">Sold Out</span></span>
