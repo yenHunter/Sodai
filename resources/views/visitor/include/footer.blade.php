@@ -2,23 +2,13 @@
 @php $brand = \App\Support\StorefrontBranding::common(); @endphp
 <footer class="ec-footer section-space-mt">
     <div class="footer-container">
-        <div class="footer-offer">
-            <div class="container">
-                <div class="row">
-                    <div class="text-center footer-off-msg">
-                        <span>Win a contest! Get this limited-editon</span><a href="#" target="_blank">View
-                            Detail</a>
-                    </div>
-                </div>
-            </div>
-        </div>
         <div class="footer-top section-space-footer-p">
             <div class="container">
                 <div class="row">
                     <div class="col-sm-12 col-lg-3 ec-footer-contact">
                         <div class="ec-footer-widget">
                             <div class="ec-footer-logo">
-                                <a href="#">
+                                <a href="{{ route('visitor.index') }}">
                                     <img src="{{ $brand['logo'] }}" alt="{{ setting('company', 'name', 'Site') }}">
                                     <img class="dark-footer-logo" src="{{ $brand['logo_dark'] }}"
                                         alt="{{ setting('company', 'name', 'Site') }}" style="display: none;" />
@@ -132,14 +122,17 @@
                         <div class="footer-bottom-social">
                             <span class="social-text text-upper">Follow us on:</span>
                             <ul class="mb-0">
-                                <li class="list-inline-item"><a class="hdr-facebook" href="#"><i
-                                            class="ecicon eci-facebook"></i></a></li>
-                                <li class="list-inline-item"><a class="hdr-twitter" href="#"><i
-                                            class="ecicon eci-twitter"></i></a></li>
-                                <li class="list-inline-item"><a class="hdr-instagram" href="#"><i
-                                            class="ecicon eci-instagram"></i></a></li>
-                                <li class="list-inline-item"><a class="hdr-linkedin" href="#"><i
-                                            class="ecicon eci-linkedin"></i></a></li>
+                                @foreach (['facebook' => 'eci-facebook', 'twitter' => 'eci-twitter', 'instagram' => 'eci-instagram', 'linkedin' => 'eci-linkedin'] as $network => $icon)
+                                    @php $profileUrl = setting('social', $network . '_url'); @endphp
+                                    <li class="list-inline-item">
+                                        @if ($profileUrl)
+                                            <a class="hdr-{{ $network }}" href="{{ $profileUrl }}" target="_blank"
+                                                rel="noopener noreferrer"><i class="ecicon {{ $icon }}"></i></a>
+                                        @else
+                                            <span class="hdr-{{ $network }}"><i class="ecicon {{ $icon }}"></i></span>
+                                        @endif
+                                    </li>
+                                @endforeach
                             </ul>
                         </div>
                     </div>
@@ -148,7 +141,7 @@
                     <div class="col text-center footer-copy">
                         <div class="footer-bottom-copy ">
                             <div class="ec-copy">Copyright © <span id="copyright_year"></span> <a
-                                    class="site-name text-upper" href="#">{{ $brand['copyright_name'] }}<span>.</span></a>. All Rights
+                                    class="site-name text-upper" href="{{ route('visitor.index') }}">{{ $brand['copyright_name'] }}<span>.</span></a>. All Rights
                                 Reserved</div>
                         </div>
                     </div>

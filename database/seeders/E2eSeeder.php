@@ -8,6 +8,8 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductOption;
+use App\Models\ProductOptionValue;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\User;
@@ -53,6 +55,8 @@ class E2eSeeder extends Seeder
 
     public const STATUS_PRODUCT_CATEGORY = 'E2E Status';
 
+    public const VARIANT_PRICE_PRODUCT_SLUG = 'e2e-variant-price-product';
+
     public function run(): void
     {
         if (app()->environment('production')) {
@@ -81,6 +85,7 @@ class E2eSeeder extends Seeder
         $this->seedCheckoutCatalog();
         $this->seedProductExport();
         $this->seedProductStatus();
+        $this->seedVariantPriceProduct();
         $this->seedOrders();
     }
 
@@ -101,7 +106,11 @@ class E2eSeeder extends Seeder
                 'name' => 'E2E Checkout Product',
                 'category_id' => $category->id,
                 'is_active' => true,
-                'is_featured' => false,
+                // Two featured products give the home page a Feature Items
+                // column that can page, so the slider-arrow spec can prove a
+                // paged column keeps its arrows while a one-product column
+                // drops them.
+                'is_featured' => true,
             ],
         );
 
@@ -157,7 +166,7 @@ class E2eSeeder extends Seeder
                 'name' => 'E2E Accessory Product',
                 'category_id' => $category->id,
                 'is_active' => true,
-                'is_featured' => false,
+                'is_featured' => true,
             ],
         );
 
@@ -204,6 +213,75 @@ class E2eSeeder extends Seeder
             isActive: true,
             stockQuantity: 0,
         );
+    }
+
+    /**
+     * One product whose two colour variants differ in both price and discount:
+     * the default is 10% off, the sibling is full price. Lets the browser suite
+     * prove the product page strikes the selected variant's list price and
+     * hides the strike when there is no discount.
+     */
+    private function seedVariantPriceProduct(): void
+    {
+        $category = Category::firstOrCreate(
+            ['slug' => 'e2e-variant-pricing'],
+            ['name' => 'E2E Variant Pricing', 'is_active' => true, 'sort_order' => 3],
+        );
+
+        $product = Product::updateOrCreate(
+            ['slug' => self::VARIANT_PRICE_PRODUCT_SLUG],
+            [
+                'name' => 'E2E Variant Price Product',
+                'category_id' => $category->id,
+                'is_active' => true,
+                'is_featured' => false,
+            ],
+        );
+
+        $option = ProductOption::firstOrCreate(
+            ['slug' => 'color'],
+            ['name' => 'Color'],
+        );
+
+        $sage = ProductOptionValue::firstOrCreate(
+            ['product_option_id' => $option->id, 'slug' => 'sage'],
+            ['value' => 'Sage', 'swatch' => '#A9B7A2'],
+        );
+
+        $clay = ProductOptionValue::firstOrCreate(
+            ['product_option_id' => $option->id, 'slug' => 'clay'],
+            ['value' => 'Clay', 'swatch' => '#C08A63'],
+        );
+
+        $discounted = ProductVariant::updateOrCreate(
+            ['product_id' => $product->id, 'sku' => 'E2E-SKU-VAR-1'],
+            [
+                'price' => 500,
+                'discount_type' => 'percentage',
+                'discount_value' => 10,
+                'stock_quantity' => 8,
+                'low_stock_threshold' => 2,
+                'is_default' => true,
+                'is_active' => true,
+            ],
+        );
+        $discounted->optionValues()->sync([$sage->id]);
+
+        $fullPrice = ProductVariant::updateOrCreate(
+            ['product_id' => $product->id, 'sku' => 'E2E-SKU-VAR-2'],
+            [
+                'price' => 900,
+                'discount_type' => null,
+                'discount_value' => null,
+                'stock_quantity' => 8,
+                'low_stock_threshold' => 2,
+                'is_default' => false,
+                'is_active' => true,
+            ],
+        );
+        $fullPrice->optionValues()->sync([$clay->id]);
+
+        $product->refreshPriceAndStockCache();
     }
 
     private function seedStatusProduct(

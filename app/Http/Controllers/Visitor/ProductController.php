@@ -60,7 +60,7 @@ class ProductController extends Controller
             'size' => array_filter((array) $request->input('size', [])),
             'price_min' => $request->input('price_min'),
             'price_max' => $request->input('price_max'),
-            'sort' => $request->input('sort', 'relevance'),
+            'sort' => $request->input('sort', 'newest'),
         ];
     }
 

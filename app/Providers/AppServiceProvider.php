@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Listeners\SendQueueBusyAlert;
 use App\Support\DemoEnvironment;
 use App\View\Composers\CartComposer;
+use App\View\Composers\StorefrontNavComposer;
 use Illuminate\Queue\Events\QueueBusy;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -59,6 +60,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer(['visitor.include.header', 'visitor.pages.cart'], CartComposer::class);
+        View::composer(
+            ['visitor.include.header', 'visitor.include.category-sidebar'],
+            StorefrontNavComposer::class
+        );
 
         // The scheduled queue:monitor command emits this when a queue exceeds
         // its threshold; the listener emails the store notification address.

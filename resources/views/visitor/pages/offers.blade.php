@@ -16,7 +16,7 @@
                         <div class="col-md-6 col-sm-12">
                             <!-- ec-breadcrumb-list start -->
                             <ul class="ec-breadcrumb-list">
-                                <li class="ec-breadcrumb-item"><a href="index.html">Home</a></li>
+                                <li class="ec-breadcrumb-item"><a href="{{ route('visitor.index') }}">Home</a></li>
                                 <li class="ec-breadcrumb-item active">Offer</li>
                             </ul>
                             <!-- ec-breadcrumb-list end -->

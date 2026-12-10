@@ -89,7 +89,17 @@
                                                     id="variant-price" data-currency-symbol="{{ currency_symbol() }}"
                                                     data-currency-position="{{ currency_position() }}"
                                                     data-currency-decimals="{{ \App\Support\Currency::decimals() }}">{{ money($product->final_price) }}</span>
-                                                <span class="old-price d-none" id="variant-old-price"></span>
+                                                {{-- The default variant's list price, shown when it is on
+                                                    offer so the saving the listing cards advertise
+                                                    survives the click through; the variant script
+                                                    keeps it in step with the selection. --}}
+                                                @php
+                                                    $listPrice = $product->list_price;
+                                                    $finalPrice = $product->final_price;
+                                                @endphp
+                                                <span
+                                                    class="old-price{{ $listPrice > $finalPrice ? '' : ' d-none' }}"
+                                                    id="variant-old-price">{{ $listPrice > $finalPrice ? money($listPrice) : '' }}</span>
                                             </div>
                                             <div class="ec-single-stoke">
                                                 <span class="ec-single-ps-title"
@@ -123,18 +133,21 @@
                                                                             );
                                                                         $isImageSwatch = $swatch && !$isColorSwatch;
                                                                     @endphp
-                                                                    <li class="variant-value-option"
-                                                                        data-value-id="{{ $value['id'] }}"
-                                                                        title="{{ $value['value'] }}">
-                                                                        @if ($isColorSwatch)
-                                                                            <span
-                                                                                style="background-color: {{ $swatch }};"></span>
-                                                                        @elseif ($isImageSwatch)
-                                                                            <span
-                                                                                style="background-image: url('{{ asset('storage/' . $swatch) }}'); background-size: cover; background-position: center;"></span>
-                                                                        @else
-                                                                            <span>{{ $value['value'] }}</span>
-                                                                        @endif
+                                                                    <li>
+                                                                        <button type="button"
+                                                                            class="variant-value-option"
+                                                                            data-value-id="{{ $value['id'] }}"
+                                                                            title="{{ $value['value'] }}">
+                                                                            @if ($isColorSwatch)
+                                                                                <span
+                                                                                    style="background-color: {{ $swatch }};"></span>
+                                                                            @elseif ($isImageSwatch)
+                                                                                <span
+                                                                                    style="background-image: url('{{ asset('storage/' . $swatch) }}'); background-size: cover; background-position: center;"></span>
+                                                                            @else
+                                                                                <span>{{ $value['value'] }}</span>
+                                                                            @endif
+                                                                        </button>
                                                                     </li>
                                                                 @endforeach
                                                             </ul>
@@ -165,9 +178,9 @@
                                                 </div>
                                                 <div class="ec-single-wishlist">
                                                     @auth('customer')
-                                                        <a href="#" class="ec-btn-group wishlist toggle-wishlist"
+                                                        <button type="button" class="ec-btn-group wishlist toggle-wishlist"
                                                             data-product-id="{{ $product->id }}" title="Wishlist"><i
-                                                                class="fi-rr-heart"></i></a>
+                                                                class="fi-rr-heart"></i></button>
                                                     @else
                                                         <a href="{{ route('visitor.login') }}" class="ec-btn-group wishlist"
                                                             title="Login to add to wishlist"><i class="fi-rr-heart"></i></a>
@@ -266,7 +279,7 @@
                                             href="{{ route('visitor.products.show', $related->slug) }}">{{ $related->name }}</a>
                                     </h5>
                                     <span class="ec-price"><span
-                                            class="new-price">{{ $related->price_range_label }}</span></span>
+                                            class="new-price">{{ $related->payable_price_label }}</span></span>
                                 </div>
                             </div>
                         </div>

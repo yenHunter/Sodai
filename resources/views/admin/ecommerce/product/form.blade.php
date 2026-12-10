@@ -323,13 +323,13 @@
                 <div class="col-auto"><img alt="" class="avatar-sm rounded bg-light" data-dz-thumbnail=""
                         src="#" /></div>
                 <div class="col ps-0">
-                    <a class="fw-semibold" data-dz-name="" href="javascript:void(0);"></a>
+                    <span class="fw-semibold" data-dz-name=""></span>
                     <p class="mb-0 text-muted small" data-dz-size=""></p>
                 </div>
                 <div class="col-auto">
-                    <a class="btn btn-link btn-lg text-danger" data-dz-remove="" href="javascript:void(0);">
+                    <button class="btn btn-link btn-lg text-danger" data-dz-remove="" type="button">
                         <i data-lucide="x" style="width:16px;height:16px;"></i>
-                    </a>
+                    </button>
                 </div>
             </div>
         </div>
@@ -343,13 +343,13 @@
                 <div class="col-auto"><img alt="" class="avatar-sm rounded bg-light" data-dz-thumbnail=""
                         src="#" /></div>
                 <div class="col ps-0">
-                    <a class="fw-semibold" data-dz-name="" href="javascript:void(0);"></a>
+                    <span class="fw-semibold" data-dz-name=""></span>
                     <p class="mb-0 text-muted small" data-dz-size=""></p>
                 </div>
                 <div class="col-auto">
-                    <a class="btn btn-link btn-lg text-danger" data-dz-remove="" href="javascript:void(0);">
+                    <button class="btn btn-link btn-lg text-danger" data-dz-remove="" type="button">
                         <i data-lucide="x" style="width:16px;height:16px;"></i>
-                    </a>
+                    </button>
                 </div>
             </div>
         </div>
