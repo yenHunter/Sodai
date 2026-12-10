@@ -40,7 +40,7 @@ green before a merge. Run the relevant ones locally before pushing:
 | Job | What it runs | What it protects |
 |---|---|---|
 | Static checks | `vendor/bin/pint --test` | PSR-12 style |
-| Tests (8.3) | `php artisan test --stop-on-failure` | the 529-test suite on SQLite |
+| Tests (8.3) | `php artisan test --stop-on-failure` | the 530-test suite on SQLite |
 | Assets | `npm ci && npm run build`, then a manifest check | the Vite bundles the Blade pages load |
 | Browser tests | `npm run test:e2e` — Playwright with Chromium against a seeded SQLite database | real checkout, admin and auth flows |
 | Advisory scan | `composer audit --locked` | fails on a known PHP advisory |
