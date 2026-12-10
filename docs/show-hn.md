@@ -27,14 +27,14 @@ diagram it links are on that branch, so `blob/main/` links from the thread 404 t
 
 ## Title
 
-The plan's example ("300+ tests") is stale — the suite is 528 tests. HN truncates around 80
+The plan's example ("300+ tests") is stale — the suite is 529 tests. HN truncates around 80
 characters, so:
 
 | Title | Chars |
 |---|---|
-| `Show HN: Sodai – Open-source Laravel e-commerce platform with 528 tests` | 76 |
+| `Show HN: Sodai – Open-source Laravel e-commerce platform with 529 tests` | 76 |
 | `Show HN: Sodai – A Laravel e-commerce platform with a five-table variant graph` | 78 |
-| `Show HN: Sodai – Laravel storefront, admin panel and 528 tests` | 67 |
+| `Show HN: Sodai – Laravel storefront, admin panel and 529 tests` | 67 |
 
 Use the first unless the demo is live, in which case the second is the better hook. No
 "please upvote", no superlatives, no "I built"; HN titles are descriptions.
@@ -89,7 +89,7 @@ Use the first unless the demo is live, in which case the second is the better ho
 >    that row rather than the cart, the coupon is locked and re-validated, and the
 >    confirmation mail is queued *after* the commit so a mail outage cannot roll back an
 >    order.
-> 4. **The tests are the spec.** 528 tests / 2,235 assertions in under a minute: stock
+> 4. **The tests are the spec.** 529 tests / 2,240 assertions in under a minute: stock
 >    exhaustion discovered after add-to-cart, a variant deactivated mid-session, coupon
 >    per-user limits, a queued confirmation actually delivered by a worker, the HTML
 >    sanitizer against a payload that tries to break out of its `<script>` tag, and the demo
@@ -166,7 +166,7 @@ and start with a nonce-based CSP instead of retrofitting one into a bundled them
 1. Merge PR #47 so the `blob/main/docs/…` links in the first comment and the README resolve.
 2. Deploy the Railway demo if possible; if it is live, replace the "Trying it" paragraph and
    the URL field, and keep the local commands as the secondary path.
-3. Re-check the counts in the comment against a green CI run (528 tests, 2,235 assertions,
+3. Re-check the counts in the comment against a green CI run (529 tests, 2,240 assertions,
    66 permissions, 20 groups, 5 roles, 8 products, 22 variants, 14 orders).
 4. Title under 80 characters, starts with `Show HN:`, no exclamation marks.
 5. Open the repository in a private window once: README images, the GIF and the docs links

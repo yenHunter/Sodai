@@ -95,7 +95,7 @@ Thread title — pick one:
 | Title |
 |---|
 | `Two identity tables, a five-table variant graph and 66 permissions: a Laravel 13 build` |
-| `Sodai: a Laravel 13 shop where the schema is the interesting part — 505 tests, and what I'd change` |
+| `Sodai: a Laravel 13 shop where the schema is the interesting part — 529 tests, and what I'd change` |
 | `I built an open-source Laravel 13 e-commerce platform — I'd like pushback on the variant model` |
 
 Use the first. It names three things a Laravel reader can argue with and promises nothing.
@@ -135,7 +135,7 @@ One message, 686 characters against Discord's 2,000 limit, with `demo.gif` attac
 in a channel whose topic allows it.
 
 ```text
-**Sodai** — an open-source Laravel 13 e-commerce platform: Blade storefront, a separate admin guard, 66 granular permissions, a five-table variant graph, 505 tests.
+**Sodai** — an open-source Laravel 13 e-commerce platform: Blade storefront, a separate admin guard, 66 granular permissions, a five-table variant graph, 529 tests.
 
 Finished it this week as a portfolio project; nothing for sale. The interesting part is the schema, not the CRUD: one mug in 3 colours × 2 sizes is 6 SKUs with their own stock and price, and order lines snapshot the SKU and rendered options so old orders still render after the catalog changes.
 
@@ -201,7 +201,7 @@ screens that were guarded only in the controller, which is why it exists.
 1. Merge PR #47 so the README and `docs/` links in the copy resolve.
 2. Publish the case study (Day 16) and paste its URL where the copy says "write-up".
 3. Deploy the Railway demo if possible (Day 9); if it is live, add the URL to both copies.
-4. Re-check the numbers against a green CI run: 505 tests / 2,128 assertions, 66 permissions,
+4. Re-check the numbers against a green CI run: 529 tests / 2,240 assertions, 66 permissions,
    20 groups, 5 roles.
 5. Upload `docs/screenshots/demo.gif` with the Discord message and attach
    `docs/screenshots/product-variants.png` to the Laracasts thread; both platforms prefer an
