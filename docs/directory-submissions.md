@@ -5,7 +5,7 @@ qualifies, their rules, and the copy sent. **Three submissions were sent on 2026
 through the directories' public guest forms — no directory accounts were created and
 nothing was paid for. Rules were read on 2026-12-04 and re-checked on 2026-12-05; re-check
 a form before re-submitting because field sets change. The copy below is what was actually
-typed, and it says "491 tests" because that is what the suite had that morning — it is 525
+typed, and it says "491 tests" because that is what the suite had that morning — it is 528
 now, so the GitHub description (which LibHunt imports) was refreshed to match. It also says
 "65 permissions" and the model has 66 since `system.view` was added for the queue and log
 tools; the listings read the repository, not this file.
@@ -62,7 +62,7 @@ only the repository URL and a few details. Approved automatically, no review que
 
 Website and docs URLs were left empty on purpose — the demo is not live, and the repository
 is the only real project URL. LibHunt imports the description and topics from GitHub on its
-own as well; the GitHub description ends "…and 525 tests" (refreshed on 2026-12-06 after the
+own as well; the GitHub description ends "…and 528 tests" (refreshed on 2026-12-10 after the
 sidebar and router-sweep tests were added), so the listing re-imports the current figure
 rather than 491.
 
@@ -123,7 +123,7 @@ submit-project flow under the account. The copy is ready:
 > uses a five-table variant graph, so every colour/size combination has its own SKU, price
 > and stock; checkout writes the order and its stock movements in one transaction; and
 > 66 permissions over five roles decide what each admin can do. It is built to be read:
-> thin controllers, a service layer that owns the business rules, and 525 tests covering
+> thin controllers, a service layer that owns the business rules, and 528 tests covering
 > checkout, refunds, coupons, imports and the authorization edges.
 >
 > The demo catalog is synthetic and the project is a portfolio piece, not a hosted
