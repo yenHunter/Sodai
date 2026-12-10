@@ -65,6 +65,9 @@ test.describe('storefront smoke', () => {
             .filter({ hasText: 'E2E Variant Price Product' })
             .first();
 
+        // Hovering must swap the price, so wait until the swatch script listens.
+        await expect(page.locator('html')).toHaveAttribute('data-card-swatch-ready', '1');
+
         const price = card.locator('.product-card-price');
         const badge = card.locator('[data-price-badge]');
 

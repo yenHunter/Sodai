@@ -1,12 +1,21 @@
 import { formatMoney, moneyOptions } from '../currency'
 
-document.addEventListener('DOMContentLoaded', function () {
+function init() {
     document.addEventListener('mouseenter', handleSwap, true)
     document.addEventListener('click', handleSwap, true)
     document.addEventListener('focusin', handleSwap, true)
     document.addEventListener('mouseleave', handleReset, true)
     document.addEventListener('focusout', handleReset, true)
-})
+
+    // Lets end-to-end tests wait for the script instead of racing it.
+    document.documentElement.dataset.cardSwatchReady = '1'
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init)
+} else {
+    init()
+}
 
 function handleSwap(e) {
     const option = e.target.closest && e.target.closest('.product-swatch-option')
@@ -53,7 +62,11 @@ function handleSwap(e) {
 function handleReset(e) {
     const card = e.target.closest && e.target.closest('.ec-product-inner')
     if (!card) return
-    if (card.contains(e.relatedTarget)) return
+    // The theme moves classes and images under the pointer on hover, which can
+    // fire a mouseleave with no related target. While the pointer is still on
+    // the card, the swap must stand — otherwise price and badge flip back.
+    if (card.matches(':hover')) return
+    if (e.relatedTarget && card.contains(e.relatedTarget)) return
 
     const priceWrap = card.querySelector('.product-card-price')
     const badge = card.querySelector('[data-price-badge]')
