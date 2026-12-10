@@ -106,6 +106,50 @@ class StorefrontProductListTest extends TestCase
         $this->assertSame(900.0, $bounds['max']);
     }
 
+    /**
+     * A card prints "From" the entry price, so both sort directions must use
+     * that same number. Sorting high to low by the dearest variant used to put
+     * "From ৳500" above "From ৳1,500", because the ৳500 product also sells a
+     * ৳3,000 variant.
+     */
+    public function test_price_sort_orders_by_the_from_price_in_both_directions(): void
+    {
+        $wide = Product::factory()->create([
+            'name' => 'Wide Range Mug',
+            'created_at' => now()->subDays(3),
+        ]);
+        $wide->variants()->update(['price' => 500]);
+        ProductVariant::factory()->create([
+            'product_id' => $wide->id,
+            'price' => 3000,
+            'is_default' => false,
+        ]);
+        $wide->refreshPriceAndStockCache();
+
+        $dear = Product::factory()->create([
+            'name' => 'Dear Single Board',
+            'created_at' => now()->subDays(2),
+        ]);
+        $dear->variants()->update(['price' => 1500]);
+        $dear->refreshPriceAndStockCache();
+
+        $middle = Product::factory()->create(['name' => 'Middle Single Tray']);
+        $middle->variants()->update(['price' => 600]);
+        $middle->refreshPriceAndStockCache();
+
+        // The card really does read "From ৳500"; the ৳3,000 variant is not
+        // the price the product advertises.
+        $this->assertSame('From '.money(500), $wide->payable_price_label);
+
+        $this->get(route('visitor.products.index', ['sort' => 'price_asc']))
+            ->assertOk()
+            ->assertSeeInOrder([$wide->name, $middle->name, $dear->name]);
+
+        $this->get(route('visitor.products.index', ['sort' => 'price_desc']))
+            ->assertOk()
+            ->assertSeeInOrder([$dear->name, $middle->name, $wide->name]);
+    }
+
     public function test_feature_items_lists_the_products_marked_as_featured(): void
     {
         $featured = Product::factory()->create([
