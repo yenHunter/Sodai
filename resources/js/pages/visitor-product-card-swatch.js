@@ -1,6 +1,11 @@
 import { formatMoney, moneyOptions } from '../currency'
 
+// The theme moves images and classes under the pointer, which makes the browser
+// fire a mouseleave with no mouse movement behind it. Only a real move counts.
+let pointerMovedSinceSwap = false
+
 function init() {
+    document.addEventListener('mousemove', handlePointerMove, true)
     document.addEventListener('mouseenter', handleSwap, true)
     document.addEventListener('click', handleSwap, true)
     document.addEventListener('focusin', handleSwap, true)
@@ -17,12 +22,18 @@ if (document.readyState === 'loading') {
     init()
 }
 
+function handlePointerMove() {
+    pointerMovedSinceSwap = true
+}
+
 function handleSwap(e) {
     const option = e.target.closest && e.target.closest('.product-swatch-option')
     if (!option) return
 
     const card = option.closest('.ec-product-inner')
     if (!card) return
+
+    pointerMovedSinceSwap = false
 
     const priceWrap = card.querySelector('.product-card-price')
     const badge = card.querySelector('[data-price-badge]')
@@ -67,6 +78,7 @@ function handleReset(e) {
     // the card, the swap must stand — otherwise price and badge flip back.
     if (card.matches(':hover')) return
     if (e.relatedTarget && card.contains(e.relatedTarget)) return
+    if (e.type === 'mouseleave' && !pointerMovedSinceSwap) return
 
     const priceWrap = card.querySelector('.product-card-price')
     const badge = card.querySelector('[data-price-badge]')

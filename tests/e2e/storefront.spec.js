@@ -68,6 +68,25 @@ test.describe('storefront smoke', () => {
         // Hovering must swap the price, so wait until the swatch script listens.
         await expect(page.locator('html')).toHaveAttribute('data-card-swatch-ready', '1');
 
+        // A late image load resizes the card and drops the pointer off it, so
+        // let the thumbnails finish and the card box settle before hovering.
+        const cardBox = () =>
+            card.evaluate((el) => {
+                const box = el.getBoundingClientRect();
+
+                return [box.top, box.left, box.width, box.height].join(':');
+            });
+
+        await card.scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => Array.from(document.images).every((img) => img.complete));
+        let lastBox = await cardBox();
+        for (let stable = 0; stable < 3; ) {
+            await page.waitForTimeout(100);
+            const box = await cardBox();
+            stable = box === lastBox ? stable + 1 : 0;
+            lastBox = box;
+        }
+
         const price = card.locator('.product-card-price');
         const badge = card.locator('[data-price-badge]');
 
