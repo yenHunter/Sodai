@@ -302,7 +302,7 @@ content.
 ## Testing
 
 ```bash
-composer test                      # 530 tests, 2,247 assertions
+composer test                      # 530 tests, 2,248 assertions
 php artisan test --filter=ProductModuleTest
 ```
 

@@ -201,7 +201,7 @@ screens that were guarded only in the controller, which is why it exists.
 1. Merge PR #47 so the README and `docs/` links in the copy resolve.
 2. Publish the case study (Day 16) and paste its URL where the copy says "write-up".
 3. Deploy the Railway demo if possible (Day 9); if it is live, add the URL to both copies.
-4. Re-check the numbers against a green CI run: 530 tests / 2,247 assertions, 66 permissions,
+4. Re-check the numbers against a green CI run: 530 tests / 2,248 assertions, 66 permissions,
    20 groups, 5 roles.
 5. Upload `docs/screenshots/demo.gif` with the Discord message and attach
    `docs/screenshots/product-variants.png` to the Laracasts thread; both platforms prefer an

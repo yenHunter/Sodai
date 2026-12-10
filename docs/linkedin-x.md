@@ -31,7 +31,7 @@ platforms resize images, and a link preview competing with an attachment looks b
 4. **Do not post on the same day as Show HN (Day 22) or r/laravel (Day 23).** The plan and both
    drafts already sequence them apart; three launch posts in one week from one account reads as
    a campaign, not a project.
-5. **Re-check the numbers** against a green CI run: 530 tests / 2,247 assertions, 66 permissions
+5. **Re-check the numbers** against a green CI run: 530 tests / 2,248 assertions, 66 permissions
    in 20 groups, 5 roles, a five-table variant graph.
 
 ## LinkedIn
