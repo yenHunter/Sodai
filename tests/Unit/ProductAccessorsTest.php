@@ -163,6 +163,69 @@ class ProductAccessorsTest extends TestCase
     }
 
     // ─────────────────────────────────────────────
+    // ENTRY PRICE (bug: a sold-out variant set the advertised price)
+    // ─────────────────────────────────────────────
+
+    public function test_entry_price_and_strike_skip_a_sold_out_variant(): void
+    {
+        $product = Product::factory()->create();
+
+        // Cheapest by far, but nobody can buy it.
+        $product->variants()->update(['price' => 500, 'stock_quantity' => 0]);
+
+        ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'price' => 900,
+            'stock_quantity' => 4,
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+            'is_default' => false,
+        ]);
+        ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'price' => 1200,
+            'stock_quantity' => 2,
+            'is_default' => false,
+        ]);
+
+        $product->refreshPriceAndStockCache();
+        $product = $product->refresh();
+
+        // The advertised and sortable entry price is ৳810, not the sold-out
+        // variant's ৳500. The struck figure is that same variant's ৳900 list
+        // price, so the pair describes one buyable configuration.
+        $this->assertSame(810.0, (float) $product->min_final_price);
+        $this->assertSame(1200.0, (float) $product->max_final_price);
+        $this->assertSame(900.0, (float) $product->entry_list_price);
+        $this->assertSame('From '.money(810), $product->payable_price_label);
+        $this->assertTrue($product->price_range_discounted);
+        $this->assertSame(money(900), $product->list_entry_price_label);
+    }
+
+    public function test_sold_out_product_still_shows_its_cheapest_price(): void
+    {
+        $product = Product::factory()->create();
+        $product->variants()->update(['price' => 500, 'stock_quantity' => 0]);
+        ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'price' => 900,
+            'stock_quantity' => 0,
+            'is_default' => false,
+        ]);
+
+        $product->refreshPriceAndStockCache();
+        $product = $product->refresh();
+
+        // Nothing is buyable, so the card keeps a price instead of going
+        // blank; the Sold Out flag is what tells the shopper.
+        $this->assertFalse($product->is_in_stock);
+        $this->assertSame(500.0, (float) $product->min_final_price);
+        $this->assertSame(900.0, (float) $product->max_final_price);
+        $this->assertSame('From '.money(500), $product->payable_price_label);
+        $this->assertFalse($product->price_range_discounted);
+    }
+
+    // ─────────────────────────────────────────────
     // HELPERS
     // ─────────────────────────────────────────────
 

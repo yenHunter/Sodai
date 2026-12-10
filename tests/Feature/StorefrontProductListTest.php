@@ -267,6 +267,32 @@ class StorefrontProductListTest extends TestCase
         $this->assertStringContainsString('class="new-price">From '.money(500).'</span>', $featureBlock);
     }
 
+    public function test_card_never_prints_a_price_from_a_sold_out_variant(): void
+    {
+        $product = Product::factory()->create(['name' => 'Sold Out Cheap Mug', 'is_featured' => true]);
+        $product->variants()->update(['price' => 500, 'stock_quantity' => 0]);
+        ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'price' => 900,
+            'stock_quantity' => 3,
+            'is_default' => false,
+        ]);
+        ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'price' => 1200,
+            'stock_quantity' => 2,
+            'is_default' => false,
+        ]);
+        $product->refreshPriceAndStockCache();
+
+        $featureBlock = Str::before($this->featuredSection(), 'Limited Time Offer');
+
+        // "From" starts at the cheapest buyable variant, and the sold-out
+        // ৳500 configuration is not advertised anywhere on the card.
+        $this->assertStringContainsString('class="new-price">From '.money(900).'</span>', $featureBlock);
+        $this->assertStringNotContainsString(money(500), $featureBlock);
+    }
+
     public function test_the_offer_column_renders_without_any_featured_products(): void
     {
         $discounted = Product::factory()->create(['name' => 'Discounted Tray']);

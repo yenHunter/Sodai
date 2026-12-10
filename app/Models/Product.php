@@ -38,6 +38,7 @@ class Product extends Model
             'max_price' => 'decimal:2',
             'min_final_price' => 'decimal:2',
             'max_final_price' => 'decimal:2',
+            'entry_list_price' => 'decimal:2',
             'total_stock' => 'integer',
             'variant_count' => 'integer',
             'is_active' => 'boolean',
@@ -257,25 +258,37 @@ class Product extends Model
     }
 
     /**
-     * The list price the struck figure shows: the entry price before discounts,
-     * which is what "From" refers to. A whole range is never struck through,
-     * because a discount on one variant would read as a reduction of all of
-     * them.
+     * The list price the struck figure shows: the entry variant's price before
+     * its discount. It belongs to the same variant the "From" number comes
+     * from, so the two figures describe one configuration. A whole range is
+     * never struck through, because a discount on one variant would read as a
+     * reduction of all of them.
      */
     public function getListEntryPriceLabelAttribute(): string
     {
-        return money($this->min_price);
+        return money($this->entryListPrice());
     }
 
     /**
-     * True when the cheapest configuration is on offer, i.e. when a struck
-     * list range beside the payable range actually means something.
+     * True when the buyable entry configuration is on offer, i.e. when a struck
+     * list price beside the "From" price actually means something.
      */
     public function getPriceRangeDiscountedAttribute(): bool
     {
         [$min] = $this->payablePriceBounds();
 
-        return $min < (float) $this->min_price;
+        return $min < $this->entryListPrice();
+    }
+
+    /**
+     * The entry variant's list price. Rows written before the column existed
+     * fall back to the product minimum, which is what they used to strike.
+     */
+    private function entryListPrice(): float
+    {
+        $list = (float) $this->entry_list_price;
+
+        return $list > 0 ? $list : (float) $this->min_price;
     }
 
     /**
@@ -314,16 +327,24 @@ class Product extends Model
         $variants = $this->variants()->active()->get();
 
         // The prices a customer can actually pay: every active variant's own
-        // final price, so the shop can sort and filter on what is charged.
-        $finalPrices = $variants->map(fn ($variant) => (float) $variant->final_price);
+        // final price. Only a variant with stock can be bought, so only those
+        // set the entry price the shop sorts and advertises — a sold-out
+        // ৳500 variant must not put "From ৳500" on a product whose cheapest
+        // buyable configuration costs ৳900. A product with nothing in stock
+        // keeps its cheapest price, so its sold-out card still shows one.
+        $buyable = $variants->filter(fn ($variant) => (int) $variant->stock_quantity > 0);
+        $priced = $buyable->isNotEmpty() ? $buyable : $variants;
+
+        $entry = $priced->sortBy(fn ($variant) => (float) $variant->final_price)->first();
 
         // Derived state, never mass-assigned from a form: forceFill so the
         // count is written even though it stays out of $fillable.
         $this->forceFill([
             'min_price' => $variants->min('price') ?? 0,
             'max_price' => $variants->max('price') ?? 0,
-            'min_final_price' => $finalPrices->min() ?? 0,
-            'max_final_price' => $finalPrices->max() ?? 0,
+            'min_final_price' => $entry?->final_price ?? 0,
+            'max_final_price' => $priced->max(fn ($variant) => (float) $variant->final_price) ?? 0,
+            'entry_list_price' => $entry?->price ?? 0,
             'total_stock' => $variants->sum('stock_quantity'),
             'variant_count' => $this->variants()->whereHas('optionValues')->count(),
         ])->save();
