@@ -16,6 +16,7 @@ function handleSwap(e) {
     if (!card) return
 
     const priceWrap = card.querySelector('.product-card-price')
+    const badge = card.querySelector('[data-price-badge]')
 
     // Cache the default price once, from current DOM state — safe to do here
     // since nothing else touches price before our handler runs.
@@ -23,15 +24,29 @@ function handleSwap(e) {
         card.dataset.defaultPrice = priceWrap.innerHTML
     }
 
-    if (priceWrap) {
-        const price = Number(option.dataset.price)
-        const oldPrice = Number(option.dataset.oldPrice)
-        if (price) {
-            const currency = moneyOptions(priceWrap)
-            priceWrap.innerHTML = (oldPrice && oldPrice !== price)
-                ? `<span class="old-price">${formatMoney(oldPrice, currency)}</span><span class="new-price">${formatMoney(price, currency)}</span>`
-                : `<span class="new-price">${formatMoney(price, currency)}</span>`
-        }
+    if (badge && card.dataset.defaultBadge === undefined) {
+        card.dataset.defaultBadge = badge.textContent
+        card.dataset.defaultBadgeHidden = badge.classList.contains('d-none') ? '1' : ''
+    }
+
+    const price = Number(option.dataset.price)
+    const oldPrice = Number(option.dataset.oldPrice)
+
+    if (priceWrap && price) {
+        const currency = moneyOptions(priceWrap)
+        priceWrap.innerHTML = (oldPrice && oldPrice !== price)
+            ? `<span class="old-price">${formatMoney(oldPrice, currency)}</span><span class="new-price">${formatMoney(price, currency)}</span>`
+            : `<span class="new-price">${formatMoney(price, currency)}</span>`
+    }
+
+    // The badge has to describe the price now on the card. Left on the entry
+    // variant it would flag a discount over a full-price swatch.
+    if (badge) {
+        const percent = price && oldPrice > price
+            ? Math.round(((oldPrice - price) / oldPrice) * 100)
+            : 0
+        badge.textContent = `${percent}%`
+        badge.classList.toggle('d-none', percent <= 0)
     }
 }
 
@@ -41,11 +56,17 @@ function handleReset(e) {
     if (card.contains(e.relatedTarget)) return
 
     const priceWrap = card.querySelector('.product-card-price')
+    const badge = card.querySelector('[data-price-badge]')
     const img = card.querySelector('.ec-pro-image img.main-image')
     const swatchList = card.querySelector('.ec-opt-swatch')
 
     if (priceWrap && card.dataset.defaultPrice) {
         priceWrap.innerHTML = card.dataset.defaultPrice
+    }
+
+    if (badge && card.dataset.defaultBadge) {
+        badge.textContent = card.dataset.defaultBadge
+        badge.classList.toggle('d-none', card.dataset.defaultBadgeHidden === '1')
     }
 
     // Restore from the fixed data-default-thumb attribute rendered server-side

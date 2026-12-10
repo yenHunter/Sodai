@@ -57,6 +57,40 @@ test.describe('storefront smoke', () => {
         await expect(newPrice).toContainText('450');
     });
 
+    test('card swatch hover keeps the percent badge in step with the price', async ({ page }) => {
+        await page.goto('/products', { waitUntil: 'domcontentloaded' });
+
+        const card = page
+            .locator('.ec-product-inner')
+            .filter({ hasText: 'E2E Variant Price Product' })
+            .first();
+
+        const price = card.locator('.product-card-price');
+        const badge = card.locator('[data-price-badge]');
+
+        // Entry variant: Sage at 500 with 10% off, so the card starts at 450.
+        await expect(price).toContainText('450');
+        await expect(badge).toBeVisible();
+        await expect(badge).toHaveText('10%');
+
+        // Clay is full price: the strike goes, so the badge has to go too.
+        await card.locator('.product-swatch-option[title="Clay"]').hover();
+        await expect(price).toContainText('900');
+        await expect(price.locator('.old-price')).toHaveCount(0);
+        await expect(badge).toBeHidden();
+
+        // Back to Sage: the cut and its badge return together.
+        await card.locator('.product-swatch-option[title="Sage"]').hover();
+        await expect(price).toContainText('450');
+        await expect(badge).toBeVisible();
+        await expect(badge).toHaveText('10%');
+
+        // Leaving the card restores the entry variant's badge.
+        await page.mouse.move(0, 0);
+        await expect(badge).toBeVisible();
+        await expect(badge).toHaveText('10%');
+    });
+
     test('slider arrows only appear when a column has something to page to', async ({ page }) => {
         await page.goto('/', { waitUntil: 'domcontentloaded' });
 

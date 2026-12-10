@@ -1,6 +1,9 @@
 @php
     $swatches = $product->color_swatch_options;
     $defaultThumb = $product->thumbnail_url ?? asset('visitor/images/product-image/6_1.jpg');
+    // The badge is always in the DOM so the swatch hover can move it to the
+    // variant it shows; it is hidden while the entry variant is full price.
+    $entryDiscount = (int) round($product->entry_discount_percentage);
 @endphp
 <div class="col-lg-3 col-md-6 col-sm-6 col-xs-6 mb-6 pro-gl-content" data-animation="flipInY">
     <div class="ec-product-inner">
@@ -9,9 +12,7 @@
                 <a href="{{ route('visitor.products.show', $product->slug) }}" class="image">
                     <img class="main-image" src="{{ $defaultThumb }}" alt="{{ $product->name }}" />
                 </a>
-                @if ($product->price_range_discounted)
-                    <span class="percentage">{{ round($product->entry_discount_percentage) }}%</span>
-                @endif
+                <span class="percentage{{ $entryDiscount > 0 ? '' : ' d-none' }}" data-price-badge>{{ $entryDiscount }}%</span>
                 @if ($product->is_out_of_stock)
                     <span class="flags"><span class="sale">Sold Out</span></span>
                 @endif

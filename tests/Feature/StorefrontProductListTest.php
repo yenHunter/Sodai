@@ -195,10 +195,12 @@ class StorefrontProductListTest extends TestCase
         $html = $this->get(route('visitor.products.index'))->assertOk()->getContent();
 
         // The badge repeats the struck pair: 500 list cut to 400.
-        $this->assertStringContainsString('class="percentage">20%</span>', $html);
+        $this->assertStringContainsString('class="percentage" data-price-badge>20%', $html);
         $this->assertStringContainsString('class="old-price">'.money(500).'</span>', $html);
 
-        // No badge over a full-price "From" number.
+        // No badge over a full-price "From" number: the span stays for the
+        // swatch hover, hidden and empty of a discount.
+        $this->assertStringContainsString('class="percentage d-none" data-price-badge>0%', $html);
         $this->assertStringNotContainsString('25%', $html);
     }
 
