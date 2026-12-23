@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html @yield("html_attribute")>
+<html data-sidenav-user="true" @yield("html_attribute")>
 
 <head>
     @include("admin.include.partials.title-meta")

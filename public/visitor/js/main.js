@@ -679,6 +679,10 @@ function ecCheckCookie() {
     });
 
     /*----------------------------- Feature Product Slider   -------------------------------- */
+    // Slick builds no arrow buttons at all while a column holds a single slide
+    // (buildArrows() only appends them when slideCount > slidesToShow), so a
+    // one-product Feature Items or Limited Time Offer column gets none without
+    // any configuration here.
     $('.ec-fre-products').slick({
         rows: 1,
         dots: false,

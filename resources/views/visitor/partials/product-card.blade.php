@@ -1,6 +1,9 @@
 @php
     $swatches = $product->color_swatch_options;
     $defaultThumb = $product->thumbnail_url ?? asset('visitor/images/product-image/6_1.jpg');
+    // The badge is always in the DOM so the swatch hover can move it to the
+    // variant it shows; it is hidden while the entry variant is full price.
+    $entryDiscount = (int) round($product->entry_discount_percentage);
 @endphp
 <div class="col-lg-3 col-md-6 col-sm-6 col-xs-6 mb-6 pro-gl-content" data-animation="flipInY">
     <div class="ec-product-inner">
@@ -9,9 +12,7 @@
                 <a href="{{ route('visitor.products.show', $product->slug) }}" class="image">
                     <img class="main-image" src="{{ $defaultThumb }}" alt="{{ $product->name }}" />
                 </a>
-                @if ($product->has_discount)
-                    <span class="percentage">{{ round($product->discount_percentage) }}%</span>
-                @endif
+                <span class="percentage{{ $entryDiscount > 0 ? '' : ' d-none' }}" data-price-badge>{{ $entryDiscount }}%</span>
                 @if ($product->is_out_of_stock)
                     <span class="flags"><span class="sale">Sold Out</span></span>
                 @endif
@@ -24,10 +25,10 @@
                         <i class="fi-rr-shopping-basket"></i>
                     </a>
                     @auth('customer')
-                        <a href="#" class="ec-btn-group wishlist toggle-wishlist"
+                        <button type="button" class="ec-btn-group wishlist toggle-wishlist"
                             data-product-id="{{ $product->id }}" title="Wishlist">
                             <i class="fi-rr-heart"></i>
-                        </a>
+                        </button>
                     @else
                         <a href="{{ route('visitor.login') }}" class="ec-btn-group wishlist"
                             title="Login to add to wishlist">
@@ -49,14 +50,10 @@
             <span class="ec-price product-card-price" data-currency-symbol="{{ currency_symbol() }}"
                 data-currency-position="{{ currency_position() }}"
                 data-currency-decimals="{{ \App\Support\Currency::decimals() }}">
-                @if ($product->has_variants)
-                    <span class="new-price">{{ $product->price_range_label }}</span>
-                @elseif ($product->has_discount)
-                    <span class="old-price">{{ money($product->min_price) }}</span>
-                    <span class="new-price">{{ money($product->final_price) }}</span>
-                @else
-                    <span class="new-price">{{ money($product->final_price) }}</span>
+                @if ($product->price_range_discounted)
+                    <span class="old-price">{{ $product->list_entry_price_label }}</span>
                 @endif
+                <span class="new-price">{{ $product->payable_price_label }}</span>
             </span>
 
             @if ($swatches->count() > 1)
@@ -66,7 +63,7 @@
                         <ul class="ec-opt-swatch ec-change-img" data-default-thumb="{{ $defaultThumb }}">
                             @foreach ($swatches as $swatch)
                                 <li class="{{ $loop->first ? 'active' : '' }}">
-                                    <a href="javascript:void(0)" class="product-swatch-option"
+                                    <button type="button" class="product-swatch-option"
                                         data-price="{{ $swatch['final_price'] }}"
                                         data-old-price="{{ $swatch['price'] }}"
                                         title="{{ $swatch['label'] }}">
@@ -78,7 +75,7 @@
                                         @endif
                                         <span class="ec-opt-clr-img d-none"
                                             data-src="{{ $swatch['thumbnail_url'] ?? $defaultThumb }}"></span>
-                                    </a>
+                                    </button>
                                 </li>
                             @endforeach
                         </ul>

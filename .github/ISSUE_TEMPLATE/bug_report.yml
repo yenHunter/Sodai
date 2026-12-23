@@ -1,0 +1,106 @@
+name: Bug report
+description: Something in the storefront, the admin panel or the setup is broken
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Two things before you start:
+
+        - **Security problems do not go here.** Follow [SECURITY.md](https://github.com/yenHunter/Sodai/blob/main/SECURITY.md) instead; a public issue is a working exploit.
+        - Setup failures are often covered by the README's [troubleshooting section](https://github.com/yenHunter/Sodai/blob/main/README.md#troubleshooting).
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before reporting
+      options:
+        - label: I searched the existing issues and this is not a duplicate.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true
+        - label: I am testing the current `main`, not an older fork or an unmodified demo of an earlier commit.
+          required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The actual behaviour, with the error message or the text on screen. A log line beats a summary.
+      placeholder: "Checking out with a variant that was deactivated in another tab returns a 500 and the cart is emptied."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected to happen
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps, starting from a fresh clone if the bug needs that. Say whether the demo data was seeded.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is it?
+      options:
+        - Storefront
+        - Admin panel
+        - Checkout or orders
+        - Authentication (customer or admin)
+        - Setup or installation
+        - Demo mode or the Docker image
+        - Tests or CI
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: PHP version, database driver, browser, and how the app was started.
+      placeholder: "PHP 8.3.24, SQLite, Firefox 133, composer run dev"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How was it installed?
+      options:
+        - composer run setup, then composer run dev
+        - Docker image or demo mode (DEMO_MODE=true)
+        - An existing MySQL database
+        - Other (described above)
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or stack trace
+      description: The relevant lines from storage/logs/laravel.log or the browser console. Remove personal data, tokens and anything secret first.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Would you like to fix it?
+      options:
+        - label: I would like to open a pull request for this (see CONTRIBUTING.md).

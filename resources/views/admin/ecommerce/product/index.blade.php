@@ -138,13 +138,14 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>{{ $product->sku }}</td>
+                                        {{-- SKUs live on variants; show the default one, which is
+                                             what a single-variant product sells as. --}}
+                                        <td>{{ $product->defaultVariant?->sku ?? '—' }}</td>
                                         <td>{{ $product->category?->name ?? '—' }}</td>
                                         <td>
                                             <h5 class="fs-base mb-0 fw-medium">{{ $product->total_stock }}</h5>
                                             @if ($product->has_variants)
-                                                <small class="text-muted">{{ $product->variants_count }}
-                                                    variant{{ $product->variants_count === 1 ? '' : 's' }}</small>
+                                                <small class="text-muted">{{ $product->variant_count }} {{ Str::plural('variant', $product->variant_count) }}</small>
                                             @endif
                                         </td>
                                         <td>{{ $product->price_range_label }}</td>
@@ -168,9 +169,9 @@
                                                     @endfor
                                                 </span>
                                                 <span class="ms-1">
-                                                    <a class="link-reset fw-semibold" href="#" title="Reviews">
+                                                    <span class="fw-semibold" title="Reviews">
                                                         ({{ $product->review_count }})
-                                                    </a>
+                                                    </span>
                                                 </span>
                                             @else
                                                 <span class="text-muted small">No reviews</span>

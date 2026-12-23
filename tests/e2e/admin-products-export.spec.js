@@ -11,13 +11,14 @@ const ACCESSORY_PRODUCT = 'E2E Accessory Product';
 const ACCESSORY_CATEGORY = 'E2E Accessories';
 const INACTIVE_PRODUCT = 'E2E Inactive Product';
 const OUT_OF_STOCK_PRODUCT = 'E2E Out Of Stock Product';
+const VARIANT_PRICE_PRODUCT = 'E2E Variant Price Product';
 
 // What the export must contain for each status filter value: the fixtures that
 // qualify, and the is_active flag and stock level every exported row must show.
 const STATUS_CASES = [
     {
         status: 'active',
-        exported: [CHECKOUT_PRODUCT, ACCESSORY_PRODUCT],
+        exported: [CHECKOUT_PRODUCT, ACCESSORY_PRODUCT, VARIANT_PRICE_PRODUCT],
         isActive: '1',
         stock: 'in stock',
     },

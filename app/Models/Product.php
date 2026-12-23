@@ -16,7 +16,6 @@ class Product extends Model
     protected $fillable = [
         'name',
         'slug',
-        'sku',
         'short_description',
         'description',
         'category_id',
@@ -37,7 +36,11 @@ class Product extends Model
         return [
             'min_price' => 'decimal:2',
             'max_price' => 'decimal:2',
+            'min_final_price' => 'decimal:2',
+            'max_final_price' => 'decimal:2',
+            'entry_list_price' => 'decimal:2',
             'total_stock' => 'integer',
+            'variant_count' => 'integer',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'average_rating' => 'decimal:2',
@@ -123,20 +126,33 @@ class Product extends Model
         return (float) ($this->defaultVariant?->final_price ?? $this->min_price);
     }
 
+    /**
+     * The price a card strikes through. The card prints the default variant's
+     * final price, so the list price has to be that same variant's base price
+     * — the cheapest or the priciest variant is a different configuration and
+     * would advertise a discount the customer cannot get.
+     */
+    public function getListPriceAttribute(): float
+    {
+        $variant = $this->relationLoaded('defaultVariant')
+            ? $this->defaultVariant
+            : $this->defaultVariant()->first();
+
+        return (float) ($variant?->price ?? $this->min_price);
+    }
+
     public function getDiscountAmountAttribute(): float
     {
-        // List price = highest variant base price (max_price is the
-        // denormalized cache maintained by refreshPriceAndStockCache()).
-        return (float) max(0, $this->max_price - $this->final_price);
+        return (float) max(0, $this->list_price - $this->final_price);
     }
 
     public function getDiscountPercentageAttribute(): float
     {
-        if ($this->max_price <= 0) {
+        if ($this->list_price <= 0) {
             return 0;
         }
 
-        return (float) (($this->discount_amount / $this->max_price) * 100);
+        return (float) (($this->discount_amount / $this->list_price) * 100);
     }
 
     public function getIsInStockAttribute(): bool
@@ -190,8 +206,15 @@ class Product extends Model
     public function getHasVariantsAttribute(): bool
     {
         // "Real" variants = more than just the auto-created default one,
-        // i.e. the product actually has option values attached.
-        return $this->variants()->whereHas('optionValues')->exists();
+        // i.e. the product actually has option values attached. The count is
+        // cached in products.variant_count by refreshPriceAndStockCache(), so
+        // a listing page does not run one query per card; the query below only
+        // covers callers that selected a partial column list.
+        if (! array_key_exists('variant_count', $this->getAttributes())) {
+            return $this->variants()->whereHas('optionValues')->exists();
+        }
+
+        return (int) $this->variant_count > 0;
     }
 
     public function getPriceRangeLabelAttribute(): string
@@ -201,6 +224,90 @@ class Product extends Model
         }
 
         return money($this->min_price).' – '.money($this->max_price);
+    }
+
+    /**
+     * The cheapest and dearest prices a customer can pay — each active
+     * variant after its own discount. Rows the price cache has not seen yet
+     * fall back to the list bounds.
+     *
+     * @return array{0: float, 1: float}
+     */
+    private function payablePriceBounds(): array
+    {
+        $min = (float) $this->min_final_price;
+        $max = (float) $this->max_final_price;
+
+        return $max > 0 ? [$min, $max] : [(float) $this->min_price, (float) $this->max_price];
+    }
+
+    /**
+     * The one price rule for storefront cards: print what the product costs,
+     * and "From" the entry price when its variants cost different amounts.
+     * The listing, the related rail and the home columns all use this, so a
+     * product cannot show one price in a grid and another beside it.
+     *
+     * The "From" number is the same min_final_price the shop sorts and filters
+     * on, so the card agrees with where the product appears in a sorted list.
+     */
+    public function getPayablePriceLabelAttribute(): string
+    {
+        [$min, $max] = $this->payablePriceBounds();
+
+        return $min === $max ? money($min) : 'From '.money($min);
+    }
+
+    /**
+     * The list price the struck figure shows: the entry variant's price before
+     * its discount. It belongs to the same variant the "From" number comes
+     * from, so the two figures describe one configuration. A whole range is
+     * never struck through, because a discount on one variant would read as a
+     * reduction of all of them.
+     */
+    public function getListEntryPriceLabelAttribute(): string
+    {
+        return money($this->entryListPrice());
+    }
+
+    /**
+     * True when the buyable entry configuration is on offer, i.e. when a struck
+     * list price beside the "From" price actually means something.
+     */
+    public function getPriceRangeDiscountedAttribute(): bool
+    {
+        [$min] = $this->payablePriceBounds();
+
+        return $min < $this->entryListPrice();
+    }
+
+    /**
+     * The size of the entry variant's reduction, for the percent badge. The
+     * badge sits beside the struck price, so it must describe the same
+     * variant. The default variant's discount contradicted the sticker
+     * whenever the cheapest buyable configuration was a different variant.
+     */
+    public function getEntryDiscountPercentageAttribute(): float
+    {
+        $list = $this->entryListPrice();
+
+        if ($list <= 0) {
+            return 0;
+        }
+
+        [$min] = $this->payablePriceBounds();
+
+        return (float) (max(0, $list - $min) / $list * 100);
+    }
+
+    /**
+     * The entry variant's list price. Rows written before the column existed
+     * fall back to the product minimum, which is what they used to strike.
+     */
+    private function entryListPrice(): float
+    {
+        $list = (float) $this->entry_list_price;
+
+        return $list > 0 ? $list : (float) $this->min_price;
     }
 
     /**
@@ -229,18 +336,37 @@ class Product extends Model
     }
 
     /**
-     * Recalculates min_price/max_price/total_stock from active variants.
+     * Recalculates min_price/max_price/total_stock from active variants, and
+     * variant_count from the variants that carry option values — active or not,
+     * which is the set has_variants means.
      * Call this after any variant create/update/delete.
      */
     public function refreshPriceAndStockCache(): void
     {
         $variants = $this->variants()->active()->get();
 
-        $this->update([
+        // The prices a customer can actually pay: every active variant's own
+        // final price. Only a variant with stock can be bought, so only those
+        // set the entry price the shop sorts and advertises — a sold-out
+        // ৳500 variant must not put "From ৳500" on a product whose cheapest
+        // buyable configuration costs ৳900. A product with nothing in stock
+        // keeps its cheapest price, so its sold-out card still shows one.
+        $buyable = $variants->filter(fn ($variant) => (int) $variant->stock_quantity > 0);
+        $priced = $buyable->isNotEmpty() ? $buyable : $variants;
+
+        $entry = $priced->sortBy(fn ($variant) => (float) $variant->final_price)->first();
+
+        // Derived state, never mass-assigned from a form: forceFill so the
+        // count is written even though it stays out of $fillable.
+        $this->forceFill([
             'min_price' => $variants->min('price') ?? 0,
             'max_price' => $variants->max('price') ?? 0,
+            'min_final_price' => $entry?->final_price ?? 0,
+            'max_final_price' => $priced->max(fn ($variant) => (float) $variant->final_price) ?? 0,
+            'entry_list_price' => $entry?->price ?? 0,
             'total_stock' => $variants->sum('stock_quantity'),
-        ]);
+            'variant_count' => $this->variants()->whereHas('optionValues')->count(),
+        ])->save();
     }
 
     /**
@@ -336,13 +462,18 @@ class Product extends Model
         });
     }
 
+    /**
+     * Matches products whose payable price range overlaps the chosen one, so a
+     * shopper filtering 450–600 gets the item that costs 500 after a discount,
+     * not the one that is listed at 500 but costs 800.
+     */
     public function scopePriceRange($query, $min, $max)
     {
         return $query->where(function ($q) use ($min, $max) {
-            $q->whereBetween('min_price', [$min, $max])
-                ->orWhereBetween('max_price', [$min, $max])
+            $q->whereBetween('min_final_price', [$min, $max])
+                ->orWhereBetween('max_final_price', [$min, $max])
                 ->orWhere(function ($q2) use ($min, $max) {
-                    $q2->where('min_price', '<=', $min)->where('max_price', '>=', $max);
+                    $q2->where('min_final_price', '<=', $min)->where('max_final_price', '>=', $max);
                 });
         });
     }
@@ -357,8 +488,16 @@ class Product extends Model
         return $query->orderBy('total_sales', 'desc');
     }
 
+    /**
+     * Highest rated first. Unrated products are left out — a product nobody has
+     * reviewed has no rating to rank — and ties break on the number of reviews
+     * and then on recency, so the order is stable between requests.
+     */
     public function scopeTopRated($query)
     {
-        return $query->where('review_count', '>', 0)->orderBy('average_rating', 'desc');
+        return $query->where('review_count', '>', 0)
+            ->orderBy('average_rating', 'desc')
+            ->orderBy('review_count', 'desc')
+            ->orderBy('created_at', 'desc');
     }
 }

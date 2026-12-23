@@ -86,6 +86,20 @@ class CustomerModuleTest extends TestCase
         Mail::assertSent(CustomerSetPasswordMail::class);
     }
 
+    public function test_set_password_page_renders_for_the_mailed_link(): void
+    {
+        $customer = User::factory()->create(['email' => 'setpage@test.com']);
+
+        $this->get(route('visitor.set-password.view', [
+            'token' => 'plain-token-value',
+            'email' => $customer->email,
+        ]))
+            ->assertOk()
+            ->assertSee('Set Your Password')
+            ->assertSee('plain-token-value')
+            ->assertSee($customer->email);
+    }
+
     public function test_customer_can_set_password_via_valid_token(): void
     {
         $customer = User::factory()->create(['email' => 'setpass@test.com']);

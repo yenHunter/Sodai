@@ -26,7 +26,7 @@ flowchart TB
     subgraph identity["Identity — two guards, two tables"]
         customerGuard["customer guard<br/>User model"]
         adminGuard["admin guard<br/>Admin model"]
-        rbac["Spatie roles and permissions<br/>65 permissions, 5 roles"]
+        rbac["Spatie roles and permissions<br/>66 permissions, 5 roles"]
     end
 
     subgraph domain["Service layer — business logic"]
@@ -107,8 +107,11 @@ reverse. `config/auth.php` is the single place that names them.
 3. `DemoGuard` — only active when `DEMO_MODE=true`; refuses deletes, settings, roles,
    admin accounts and CSV imports so one visitor cannot break the demo for the next.
 4. `CheckAdminPermission` — the permission string on the route group, short-circuiting for
-   `super-admin`. The same names are read by the Blade directives and the navigation, so
-   the UI cannot drift from the route rules.
+   `super-admin`. The Blade directives re-read the same names for row-action buttons, and
+   `sidenav.blade.php` wraps every menu item in the permission its route enforces (groups
+   use `@admincanany`, so a heading leaves with its last child), so a support agent sees six
+   links instead of the full navigation. The menu is still a mirror of the routes, never the
+   rule.
 
 **Controllers are thin.** Anything with a rule in it — pricing, the checkout transaction,
 stock locking, refund balances, CSV parsing — lives in `app/Services`. Visitor-facing and
@@ -155,7 +158,7 @@ public demo cannot deliver real email even if its `.env` is copied from a real s
 | Guards, providers, password brokers | `config/auth.php` |
 | Storefront routes | `routes/visitor.php` |
 | Admin routes and permission groups | `routes/admin.php` |
-| Email verification and template demo pages | `routes/web.php` |
+| Email verification (the template demo pages were deleted; the storefront, `about` included, lives in `routes/visitor.php`) | `routes/web.php` |
 | Schedule | `routes/console.php` |
 | Business logic | `app/Services/{Visitor,Admin,Shared}` |
 | Route middleware | `app/Http/Middleware` |

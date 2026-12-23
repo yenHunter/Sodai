@@ -1,0 +1,80 @@
+name: Feature request
+description: Suggest a capability, a schema change, or a workflow improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sodai is a single-vendor portfolio project with an explicit backlog in
+        [`.github/project-instructions.md`](https://github.com/yenHunter/Sodai/blob/main/.github/project-instructions.md).
+        Check it first — some of this is already planned, and some is deliberately out of scope
+        (multi-vendor, multi-currency, payment gateways beyond COD). Security problems go through
+        [SECURITY.md](https://github.com/yenHunter/Sodai/blob/main/SECURITY.md), not here.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before requesting
+      options:
+        - label: I searched the existing issues and the backlog in `.github/project-instructions.md`.
+          required: true
+        - label: This is not a security vulnerability and not a setup question.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation, not the implementation. "I cannot tell which orders were partially refunded" is more useful than "add a column".
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like to happen
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to solve it, including what you do today instead. Optional.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the project?
+      options:
+        - Storefront
+        - Admin panel
+        - Checkout or orders
+        - Data model (products, variants, permissions)
+        - Performance
+        - Documentation or developer experience
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Rough size
+      options:
+        - Small (a screen, a validation rule, a doc)
+        - Medium (a module, a migration, a service)
+        - Large (a subsystem or a schema change)
+        - I am not sure
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Would you like to build it?
+      options:
+        - label: I would like to open a pull request for this (see CONTRIBUTING.md).

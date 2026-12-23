@@ -12,7 +12,7 @@
         "position": "fixed",
         "orientation": "vertical",
         "sidenav-size": "default",
-        "sidenav-user": false,
+        "sidenav-user": true,
         "topbar-color": "dark",
         "sidenav-color": "light",
     }

@@ -359,7 +359,7 @@ class AuthController extends Controller
                 ->with('error', 'Invalid password set-up link.');
         }
 
-        return view('visitor.auth.set-password', [
+        return view('visitor.pages.set-password', [
             'token' => $token,
             'email' => $request->email,
         ]);

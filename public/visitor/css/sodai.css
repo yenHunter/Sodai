@@ -1,0 +1,90 @@
+/*
+ * The theme styles the wishlist and colour-swatch controls as links. They are
+ * <button> elements now, so reset the browser's own button chrome. Everything
+ * else (size, border, background, hover) still comes from the theme's class
+ * rules in style.css.
+ */
+
+.ec-pro-actions .ec-btn-group.wishlist,
+.single-pro-content .ec-single-qty .ec-btn-group.wishlist {
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The theme draws a "+" expander on every sidebar category; one without
+   children has nothing to expand. */
+.category-sidebar .ec-sidebar-block-item:not(.has-children)::after {
+  display: none;
+}
+
+/* The mobile category-sidebar toggle opens the sidebar from a click handler on
+   .ec-sidebar-toggle, so it is a button; this removes the browser chrome. */
+.ec-main-menu .ec-sidebar-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+/*
+ * The feature column takes the full row when there is no offer column beside
+ * it. The card is a one-slide slider, so it would stretch to the whole
+ * container; cap it at the width it has in the two-column layout and centre
+ * it, title included, instead of leaving half the row empty.
+ */
+.ec-fre-section-solo .ec-fre-products {
+  max-width: 620px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ec-fre-section-solo .section-title {
+  text-align: center;
+}
+
+/* The swatch is a <button> so it takes focus and its own click; the theme's
+   li keeps the active ring and the image swap. */
+.ec-pro-color li .product-swatch-option {
+  display: block;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* The variation chips keep the theme's 30px box on the <li>; the button inside
+   fills it, so the chip is focusable while the theme styles stay in charge. */
+.ec-pro-variation-content .variant-value-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ec-pro-color .product-swatch-option:focus-visible,
+.ec-pro-variation-content .variant-value-option:focus-visible {
+  outline: 2px solid #444444;
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+/* Price labels now read as ranges ("৳5,200 – ৳5,600"). Keep each label whole
+   so a narrow column wraps between the struck and the current price instead of
+   splitting a range in half. */
+.ec-fs-price .old-price,
+.ec-fs-price .new-price,
+.product-card-price .old-price,
+.product-card-price .new-price {
+  white-space: nowrap;
+}

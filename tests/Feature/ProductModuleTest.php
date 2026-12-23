@@ -5,8 +5,13 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductOption;
+use App\Models\ProductOptionValue;
+use App\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 use Tests\Traits\AdminTestHelpers;
 
@@ -18,6 +23,111 @@ class ProductModuleTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+    }
+
+    public function test_a_sku_passed_to_the_product_model_is_ignored(): void
+    {
+        // SKUs live on product_variants; the products table has no sku column,
+        // so the model must not accept one through mass assignment.
+        $product = Product::create([
+            'category_id' => Category::factory()->create()->id,
+            'name' => 'Sku Ignored Product',
+            'slug' => 'sku-ignored-product',
+            'sku' => 'PRD-99999',
+        ]);
+
+        $this->assertNotNull($product->getKey());
+        $this->assertArrayNotHasKey('sku', $product->getAttributes());
+        $this->assertNotContains('sku', (new Product)->getFillable());
+    }
+
+    public function test_admin_listing_reads_the_cached_variant_count_from_the_query(): void
+    {
+        $admin = $this->createAdminWithPermissions(['product.view']);
+        $product = Product::factory()->create(['name' => 'Variant Cached Product']);
+
+        $default = $product->variants()->firstOrFail();
+        $second = ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'is_default' => false,
+        ]);
+
+        $default->optionValues()->attach($this->optionValue('Color', 'Sage')->id);
+        $second->optionValues()->attach($this->optionValue('Color', 'Clay')->id);
+        $product->refreshPriceAndStockCache();
+
+        $response = $this->actingAsAdmin($admin)
+            ->get(route('admin.ecommerce.product.index'));
+
+        $response->assertOk();
+        $response->assertSee('Variant Cached Product');
+
+        // The index builds its rows with an explicit select(), so the cached
+        // count has to be selected there. Without the column the accessor falls
+        // back to a query and the page still looks right — this is the check
+        // that notices.
+        $response->assertViewHas('products', function ($products) use ($product): bool {
+            $row = $products->firstWhere('id', $product->id);
+            $this->assertNotNull($row);
+
+            $this->assertArrayHasKey('variant_count', $row->getAttributes());
+            $this->assertSame(2, $row->variant_count);
+
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+
+            $this->assertTrue($row->has_variants);
+            $this->assertCount(0, DB::getQueryLog());
+
+            return true;
+        });
+    }
+
+    public function test_admin_listing_shows_the_default_variant_sku_and_the_real_variant_count(): void
+    {
+        $admin = $this->createAdminWithPermissions(['product.view']);
+        $product = Product::factory()->create(['name' => 'Sku Row Product']);
+
+        $default = $product->variants()->firstOrFail();
+        $default->update(['sku' => 'SOD-ROW-DEFAULT']);
+
+        $second = ProductVariant::factory()->create([
+            'product_id' => $product->id,
+            'sku' => 'SOD-ROW-SECOND',
+            'is_default' => false,
+        ]);
+
+        $default->optionValues()->attach($this->optionValue('Color', 'Sage')->id);
+        $second->optionValues()->attach($this->optionValue('Color', 'Clay')->id);
+        $product->refreshPriceAndStockCache();
+
+        $response = $this->actingAsAdmin($admin)
+            ->get(route('admin.ecommerce.product.index'));
+
+        // Raw-content assertions on purpose: assertSeeText() strips tags through
+        // SeeInHtml, and PHP's strip_tags() takes the `<=` in the admin layout's
+        // inline theme script ("window.innerWidth <= 767") for the start of a tag
+        // and deletes everything up to the next `>` — most of the body, table
+        // included. Only the raw response can be asserted on below that script.
+        $response->assertOk()
+            // The products table has no sku column: the cell reads the default
+            // variant's SKU, not $product->sku, which is always null.
+            ->assertSee('SOD-ROW-DEFAULT')
+            // From products.variant_count, not an unselected variants_count.
+            ->assertSee('2 variants', false);
+    }
+
+    private function optionValue(string $option, string $value): ProductOptionValue
+    {
+        $model = ProductOption::firstOrCreate(
+            ['slug' => Str::slug($option)],
+            ['name' => $option]
+        );
+
+        return ProductOptionValue::firstOrCreate(
+            ['product_option_id' => $model->id, 'slug' => Str::slug($value)],
+            ['value' => $value]
+        );
     }
 
     public function test_admin_can_view_product_index(): void

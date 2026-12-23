@@ -286,8 +286,8 @@ Route::middleware(['auth.admin', 'prevent.back.history', 'demo.guard'])->group(f
         Route::post('/marketing', [SettingController::class, 'updateMarketing'])->name('marketing.update')->middleware('permission:setting.edit');
     });
 
-    // ── System: super-admin only ──
-    Route::prefix('system')->name('system.')->group(function () {
+    // ── System: operational tools, reached through `system.view` (super-admin only) ──
+    Route::middleware('permission:system.view')->prefix('system')->name('system.')->group(function () {
         Route::get('queued-jobs', [SystemQueueController::class, 'index'])->name('queued-jobs.index');
         Route::get('logs', [SystemLogController::class, 'index'])->name('logs.index');
         Route::get('failed-jobs', [SystemQueueController::class, 'failed'])->name('failed-jobs.index');

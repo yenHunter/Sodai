@@ -120,6 +120,9 @@ class RolePermissionSeeder extends Seeder
             'role.edit',
             'role.delete',
 
+            // System (queue, failed jobs, logs — operational tools, not shop data)
+            'system.view',
+
             // CMS Management
             'cms.view',
             'cms.edit',
