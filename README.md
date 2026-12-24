@@ -139,6 +139,29 @@ the menu asks `@admincan('system.view')`, and only the route middleware short-ci
 `/dashboard/projects` — so those URLs now return 404 and `routes/web.php` holds only the three
 email-verification endpoints.
 
+### Deploying to a server with `deploy.sh`
+
+The repository root has `deploy.sh` for a manual update of a server checkout. Run it on
+the server as the user that owns the application files:
+
+```bash
+cd /var/www/sodai      # the server checkout
+./deploy.sh
+```
+
+The script fetches `main` from `origin`, fast-forwards the checkout, installs the locked
+PHP and Node packages (`--no-dev`), builds the assets, puts the site in maintenance
+mode, runs the migrations and refreshes the Laravel caches. It does not change `.env`,
+the database or `storage/`. It stops before any change when tracked files have local
+edits on the server. Even when a step fails, the script runs `php artisan up` again and
+exits with the failing status. The site does not stay in maintenance mode.
+
+The server needs `git`, PHP 8.3, Composer and Node 20+. Set these variables to change
+the defaults: `DEPLOY_BRANCH` (default `main`), `DEPLOY_REMOTE` (default `origin`),
+`SKIP_ASSETS=1` (skip `npm ci` and `npm run build`), `PHP_BIN`, `COMPOSER_BIN` and
+`NPM_BIN`. For example, `SKIP_ASSETS=1 ./deploy.sh` updates only the PHP side and the
+caches.
+
 ## Screenshots
 
 Every screenshot is captured from the seeded demo catalog.
