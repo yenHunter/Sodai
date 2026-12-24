@@ -441,11 +441,9 @@ See [`.github/project-instructions.md`](.github/project-instructions.md) for the
 up-to-date backlog. Near-term priorities:
 
 1. Payment gateway integration (COD is the only payment method today)
-2. Admin dashboard KPIs (the landing page now links to the real modules; the KPI widgets are
-   still to build)
-3. Shipment update emails and broader queued customer notifications (guest order confirmation is shipped)
-4. Storefront header polish: real category mega-menu, live search, wishlist count badge
-5. 2FA for admin accounts
+2. Shipment update emails and broader queued customer notifications (guest order confirmation is shipped)
+3. Storefront header polish: real category mega-menu, live search, wishlist count badge
+4. Order invoice PDF export
 
 ## Connect & Support
 

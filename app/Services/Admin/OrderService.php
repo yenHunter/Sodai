@@ -419,6 +419,19 @@ class OrderService
         return $query;
     }
 
+    /**
+     * Newest orders for the dashboard table. Customer and item count are
+     * eager loaded so the table renders without a query per row.
+     */
+    public function getRecentOrders(int $limit = 6)
+    {
+        return Order::with('user:id,name,email')
+            ->withCount('items')
+            ->latest()
+            ->limit($limit)
+            ->get();
+    }
+
     public function getOrderStats(): array
     {
         $counts = Order::selectRaw('status, count(*) as count')

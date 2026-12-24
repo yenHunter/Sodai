@@ -177,4 +177,9 @@ class CustomerService
             ->latest()
             ->get();
     }
+
+    public function getCustomerCount(): int
+    {
+        return User::count();
+    }
 }
