@@ -246,7 +246,7 @@
                                     <tbody>
                                         @forelse ($recentOrders as $order)
                                             <tr>
-                                                <td>
+                                                <td class="text-nowrap">
                                                     <a class="link-reset fw-semibold"
                                                         href="{{ route('admin.ecommerce.order.show', $order) }}">
                                                         #{{ $order->order_number }}
@@ -254,14 +254,14 @@
                                                 </td>
                                                 <td>
                                                     <span class="text-nowrap fs-sm">{{ $order->user?->name ?? '—' }}</span>
-                                                    <span class="text-muted fs-xs d-block">{{ $order->shipping_email }}</span>
+                                                    <span class="text-muted fs-xs d-block text-nowrap">{{ $order->shipping_email }}</span>
                                                 </td>
-                                                <td>
+                                                <td class="text-nowrap">
                                                     {{ $order->created_at->format('d M, Y') }}
                                                     <small class="text-muted d-block">{{ $order->created_at->format('h:i A') }}</small>
                                                 </td>
-                                                <td>{{ money($order->total_amount) }}</td>
-                                                <td>
+                                                <td class="text-nowrap">{{ money($order->total_amount) }}</td>
+                                                <td class="text-nowrap">
                                                     <span class="badge {{ $order->status_badge_class }} fs-xxs">{{ ucfirst($order->status) }}</span>
                                                 </td>
                                             </tr>
