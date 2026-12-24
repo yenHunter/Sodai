@@ -25,8 +25,8 @@ modules previously marked pending in older versions of this doc are already buil
 - **Auth:** Two fully separate guards — `admin` (table `admins`) and `customer` (table `users`, model `App\Models\User`)
 - **Authorization:** Spatie Laravel Permission, guard `admin`, 5 seeded roles
 - **Image handling:** `intervention/image` v4 + Laravel wrapper, images converted to WebP on upload
-- **Testing:** PHPUnit 12, 306 tests / 1,259 assertions across 29 Feature suites
-  (`tests/Feature`) + Unit tests, using the `AdminTestHelpers` trait
+- **Testing:** PHPUnit 12, 537 tests / 2,295 assertions across 49 Feature suites
+  (`tests/Feature`) + 6 Unit suites, using the `AdminTestHelpers` trait
 - **CI:** GitHub Actions (`.github/workflows/laravel.yml`) — SQLite-based test run
 
 ---
@@ -96,7 +96,7 @@ ProductImage      — product_id + nullable product_variant_id (null = shared ga
 | Module | Status | Notes |
 |---|---|---|
 | Admin auth (login/forgot/reset) | ✅ Done | reCAPTCHA v3, rate limited |
-| Dashboard | ⚠️ Placeholder | `DashboardController` just renders a static view, no real KPIs wired |
+| Dashboard | ✅ Done | Real KPIs (`OrderService`, `ReviewService`, `RefundService`, `CustomerService`, `ReportService`), 30-day revenue chart, top products, low stock, recent orders; widgets gated by `@admincan` |
 | Roles & Permissions | ✅ Done | Spatie-based, super-admin bypass, protected role guard |
 | Admin user management | ✅ Done | Self-protection guards (can't delete/deactivate self, can't remove last super-admin) |
 | Categories | ✅ Done | 2-level nesting enforced in validation, image upload, soft delete |
@@ -250,7 +250,6 @@ Keep this section updated as work progresses — this is the source of truth for
 See Part 5 (To-Do List & Missing Modules) of the accompanying analysis for the prioritized backlog.
 
 ### ❌ Not Started
-- Admin Dashboard real KPIs/widgets
 - CMS static pages (privacy/terms/shipping/refund policy content)
 - Reports module
 - Visitor/storefront view wiring to real data

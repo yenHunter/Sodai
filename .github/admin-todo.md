@@ -9,13 +9,13 @@ _Last verified against source: 10 November 2026 (full re-audit of routes, servic
 ## A. Admin Section To-Do (prioritized)
 
 ### P0 — Fill functional gaps in existing modules
-- [ ] **Dashboard**: still the raw theme placeholder. `DashboardController@index` only passes the
-      authenticated admin to `admin.main.index`, and that view hardcodes everything: `$124.7K` total
-      sales, `2358` orders, `839` customers, `41` refund requests, a dummy product-inventory table
-      (Wireless Earbuds, Laptop Stand…), dummy recent orders (`#ORD-2001`…), and static `<canvas>`
-      charts. Data already exists via `OrderService::getOrderStats()`,
-      `ReviewService::getReviewStats()`, `RefundService::getRefundStats()` and
-      `ReportService` — this is a view/controller wiring job, not new domain logic.
+- [x] **Dashboard**: ✅ Shipped — `DashboardController@index` now wires real data into
+      `admin.main.index`: KPI cards from `OrderService::getOrderStats()`,
+      `ReviewService::getReviewStats()`, `RefundService::getRefundStats()`, `CustomerService::getCustomerCount()`
+      and `ReportService::getIndexSummary()`, a 30-day revenue trend chart
+      (`resources/js/pages/admin-main-dashboard.js`, ApexCharts), top products, low-stock preview,
+      recent orders and pending work links. Each widget is hidden with `@admincan` when the admin
+      lacks the matching permission. Covered by `DashboardTest`.
 - [x] **Reports module**: ✅ Shipped — `ReportController` (`admin.reports.index`), sales-by-date,
       top-products and low-stock pages, with CSV exports for sales-by-date and top-products.
       `ReportService` backs the numbers; `reports:send-weekly-summary` (Mondays 08:00) and
@@ -134,8 +134,8 @@ Grouped by how blocking they are to calling this a real, launchable e-commerce a
     not installed.
 12. **Multi-currency display** — Settings stores one currency (default BDT) plus symbol position; no
     conversion or per-locale display logic.
-13. **Dashboard charts** (revenue trend, top categories) — ApexCharts and chart.js are bundled with
-    the theme, but the dashboard canvases are static (ties into the P0 Dashboard item).
+13. **Dashboard charts** — the 30-day revenue trend chart shipped with the P0 Dashboard item;
+    a top-categories breakdown is still unbuilt.
 14. **Performance pass** — `ProductCatalogService` and `HomeService` eager-load
     category/brand/primaryImage/defaultVariant/variants; verify PDP reviews/related products and
     admin index pages (orders/customers) for remaining N+1 queries.
