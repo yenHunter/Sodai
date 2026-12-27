@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Admin;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -9,6 +10,8 @@ use App\Models\Refund;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 use Tests\Traits\AdminTestHelpers;
 
@@ -20,6 +23,12 @@ class DashboardTest extends TestCase
         'dashboard.view', 'order.view', 'product.view', 'customer.view',
         'report.view', 'review.view', 'refund.view',
     ];
+
+    /** Queries for a full dashboard: permission checks, each widget once, layout setting. */
+    private const FULL_QUERY_BUDGET = 17;
+
+    /** Queries for an admin who can open the dashboard but sees no widget. */
+    private const EMPTY_QUERY_BUDGET = 4;
 
     // ─────────────────────────────────────────────
     // ACCESS CONTROL
@@ -218,5 +227,108 @@ class DashboardTest extends TestCase
         $this->assertSame([0, 1, 2, 3, 4], $lowStock->pluck('stock_quantity')->all());
         $this->assertTrue($lowStock->first()['is_out_of_stock']);
         $response->assertViewHas('summary', fn (array $summary) => $summary['low_stock_count'] === 7);
+    }
+
+    // ─────────────────────────────────────────────
+    // QUERY BUDGET
+    // ─────────────────────────────────────────────
+
+    public function test_dashboard_runs_a_fixed_number_of_queries_with_all_widgets(): void
+    {
+        $this->seedDashboardRecords();
+        $admin = $this->createAdminWithPermissions(self::DASHBOARD_PERMISSIONS);
+
+        $queries = $this->countDashboardQueries($admin);
+
+        $this->assertSame(
+            self::FULL_QUERY_BUDGET,
+            $queries->count(),
+            "Dashboard query budget changed:\n".$queries->pluck('query')->implode("\n")
+        );
+    }
+
+    public function test_dashboard_skips_queries_for_widgets_the_admin_cannot_see(): void
+    {
+        $this->seedDashboardRecords();
+        $admin = $this->createAdminWithPermissions(['dashboard.view']);
+
+        $queries = $this->countDashboardQueries($admin);
+        $sql = $queries->pluck('query')->implode("\n");
+
+        $this->assertSame(
+            self::EMPTY_QUERY_BUDGET,
+            $queries->count(),
+            "Dashboard ran widget queries without permissions:\n".$sql
+        );
+
+        foreach (['orders', 'reviews', 'refunds', 'users', 'products', 'product_variants', 'settings'] as $table) {
+            $this->assertStringNotContainsString('from "'.$table.'"', $sql);
+        }
+    }
+
+    public function test_dashboard_only_queries_the_widgets_that_need_order_permission(): void
+    {
+        $this->seedDashboardRecords();
+        $admin = $this->createAdminWithPermissions(['dashboard.view', 'order.view']);
+
+        $sql = $this->countDashboardQueries($admin)->pluck('query')->implode("\n");
+
+        $this->assertStringContainsString('from "orders"', $sql);
+
+        // The recent-orders table formats totals with money(), so the currency
+        // settings query is expected here; no other widget may query.
+        foreach (['reviews', 'refunds', 'products', 'product_variants'] as $table) {
+            $this->assertStringNotContainsString('from "'.$table.'"', $sql);
+        }
+    }
+
+    private function countDashboardQueries(Admin $admin): Collection
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $this->actingAsAdmin($admin)->get(route('admin.dashboard'))->assertOk();
+        } finally {
+            $queries = collect(DB::getQueryLog());
+            DB::disableQueryLog();
+        }
+
+        return $queries;
+    }
+
+    private function seedDashboardRecords(): void
+    {
+        $product = Product::factory()->create(['name' => 'Budget Kettle']);
+
+        foreach (range(1, 7) as $i) {
+            $customer = User::factory()->create();
+            $order = Order::factory()->withStatus('delivered')->create(['user_id' => $customer->id]);
+
+            OrderItem::factory()->create([
+                'order_id' => $order->id,
+                'product_id' => $product->id,
+                'product_name' => 'Budget Kettle',
+                'quantity' => 1,
+                'unit_price' => 10,
+                'total_price' => 10,
+            ]);
+
+            Order::factory()->withStatus('pending')->create(['user_id' => $customer->id]);
+
+            Review::factory()->create([
+                'product_id' => $product->id,
+                'order_id' => $order->id,
+                'user_id' => $customer->id,
+                'status' => 'pending',
+            ]);
+
+            Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+        }
+
+        foreach (range(0, 6) as $stock) {
+            $lowStockProduct = Product::factory()->create(['name' => "Stock {$stock}"]);
+            $lowStockProduct->defaultVariant->update(['stock_quantity' => $stock, 'low_stock_threshold' => 10]);
+        }
     }
 }

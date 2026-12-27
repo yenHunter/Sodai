@@ -96,7 +96,7 @@ ProductImage      — product_id + nullable product_variant_id (null = shared ga
 | Module | Status | Notes |
 |---|---|---|
 | Admin auth (login/forgot/reset) | ✅ Done | reCAPTCHA v3, rate limited |
-| Dashboard | ✅ Done | Real KPIs (`OrderService`, `ReviewService`, `RefundService`, `CustomerService`, `ReportService`), 30-day revenue chart, top products, low stock, recent orders; widgets gated by `@admincan` |
+| Dashboard | ✅ Done | `DashboardService::getData()` builds all data in one pass: KPIs, 30-day revenue chart, top products, low stock, recent orders; widgets gated by `@admincan` and their queries skipped without the permission; query-budget test in `DashboardTest` |
 | Roles & Permissions | ✅ Done | Spatie-based, super-admin bypass, protected role guard |
 | Admin user management | ✅ Done | Self-protection guards (can't delete/deactivate self, can't remove last super-admin) |
 | Categories | ✅ Done | 2-level nesting enforced in validation, image upload, soft delete |

@@ -9,13 +9,15 @@ _Last verified against source: 10 November 2026 (full re-audit of routes, servic
 ## A. Admin Section To-Do (prioritized)
 
 ### P0 — Fill functional gaps in existing modules
-- [x] **Dashboard**: ✅ Shipped — `DashboardController@index` now wires real data into
-      `admin.main.index`: KPI cards from `OrderService::getOrderStats()`,
-      `ReviewService::getReviewStats()`, `RefundService::getRefundStats()`, `CustomerService::getCustomerCount()`
-      and `ReportService::getIndexSummary()`, a 30-day revenue trend chart
+- [x] **Dashboard**: ✅ Shipped — `DashboardService::getData()` builds all dashboard data in
+      one place from `OrderService`, `ReviewService`, `RefundService`, `CustomerService` and
+      `ReportService`, into `admin.main.index`: KPI cards, a 30-day revenue trend chart
       (`resources/js/pages/admin-main-dashboard.js`, ApexCharts), top products, low-stock preview,
       recent orders and pending work links. Each widget is hidden with `@admincan` when the admin
-      lacks the matching permission. Covered by `DashboardTest`.
+      lacks the matching permission, and the service skips that widget's query. The 30-day sales
+      rows feed both the trend and the summary cards; top products also gives the best seller;
+      low-stock rows give the count and the preview. Covered by `DashboardTest`, including a
+      query-budget test (17 queries with all widgets, 4 with none).
 - [x] **Reports module**: ✅ Shipped — `ReportController` (`admin.reports.index`), sales-by-date,
       top-products and low-stock pages, with CSV exports for sales-by-date and top-products.
       `ReportService` backs the numbers; `reports:send-weekly-summary` (Mondays 08:00) and

@@ -128,7 +128,10 @@ class ReportService
                     });
             })
             ->whereHas('product', fn ($q) => $q->active())
-            ->with(['product' => fn ($q) => $q->select('id', 'name', 'slug')])
+            ->with([
+                'product' => fn ($q) => $q->select('id', 'name', 'slug'),
+                'optionValues.option',
+            ])
             ->orderBy('stock_quantity')
             ->get()
             ->map(function (ProductVariant $variant) {
