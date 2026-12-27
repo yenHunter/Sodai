@@ -25,7 +25,7 @@ modules previously marked pending in older versions of this doc are already buil
 - **Auth:** Two fully separate guards — `admin` (table `admins`) and `customer` (table `users`, model `App\Models\User`)
 - **Authorization:** Spatie Laravel Permission, guard `admin`, 5 seeded roles
 - **Image handling:** `intervention/image` v4 + Laravel wrapper, images converted to WebP on upload
-- **Testing:** PHPUnit 12, 537 tests / 2,295 assertions across 49 Feature suites
+- **Testing:** PHPUnit 12, 540 tests / 2,312 assertions across 49 Feature suites
   (`tests/Feature`) + 6 Unit suites, using the `AdminTestHelpers` trait
 - **CI:** GitHub Actions (`.github/workflows/laravel.yml`) — SQLite-based test run
 
