@@ -54,7 +54,7 @@ class TrackOrderTest extends TestCase
         $response->assertOk()
             ->assertSee('ORD-123456')
             ->assertSee('Tracked Product')
-            ->assertSee('Total: $90.00')
+            ->assertSee('Total: ৳90.00')
             ->assertSee('Order Placed')
             ->assertSee('Delivered')
             ->assertSee('step0 active', false);

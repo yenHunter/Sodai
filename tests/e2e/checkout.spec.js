@@ -24,7 +24,7 @@ test.describe('guest checkout', () => {
         await page.goto('/cart', { waitUntil: 'domcontentloaded' });
 
         await expect(page.locator('.ec-cart-pro-name')).toContainText('E2E Checkout Product');
-        await expect(page.locator('.ec-cart-pro-subtotal')).toContainText('$100.00');
+        await expect(page.locator('.ec-cart-pro-subtotal')).toContainText('৳100.00');
         await expect(page.locator('a', { hasText: 'Check Out' })).toBeVisible();
     });
 
@@ -55,9 +55,9 @@ test.describe('guest checkout', () => {
         await expect(page.locator('.ec-thank-content')).toContainText(/placed successfully/i);
         await expect(page.locator('.ec-thank-content')).toContainText(orderNumber);
 
-        // 10% of the $100 product, proving the submitted coupon reached the order.
-        await expect(page.locator('.ec-vendor-card-body')).toContainText('Discount: -$10.00');
-        await expect(page.locator('.ec-vendor-card-body')).toContainText('Total: $90.00');
+        // 10% of the ৳100 product, proving the submitted coupon reached the order.
+        await expect(page.locator('.ec-vendor-card-body')).toContainText('Discount: -৳10.00');
+        await expect(page.locator('.ec-vendor-card-body')).toContainText('Total: ৳90.00');
     });
 
     test('a guest can look up their order again but another session cannot', async ({ page, browser }) => {
@@ -71,13 +71,13 @@ test.describe('guest checkout', () => {
         // holds the order id, not a guessable id in the URL.
         await expect(page.locator('.ec-thank-content')).toContainText(orderNumber);
         await expect(page.locator('.ec-vendor-card-body')).toContainText('E2E Checkout Product');
-        await expect(page.locator('.ec-vendor-card-body')).toContainText('Total: $100.00');
+        await expect(page.locator('.ec-vendor-card-body')).toContainText('Total: ৳100.00');
 
         await page.reload({ waitUntil: 'domcontentloaded' });
 
         await expect(page).toHaveURL(/\/order-confirm$/);
         await expect(page.locator('.ec-thank-content')).toContainText(orderNumber);
-        await expect(page.locator('.ec-vendor-card-body')).toContainText('Shipping: $0.00');
+        await expect(page.locator('.ec-vendor-card-body')).toContainText('Shipping: ৳0.00');
 
         // The guest confirmation links to the public form with the order
         // number already filled in; the email is still required.
@@ -94,7 +94,7 @@ test.describe('guest checkout', () => {
 
         await expect(page.locator('#trackOrderResult')).toContainText(orderNumber);
         await expect(page.locator('#trackOrderResult')).toContainText('E2E Checkout Product');
-        await expect(page.locator('#trackOrderResult')).toContainText('Total: $100.00');
+        await expect(page.locator('#trackOrderResult')).toContainText('Total: ৳100.00');
         await expect(page.locator('#trackOrderResult .ec-track-title')).toHaveText([
             'Order Placed',
             'Confirmed',

@@ -172,7 +172,7 @@
                                 name="currency" required>
                                 @foreach (['USD' => '$ US Dollar', 'BDT' => '৳ Bangladeshi Taka', 'EUR' => '€ Euro', 'GBP' => '£ British Pound', 'INR' => '₹ Indian Rupee'] as $code => $label)
                                     <option value="{{ $code }}"
-                                        {{ old('currency', $settings['currency'] ?? 'BDT') == $code ? 'selected' : '' }}>
+                                        {{ old('currency', $settings['currency'] ?? \App\Support\Currency::DEFAULT_CODE) == $code ? 'selected' : '' }}>
                                         {{ $code }} — {{ $label }}
                                     </option>
                                 @endforeach

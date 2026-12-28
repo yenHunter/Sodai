@@ -13,10 +13,10 @@ class CurrencyFormatTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_defaults_to_usd_symbol_before_the_amount(): void
+    public function test_defaults_to_bdt_symbol_before_the_amount(): void
     {
-        $this->assertSame('$1,299.50', money(1299.5));
-        $this->assertSame('$0.00', format_price(0));
+        $this->assertSame('৳1,299.50', money(1299.5));
+        $this->assertSame('৳0.00', format_price(0));
     }
 
     public function test_uses_the_configured_currency_symbol(): void
@@ -35,8 +35,8 @@ class CurrencyFormatTest extends TestCase
 
     public function test_respects_a_custom_decimal_count(): void
     {
-        $this->assertSame('$1,300', money(1299.5, 0));
-        $this->assertSame('$1,299.500', money(1299.5, 3));
+        $this->assertSame('৳1,300', money(1299.5, 0));
+        $this->assertSame('৳1,299.500', money(1299.5, 3));
     }
 
     public function test_uses_the_currency_decimals_setting(): void

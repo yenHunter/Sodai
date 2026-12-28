@@ -165,7 +165,7 @@ class WeeklySalesSummaryTest extends TestCase
         $rendered = $mailable->render();
 
         $this->assertStringContainsString('Weekly Sales Summary', $rendered);
-        $this->assertStringContainsString('$200.00', $rendered);
+        $this->assertStringContainsString('৳200.00', $rendered);
         $this->assertStringContainsString('Summary Product', $rendered);
         // Low-stock nudge renders when count > 0
         $this->assertStringContainsString('low or out of stock', $rendered);
@@ -189,7 +189,7 @@ class WeeklySalesSummaryTest extends TestCase
 
         $rendered = $mailable->render();
 
-        $this->assertStringContainsString('$0.00', $rendered);
+        $this->assertStringContainsString('৳0.00', $rendered);
         $this->assertStringContainsString('No product sales last week', $rendered);
         $this->assertStringContainsString('No low-stock items right now', $rendered);
     }
