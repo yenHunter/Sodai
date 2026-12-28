@@ -6,20 +6,21 @@
     {{-- ═══════════════════════════════════════════
          KEY NUMBERS
     ═══════════════════════════════════════════ --}}
-    <div class="row row-cols-xxl-4 row-cols-md-2 row-cols-1 g-2">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xxl-4">
         @admincan('report.view')
             <div class="col">
-                <a class="card h-100 text-reset text-decoration-none" href="{{ route('admin.reports.sales-by-date') }}">
+                <a class="card card-h-100 text-reset text-decoration-none"
+                    href="{{ route('admin.reports.sales-by-date') }}">
                     <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
                             <h3 class="mb-0">{{ money($summary['revenue_30d']) }}</h3>
-                            <div class="avatar-md flex-shrink-0">
-                                <span class="avatar-title text-bg-success rounded-circle fs-22">
+                            <div class="avatar fs-60 avatar-img-size flex-shrink-0">
+                                <span class="avatar-title bg-success-subtle text-success rounded-circle fs-24">
                                     <i data-lucide="banknote"></i>
                                 </span>
                             </div>
                         </div>
-                        <p class="mb-0 text-uppercase fs-xs fw-bold">Revenue (30 days)</p>
+                        <p class="mb-1 text-uppercase fs-xs fw-bold">Revenue (30 days)</p>
                         <p class="mb-0 text-muted fs-xs">
                             {{ $summary['orders_30d'] }} order{{ $summary['orders_30d'] === 1 ? '' : 's' }}
                             · {{ $summary['items_30d'] }} item{{ $summary['items_30d'] === 1 ? '' : 's' }} sold
@@ -30,17 +31,18 @@
         @endadmincan
         @admincan('order.view')
             <div class="col">
-                <a class="card h-100 text-reset text-decoration-none" href="{{ route('admin.ecommerce.order.index') }}">
+                <a class="card card-h-100 text-reset text-decoration-none"
+                    href="{{ route('admin.ecommerce.order.index') }}">
                     <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
                             <h3 class="mb-0">{{ $orderStats['total'] }}</h3>
-                            <div class="avatar-md flex-shrink-0">
-                                <span class="avatar-title text-bg-primary rounded-circle fs-22">
+                            <div class="avatar fs-60 avatar-img-size flex-shrink-0">
+                                <span class="avatar-title bg-primary-subtle text-primary rounded-circle fs-24">
                                     <i data-lucide="shopping-cart"></i>
                                 </span>
                             </div>
                         </div>
-                        <p class="mb-0 text-uppercase fs-xs fw-bold">Orders</p>
+                        <p class="mb-1 text-uppercase fs-xs fw-bold">Orders</p>
                         <p class="mb-0 text-muted fs-xs">
                             {{ $orderStats['pending'] }} pending · {{ $orderStats['completed'] }} delivered
                         </p>
@@ -50,17 +52,18 @@
         @endadmincan
         @admincan('customer.view')
             <div class="col">
-                <a class="card h-100 text-reset text-decoration-none" href="{{ route('admin.ecommerce.customer.index') }}">
+                <a class="card card-h-100 text-reset text-decoration-none"
+                    href="{{ route('admin.ecommerce.customer.index') }}">
                     <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
                             <h3 class="mb-0">{{ $customerCount }}</h3>
-                            <div class="avatar-md flex-shrink-0">
-                                <span class="avatar-title text-bg-info rounded-circle fs-22">
+                            <div class="avatar fs-60 avatar-img-size flex-shrink-0">
+                                <span class="avatar-title bg-info-subtle text-info rounded-circle fs-24">
                                     <i data-lucide="users"></i>
                                 </span>
                             </div>
                         </div>
-                        <p class="mb-0 text-uppercase fs-xs fw-bold">Customers</p>
+                        <p class="mb-1 text-uppercase fs-xs fw-bold">Customers</p>
                         <p class="mb-0 text-muted fs-xs">Registered customer accounts</p>
                     </div>
                 </a>
@@ -68,17 +71,18 @@
         @endadmincan
         @admincan('report.view')
             <div class="col">
-                <a class="card h-100 text-reset text-decoration-none" href="{{ route('admin.reports.low-stock') }}">
+                <a class="card card-h-100 text-reset text-decoration-none"
+                    href="{{ route('admin.reports.low-stock') }}">
                     <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
                             <h3 class="mb-0">{{ $summary['low_stock_count'] }}</h3>
-                            <div class="avatar-md flex-shrink-0">
-                                <span class="avatar-title text-bg-danger rounded-circle fs-22">
+                            <div class="avatar fs-60 avatar-img-size flex-shrink-0">
+                                <span class="avatar-title bg-danger-subtle text-danger rounded-circle fs-24">
                                     <i data-lucide="package-x"></i>
                                 </span>
                             </div>
                         </div>
-                        <p class="mb-0 text-uppercase fs-xs fw-bold">Low / out of stock</p>
+                        <p class="mb-1 text-uppercase fs-xs fw-bold">Low / out of stock</p>
                         <p class="mb-0 text-muted fs-xs">Active variants at or below threshold</p>
                     </div>
                 </a>
@@ -90,10 +94,10 @@
          NEEDS ATTENTION
     ═══════════════════════════════════════════ --}}
     @admincanany(['order.view', 'review.view', 'refund.view'])
-        <div class="row row-cols-xxl-3 row-cols-md-3 row-cols-1 g-2">
+        <div class="row row-cols-1 row-cols-md-3">
             @admincan('order.view')
                 <div class="col">
-                    <a class="card h-100 text-reset text-decoration-none"
+                    <a class="card card-h-100 text-reset text-decoration-none"
                         href="{{ route('admin.ecommerce.order.index', ['status' => 'pending']) }}">
                         <div class="card-body">
                             <div class="d-flex align-items-center gap-3">
@@ -113,7 +117,7 @@
             @endadmincan
             @admincan('review.view')
                 <div class="col">
-                    <a class="card h-100 text-reset text-decoration-none"
+                    <a class="card card-h-100 text-reset text-decoration-none"
                         href="{{ route('admin.ecommerce.review.index', ['status' => 'pending']) }}">
                         <div class="card-body">
                             <div class="d-flex align-items-center gap-3">
@@ -133,7 +137,7 @@
             @endadmincan
             @admincan('refund.view')
                 <div class="col">
-                    <a class="card h-100 text-reset text-decoration-none"
+                    <a class="card card-h-100 text-reset text-decoration-none"
                         href="{{ route('admin.ecommerce.refund.index', ['status' => 'pending']) }}">
                         <div class="card-body">
                             <div class="d-flex align-items-center gap-3">
@@ -158,9 +162,9 @@
          REVENUE TREND + TOP PRODUCTS (30 DAYS)
     ═══════════════════════════════════════════ --}}
     @admincan('report.view')
-        <div class="row g-2">
+        <div class="row">
             <div class="col-xxl-8">
-                <div class="card h-100">
+                <div class="card">
                     <div class="card-header justify-content-between align-items-center border-dashed">
                         <div>
                             <h4 class="card-title mb-0">Revenue trend</h4>
@@ -178,7 +182,7 @@
                 </div>
             </div>
             <div class="col-xxl-4">
-                <div class="card h-100">
+                <div class="card">
                     <div class="card-header justify-content-between align-items-center border-dashed">
                         <h4 class="card-title mb-0">Top products</h4>
                         <a class="link-primary fs-xs" href="{{ route('admin.reports.top-products') }}">View all</a>
@@ -223,10 +227,10 @@
          RECENT ORDERS + LOW STOCK
     ═══════════════════════════════════════════ --}}
     @admincanany(['order.view', 'report.view'])
-        <div class="row g-2">
+        <div class="row">
             @admincan('order.view')
                 <div class="col-xxl-7">
-                    <div class="card h-100">
+                    <div class="card">
                         <div class="card-header justify-content-between align-items-center border-dashed">
                             <h4 class="card-title mb-0">Recent orders</h4>
                             <a class="link-primary fs-xs" href="{{ route('admin.ecommerce.order.index') }}">View all orders</a>
@@ -279,7 +283,7 @@
             @endadmincan
             @admincan('report.view')
                 <div class="col-xxl-5">
-                    <div class="card h-100">
+                    <div class="card">
                         <div class="card-header justify-content-between align-items-center border-dashed">
                             <h4 class="card-title mb-0">Low stock</h4>
                             <a class="link-primary fs-xs" href="{{ route('admin.reports.low-stock') }}">View all</a>
