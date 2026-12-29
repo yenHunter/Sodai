@@ -25,7 +25,7 @@ class DashboardTest extends TestCase
     ];
 
     /** Queries for a full dashboard: permission checks, each widget once, layout setting, one topbar notification query per source. */
-    private const FULL_QUERY_BUDGET = 20;
+    private const FULL_QUERY_BUDGET = 21;
 
     /** Queries for an admin who can open the dashboard but sees no widget. */
     private const EMPTY_QUERY_BUDGET = 4;
@@ -133,6 +133,71 @@ class DashboardTest extends TestCase
             ->assertSee('New order #'.$order->order_number)
             ->assertSee('Refund #'.$refund->refund_number)
             ->assertSee('New review from');
+    }
+
+    public function test_topbar_shows_low_stock_only_for_roles_with_report_and_product_permissions(): void
+    {
+        $product = Product::factory()->create(['name' => 'Almost Gone Kettle']);
+        $variant = $product->defaultVariant;
+        $variant->update(['stock_quantity' => 2, 'low_stock_threshold' => 5]);
+
+        $manager = $this->createAdminWithPermissions(
+            ['dashboard.view', 'report.view', 'product.view'],
+            'manager'
+        );
+
+        $this->actingAsAdmin($manager)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Low stock: Almost Gone Kettle')
+            ->assertSee('2 left in stock');
+
+        // Seeded content-editor is not on the low-stock role list even with both permissions.
+        $editor = $this->createAdminWithPermissions(
+            ['dashboard.view', 'report.view', 'product.view'],
+            'content-editor'
+        );
+
+        $this->actingAsAdmin($editor)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Low stock: Almost Gone Kettle');
+
+        // A custom role gets the source when it has both permissions.
+        $custom = $this->createAdminWithPermissions(
+            ['dashboard.view', 'report.view', 'product.view'],
+            'inventory-ops'
+        );
+
+        $this->actingAsAdmin($custom)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Low stock: Almost Gone Kettle');
+
+        // A custom role with only one of the two permissions gets nothing.
+        $partial = $this->createAdminWithPermissions(
+            ['dashboard.view', 'product.view'],
+            'catalog-ops'
+        );
+
+        $this->actingAsAdmin($partial)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Low stock: Almost Gone Kettle');
+
+        $this->actingAsAdmin($manager)
+            ->post(route('admin.notifications.dismiss'), ['type' => 'low_stock', 'id' => $variant->id])
+            ->assertRedirect();
+
+        $this->actingAsAdmin($manager)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Low stock: Almost Gone Kettle');
+
+        $this->actingAsAdmin($custom)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Low stock: Almost Gone Kettle');
     }
 
     public function test_dismissed_notification_is_hidden_only_for_that_admin(): void

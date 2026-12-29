@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\Admin;
 use App\Models\Order;
+use App\Models\ProductVariant;
 use App\Models\Refund;
 use App\Models\Review;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,10 +26,23 @@ class TopbarNotificationService
     public const MAX_ITEMS = 8;
 
     /** Seeded roles that own each notification type. Permissions are checked too. */
-    private const SOURCE_ROLES = [
-        'order.view' => ['super-admin', 'manager', 'order-manager'],
-        'refund.view' => ['super-admin', 'manager'],
-        'review.view' => ['super-admin', 'manager', 'support'],
+    private const SOURCES = [
+        'order' => [
+            'permissions' => ['order.view'],
+            'roles' => ['super-admin', 'manager', 'order-manager'],
+        ],
+        'refund' => [
+            'permissions' => ['refund.view'],
+            'roles' => ['super-admin', 'manager'],
+        ],
+        'review' => [
+            'permissions' => ['review.view'],
+            'roles' => ['super-admin', 'manager', 'support'],
+        ],
+        'low_stock' => [
+            'permissions' => ['report.view', 'product.view'],
+            'roles' => ['super-admin', 'manager'],
+        ],
     ];
 
     /** Roles shipped by the seeder. Any other role is a custom role. */
@@ -49,7 +63,7 @@ class TopbarNotificationService
         $total = 0;
         $roles = $admin->getRoleNames()->all();
 
-        if ($this->canReceive($admin, $roles, 'order.view')) {
+        if ($this->canReceive($admin, $roles, 'order')) {
             $orders = Order::where('status', 'pending')
                 ->select(['orders.id', 'orders.order_number', 'orders.created_at'])
                 ->selectRaw('COUNT(*) OVER () as pending_total')
@@ -76,7 +90,7 @@ class TopbarNotificationService
             });
         }
 
-        if ($this->canReceive($admin, $roles, 'refund.view')) {
+        if ($this->canReceive($admin, $roles, 'refund')) {
             $refunds = Refund::where('status', 'pending')
                 ->select(['refunds.id', 'refunds.refund_number', 'refunds.amount', 'refunds.created_at'])
                 ->selectRaw('COUNT(*) OVER () as pending_total')
@@ -103,7 +117,7 @@ class TopbarNotificationService
             });
         }
 
-        if ($this->canReceive($admin, $roles, 'review.view')) {
+        if ($this->canReceive($admin, $roles, 'review')) {
             $reviews = Review::query()
                 ->where('reviews.status', 'pending')
                 ->leftJoin('users', function ($join) {
@@ -144,6 +158,55 @@ class TopbarNotificationService
             });
         }
 
+        if ($this->canReceive($admin, $roles, 'low_stock')) {
+            $lowStock = ProductVariant::query()
+                ->join('products', function ($join) {
+                    $join->on('products.id', '=', 'product_variants.product_id')
+                        ->where('products.is_active', true)
+                        ->whereNull('products.deleted_at');
+                })
+                ->where('product_variants.is_active', true)
+                ->where(function ($query) {
+                    $query->where('product_variants.stock_quantity', '<=', 0)
+                        ->orWhere(function ($low) {
+                            $low->where('product_variants.stock_quantity', '>', 0)
+                                ->whereColumn('product_variants.stock_quantity', '<=', 'product_variants.low_stock_threshold');
+                        });
+                })
+                ->select([
+                    'product_variants.id',
+                    'product_variants.product_id',
+                    'product_variants.stock_quantity',
+                    'product_variants.updated_at',
+                    'product_variants.created_at',
+                    'products.name as product_name',
+                ])
+                ->selectRaw('COUNT(*) OVER () as pending_total')
+                ->orderBy('product_variants.stock_quantity')
+                ->limit(self::PER_SOURCE);
+
+            $this->excludeDismissed($lowStock, $admin, 'low_stock', 'product_variants.id');
+
+            $lowStock = $lowStock->get();
+
+            $total += (int) ($lowStock->first()->pending_total ?? 0);
+
+            $lowStock->each(function (ProductVariant $variant) use ($items) {
+                $stock = (int) $variant->stock_quantity;
+
+                $items->push([
+                    'type' => 'low_stock',
+                    'id' => $variant->id,
+                    'icon' => 'triangle-alert',
+                    'color' => $stock <= 0 ? 'danger' : 'warning',
+                    'title' => 'Low stock: '.$variant->product_name,
+                    'text' => $stock <= 0 ? 'Out of stock' : $stock.' left in stock',
+                    'url' => route('admin.ecommerce.product.show', $variant->product_id),
+                    'time' => $variant->updated_at ?? $variant->created_at,
+                ]);
+            });
+        }
+
         return [
             'items' => $items->sortByDesc('time')->take(self::MAX_ITEMS)->values(),
             'total' => $total,
@@ -151,19 +214,21 @@ class TopbarNotificationService
     }
 
     /**
-     * A seeded role must be listed for the source; a custom role is allowed
-     * when the admin has the source permission.
+     * Every source permission is required. A seeded role must be listed for
+     * the source; a custom role is allowed by its permissions.
      *
      * @param  list<string>  $roles
      */
-    private function canReceive(Admin $admin, array $roles, string $permission): bool
+    private function canReceive(Admin $admin, array $roles, string $source): bool
     {
-        if (! $admin->can($permission)) {
-            return false;
+        foreach (self::SOURCES[$source]['permissions'] as $permission) {
+            if (! $admin->can($permission)) {
+                return false;
+            }
         }
 
         foreach ($roles as $role) {
-            if (in_array($role, self::SOURCE_ROLES[$permission], true)) {
+            if (in_array($role, self::SOURCES[$source]['roles'], true)) {
                 return true;
             }
 
