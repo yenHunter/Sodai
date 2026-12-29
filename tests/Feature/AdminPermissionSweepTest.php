@@ -21,9 +21,10 @@ class AdminPermissionSweepTest extends TestCase
 
     /**
      * Routes an admin may always reach as themselves: signing out, the landing
-     * page, the two-factor controls and their own profile. None of them touch
-     * shop data, and requiring a permission would lock people out of their own
-     * account. Everything else must carry `permission:`.
+     * page, the two-factor controls, their own profile and their own
+     * notification dismissals. None of them touch shop data, and requiring a
+     * permission would lock people out of their own account or notifications.
+     * Everything else must carry `permission:`.
      */
     private const SELF_SERVICE_ROUTES = [
         'admin.logout',
@@ -35,6 +36,7 @@ class AdminPermissionSweepTest extends TestCase
         'admin.users.profile.edit',
         'admin.users.profile.update',
         'admin.users.profile.password',
+        'admin.notifications.dismiss',
     ];
 
     /** @return Route[] */
