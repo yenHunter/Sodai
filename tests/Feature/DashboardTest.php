@@ -55,7 +55,7 @@ class DashboardTest extends TestCase
 
     public function test_topbar_notification_bell_replaces_customizer_and_lists_pending_work(): void
     {
-        $admin = $this->createAdminWithPermissions(['dashboard.view', 'order.view', 'refund.view', 'review.view']);
+        $admin = $this->createAdminWithPermissions(['dashboard.view', 'order.view', 'refund.view', 'review.view'], 'manager');
         $customer = User::factory()->create(['name' => 'Nadia Customer']);
         $order = Order::factory()->withStatus('pending')->create(['user_id' => $customer->id]);
         $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
@@ -76,6 +76,64 @@ class DashboardTest extends TestCase
             ->assertDontSee('btn-theme-setting', false)
             ->assertDontSee('theme-settings-offcanvas', false)
             ->assertDontSee('Admin Customizer');
+    }
+
+    public function test_topbar_notifications_are_role_specific(): void
+    {
+        $customer = User::factory()->create(['name' => 'Rina Reviewer']);
+        $order = Order::factory()->withStatus('pending')->create();
+        $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+        $review = Review::factory()->create([
+            'user_id' => $customer->id,
+            'product_id' => Product::factory()->create(['name' => 'Rice Cooker'])->id,
+            'status' => 'pending',
+        ]);
+
+        $orderManager = $this->createAdminWithPermissions(['dashboard.view', 'order.view'], 'order-manager');
+        $support = $this->createAdminWithPermissions(['dashboard.view', 'order.view', 'review.view'], 'support');
+
+        $this->actingAsAdmin($orderManager)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$order->order_number)
+            ->assertDontSee('Refund #'.$refund->refund_number)
+            ->assertDontSee('New review from Rina Reviewer');
+
+        $this->actingAsAdmin($support)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New review from Rina Reviewer')
+            ->assertSee('Waiting for moderation on Rice Cooker')
+            ->assertDontSee('New order #'.$order->order_number)
+            ->assertDontSee('Refund #'.$refund->refund_number);
+    }
+
+    public function test_dismissed_notification_is_hidden_only_for_that_admin(): void
+    {
+        $order = Order::factory()->withStatus('pending')->create();
+        $adminA = $this->createAdminWithPermissions(['dashboard.view', 'order.view'], 'order-manager');
+        $adminB = $this->createAdminWithPermissions(['dashboard.view', 'order.view'], 'order-manager');
+
+        $this->actingAsAdmin($adminA)
+            ->post(route('admin.notifications.dismiss'), ['type' => 'order', 'id' => $order->id])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('admin_notification_dismissals', [
+            'admin_id' => $adminA->id,
+            'notification_type' => 'order',
+            'notification_id' => $order->id,
+        ]);
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('New order #'.$order->order_number)
+            ->assertSee('No new notifications.');
+
+        $this->actingAsAdmin($adminB)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$order->order_number);
     }
 
     public function test_topbar_notifications_respect_admin_permissions(): void
@@ -273,7 +331,7 @@ class DashboardTest extends TestCase
     public function test_dashboard_runs_a_fixed_number_of_queries_with_all_widgets(): void
     {
         $this->seedDashboardRecords();
-        $admin = $this->createAdminWithPermissions(self::DASHBOARD_PERMISSIONS);
+        $admin = $this->createAdminWithPermissions(self::DASHBOARD_PERMISSIONS, 'manager');
 
         $queries = $this->countDashboardQueries($admin);
 

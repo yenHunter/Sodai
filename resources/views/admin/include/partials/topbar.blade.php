@@ -88,23 +88,37 @@
                         </div>
                         <div style="max-height: 300px" data-simplebar="">
                             @forelse (($topbarNotifications['items'] ?? collect()) as $notification)
-                                <a class="dropdown-item notification-item py-2 text-wrap"
-                                    href="{{ $notification['url'] }}">
-                                    <span class="d-flex align-items-center gap-3">
-                                        <span class="flex-shrink-0 position-relative">
-                                            <span
-                                                class="avatar-md rounded-circle bg-{{ $notification['color'] }}-subtle text-{{ $notification['color'] }} d-inline-flex align-items-center justify-content-center">
-                                                <i class="fs-lg" data-lucide="{{ $notification['icon'] }}"></i>
+                                <div class="dropdown-item notification-item py-2 text-wrap">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <a class="flex-grow-1 text-reset text-decoration-none"
+                                            href="{{ $notification['url'] }}">
+                                            <span class="d-flex align-items-center gap-3">
+                                                <span class="flex-shrink-0 position-relative">
+                                                    <span
+                                                        class="avatar-md rounded-circle bg-{{ $notification['color'] }}-subtle text-{{ $notification['color'] }} d-inline-flex align-items-center justify-content-center">
+                                                        <i class="fs-lg" data-lucide="{{ $notification['icon'] }}"></i>
+                                                    </span>
+                                                </span>
+                                                <span class="flex-grow-1 text-muted">
+                                                    <span class="fw-medium text-body">{{ $notification['title'] }}</span>
+                                                    {{ $notification['text'] }}
+                                                    <br />
+                                                    <span class="fs-xs">{{ $notification['time']->diffForHumans() }}</span>
+                                                </span>
                                             </span>
-                                        </span>
-                                        <span class="flex-grow-1 text-muted">
-                                            <span class="fw-medium text-body">{{ $notification['title'] }}</span>
-                                            {{ $notification['text'] }}
-                                            <br />
-                                            <span class="fs-xs">{{ $notification['time']->diffForHumans() }}</span>
-                                        </span>
-                                    </span>
-                                </a>
+                                        </a>
+                                        <form action="{{ route('admin.notifications.dismiss') }}" method="POST"
+                                            class="flex-shrink-0">
+                                            @csrf
+                                            <input type="hidden" name="type" value="{{ $notification['type'] }}">
+                                            <input type="hidden" name="id" value="{{ $notification['id'] }}">
+                                            <button class="btn btn-link p-0 text-muted" type="submit"
+                                                title="Dismiss notification" aria-label="Dismiss notification">
+                                                <i class="fs-lg" data-lucide="x"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
                             @empty
                                 <div class="dropdown-item notification-item py-4 text-center text-muted text-wrap">
                                     No new notifications.

@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqCategoryController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OfferController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
@@ -50,6 +51,7 @@ Route::middleware(['auth.admin', 'prevent.back.history', 'demo.guard'])->group(f
 
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('notifications/dismiss', [NotificationController::class, 'dismiss'])->name('notifications.dismiss');
 
     // Two-factor authentication management for the signed-in admin.
     Route::get('two-factor', [TwoFactorController::class, 'show'])->name('two-factor.show');

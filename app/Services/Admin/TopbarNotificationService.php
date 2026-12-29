@@ -6,12 +6,14 @@ use App\Models\Admin;
 use App\Models\Order;
 use App\Models\Refund;
 use App\Models\Review;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * Builds the admin topbar notification list from pending work the signed-in
- * admin is allowed to see. No new table is needed: every item links to an
- * existing screen that still needs action.
+ * Builds the admin topbar notification list from pending work relevant to the
+ * signed-in admin's role and permitted by their permissions. Each admin also
+ * has their own dismissed state, so hiding an item does not hide it from
+ * other admins.
  *
  * Each source runs one query: a window count gives the full pending total
  * while the same query returns only the latest few rows to show.
@@ -22,6 +24,13 @@ class TopbarNotificationService
 
     public const MAX_ITEMS = 8;
 
+    /** Roles that own each notification type. Permissions are checked too. */
+    private const SOURCE_ROLES = [
+        'order.view' => ['super-admin', 'manager', 'order-manager'],
+        'refund.view' => ['super-admin', 'manager'],
+        'review.view' => ['super-admin', 'manager', 'support'],
+    ];
+
     /**
      * @return array{items: Collection<int, array<string, mixed>>, total: int}
      */
@@ -29,19 +38,25 @@ class TopbarNotificationService
     {
         $items = collect();
         $total = 0;
+        $roles = $admin->getRoleNames()->all();
 
-        if ($admin->can('order.view')) {
+        if ($this->canReceive($admin, $roles, 'order.view')) {
             $orders = Order::where('status', 'pending')
-                ->select(['id', 'order_number', 'created_at'])
+                ->select(['orders.id', 'orders.order_number', 'orders.created_at'])
                 ->selectRaw('COUNT(*) OVER () as pending_total')
-                ->orderByDesc('created_at')
-                ->limit(self::PER_SOURCE)
-                ->get();
+                ->orderByDesc('orders.created_at')
+                ->limit(self::PER_SOURCE);
+
+            $this->excludeDismissed($orders, $admin, 'order', 'orders.id');
+
+            $orders = $orders->get();
 
             $total += (int) ($orders->first()->pending_total ?? 0);
 
             $orders->each(function (Order $order) use ($items) {
                 $items->push([
+                    'type' => 'order',
+                    'id' => $order->id,
                     'icon' => 'shopping-cart',
                     'color' => 'success',
                     'title' => 'New order #'.$order->order_number,
@@ -52,18 +67,23 @@ class TopbarNotificationService
             });
         }
 
-        if ($admin->can('refund.view')) {
+        if ($this->canReceive($admin, $roles, 'refund.view')) {
             $refunds = Refund::where('status', 'pending')
-                ->select(['id', 'refund_number', 'amount', 'created_at'])
+                ->select(['refunds.id', 'refunds.refund_number', 'refunds.amount', 'refunds.created_at'])
                 ->selectRaw('COUNT(*) OVER () as pending_total')
-                ->orderByDesc('created_at')
-                ->limit(self::PER_SOURCE)
-                ->get();
+                ->orderByDesc('refunds.created_at')
+                ->limit(self::PER_SOURCE);
+
+            $this->excludeDismissed($refunds, $admin, 'refund', 'refunds.id');
+
+            $refunds = $refunds->get();
 
             $total += (int) ($refunds->first()->pending_total ?? 0);
 
             $refunds->each(function (Refund $refund) use ($items) {
                 $items->push([
+                    'type' => 'refund',
+                    'id' => $refund->id,
                     'icon' => 'rotate-ccw',
                     'color' => 'warning',
                     'title' => 'Refund #'.$refund->refund_number,
@@ -74,7 +94,7 @@ class TopbarNotificationService
             });
         }
 
-        if ($admin->can('review.view')) {
+        if ($this->canReceive($admin, $roles, 'review.view')) {
             $reviews = Review::query()
                 ->where('reviews.status', 'pending')
                 ->leftJoin('users', function ($join) {
@@ -93,13 +113,18 @@ class TopbarNotificationService
                 ])
                 ->selectRaw('COUNT(*) OVER () as pending_total')
                 ->orderByDesc('reviews.created_at')
-                ->limit(self::PER_SOURCE)
-                ->get();
+                ->limit(self::PER_SOURCE);
+
+            $this->excludeDismissed($reviews, $admin, 'review', 'reviews.id');
+
+            $reviews = $reviews->get();
 
             $total += (int) ($reviews->first()->pending_total ?? 0);
 
             $reviews->each(function (Review $review) use ($items) {
                 $items->push([
+                    'type' => 'review',
+                    'id' => $review->id,
                     'icon' => 'star',
                     'color' => 'info',
                     'title' => 'New review from '.($review->reviewer_name ?? 'a customer'),
@@ -114,5 +139,26 @@ class TopbarNotificationService
             'items' => $items->sortByDesc('time')->take(self::MAX_ITEMS)->values(),
             'total' => $total,
         ];
+    }
+
+    /**
+     * @param  list<string>  $roles
+     */
+    private function canReceive(Admin $admin, array $roles, string $permission): bool
+    {
+        return $admin->can($permission)
+            && array_intersect($roles, self::SOURCE_ROLES[$permission]) !== [];
+    }
+
+    private function excludeDismissed(Builder $query, Admin $admin, string $type, string $idColumn): void
+    {
+        $query->whereNotExists(function ($sub) use ($admin, $type, $idColumn) {
+            $sub->selectRaw('1')
+                ->from('admin_notification_dismissals')
+                ->whereColumn('admin_notification_dismissals.notification_id', $idColumn)
+                ->where('admin_notification_dismissals.admin_id', $admin->id)
+                ->where('admin_notification_dismissals.notification_type', $type)
+                ->whereNotNull('admin_notification_dismissals.dismissed_at');
+        });
     }
 }
