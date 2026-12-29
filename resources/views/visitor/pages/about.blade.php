@@ -92,7 +92,7 @@
                         </div>
                         <div class="ec-service-desc">
                             <h2>Free Shipping</h2>
-                            <p>Free shipping on all US order or order above $200</p>
+                            <p>Free shipping on all US order or order above {{ money(200) }}</p>
                         </div>
                     </div>
                 </div>
