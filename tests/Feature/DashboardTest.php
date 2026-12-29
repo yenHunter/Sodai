@@ -108,6 +108,33 @@ class DashboardTest extends TestCase
             ->assertDontSee('Refund #'.$refund->refund_number);
     }
 
+    public function test_topbar_notifications_follow_permissions_for_custom_roles(): void
+    {
+        $order = Order::factory()->withStatus('pending')->create();
+        $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+        $review = Review::factory()->create(['status' => 'pending']);
+        $customRoleAdmin = $this->createAdminWithPermissions(['dashboard.view', 'order.view'], 'custom-ops');
+
+        $this->actingAsAdmin($customRoleAdmin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$order->order_number)
+            ->assertDontSee('Refund #'.$refund->refund_number)
+            ->assertDontSee('New review from');
+
+        $customRoleAdmin = $this->createAdminWithPermissions(
+            ['dashboard.view', 'order.view', 'refund.view', 'review.view'],
+            'custom-ops'
+        );
+
+        $this->actingAsAdmin($customRoleAdmin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$order->order_number)
+            ->assertSee('Refund #'.$refund->refund_number)
+            ->assertSee('New review from');
+    }
+
     public function test_dismissed_notification_is_hidden_only_for_that_admin(): void
     {
         $order = Order::factory()->withStatus('pending')->create();

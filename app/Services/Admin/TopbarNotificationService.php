@@ -24,11 +24,20 @@ class TopbarNotificationService
 
     public const MAX_ITEMS = 8;
 
-    /** Roles that own each notification type. Permissions are checked too. */
+    /** Seeded roles that own each notification type. Permissions are checked too. */
     private const SOURCE_ROLES = [
         'order.view' => ['super-admin', 'manager', 'order-manager'],
         'refund.view' => ['super-admin', 'manager'],
         'review.view' => ['super-admin', 'manager', 'support'],
+    ];
+
+    /** Roles shipped by the seeder. Any other role is a custom role. */
+    private const SEEDED_ROLES = [
+        'super-admin',
+        'manager',
+        'order-manager',
+        'content-editor',
+        'support',
     ];
 
     /**
@@ -142,12 +151,28 @@ class TopbarNotificationService
     }
 
     /**
+     * A seeded role must be listed for the source; a custom role is allowed
+     * when the admin has the source permission.
+     *
      * @param  list<string>  $roles
      */
     private function canReceive(Admin $admin, array $roles, string $permission): bool
     {
-        return $admin->can($permission)
-            && array_intersect($roles, self::SOURCE_ROLES[$permission]) !== [];
+        if (! $admin->can($permission)) {
+            return false;
+        }
+
+        foreach ($roles as $role) {
+            if (in_array($role, self::SOURCE_ROLES[$permission], true)) {
+                return true;
+            }
+
+            if (! in_array($role, self::SEEDED_ROLES, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function excludeDismissed(Builder $query, Admin $admin, string $type, string $idColumn): void
