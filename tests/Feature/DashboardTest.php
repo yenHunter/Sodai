@@ -24,8 +24,8 @@ class DashboardTest extends TestCase
         'report.view', 'review.view', 'refund.view',
     ];
 
-    /** Queries for a full dashboard: permission checks, each widget once, layout setting, topbar notifications. */
-    private const FULL_QUERY_BUDGET = 25;
+    /** Queries for a full dashboard: permission checks, each widget once, layout setting, one topbar notification query per source. */
+    private const FULL_QUERY_BUDGET = 20;
 
     /** Queries for an admin who can open the dashboard but sees no widget. */
     private const EMPTY_QUERY_BUDGET = 4;
