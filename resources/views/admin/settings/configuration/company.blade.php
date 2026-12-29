@@ -190,13 +190,13 @@
                                     <input class="form-check-input" type="radio" name="currency_symbol_position"
                                         id="posBefore" value="before"
                                         {{ old('currency_symbol_position', $settings['currency_symbol_position'] ?? 'before') == 'before' ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="posBefore">Before ($100)</label>
+                                    <label class="form-check-label" for="posBefore">Before ({{ currency_symbol() }}100)</label>
                                 </div>
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="currency_symbol_position"
                                         id="posAfter" value="after"
                                         {{ old('currency_symbol_position', $settings['currency_symbol_position'] ?? '') == 'after' ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="posAfter">After (100$)</label>
+                                    <label class="form-check-label" for="posAfter">After (100{{ currency_symbol() }})</label>
                                 </div>
                             </div>
                         </div>
