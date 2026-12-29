@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Admin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 use Tests\Traits\AdminTestHelpers;
@@ -102,6 +104,53 @@ class AdminUserModuleTest extends TestCase
         $this->actingAsAdmin($admin)
             ->get(route('admin.users.profile.show'))
             ->assertOk();
+    }
+
+    public function test_profile_uses_the_default_avatar_then_replaces_only_uploaded_avatars(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createAdminWithPermissions([]);
+        $defaultAvatar = asset('images/users/user.png');
+
+        $this->actingAsAdmin($admin)
+            ->get(route('admin.users.profile.show'))
+            ->assertOk()
+            ->assertSee($defaultAvatar, false);
+
+        $this->actingAsAdmin($admin)
+            ->post(route('admin.users.profile.update'), [
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'avatar' => UploadedFile::fake()->image('first.png'),
+            ])
+            ->assertRedirect(route('admin.users.profile.edit'));
+
+        $firstAvatar = $admin->fresh()->avatar;
+        $this->assertNotNull($firstAvatar);
+        $this->assertNotSame(Admin::DEFAULT_AVATAR, $firstAvatar);
+        Storage::disk('public')->assertExists($firstAvatar);
+        $this->assertFileExists(public_path(Admin::DEFAULT_AVATAR));
+
+        $this->actingAsAdmin($admin)
+            ->get(route('admin.users.profile.show'))
+            ->assertOk()
+            ->assertSee(asset('storage/'.$firstAvatar), false)
+            ->assertDontSee($defaultAvatar, false);
+
+        $this->actingAsAdmin($admin)
+            ->post(route('admin.users.profile.update'), [
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'avatar' => UploadedFile::fake()->image('second.png'),
+            ])
+            ->assertRedirect(route('admin.users.profile.edit'));
+
+        $secondAvatar = $admin->fresh()->avatar;
+        $this->assertNotNull($secondAvatar);
+        $this->assertNotSame($firstAvatar, $secondAvatar);
+        Storage::disk('public')->assertMissing($firstAvatar);
+        Storage::disk('public')->assertExists($secondAvatar);
+        $this->assertFileExists(public_path(Admin::DEFAULT_AVATAR));
     }
 
     public function test_admin_can_update_own_profile(): void

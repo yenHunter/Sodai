@@ -217,7 +217,7 @@
                                             @forelse ($product->reviews as $review)
                                                 <div class="ec-t-review-item">
                                                     <div class="ec-t-review-avtar">
-                                                        <img src="{{ $review->user?->avatar_url ?? asset('visitor/images/review-image/1.jpg') }}"
+                                                        <img src="{{ $review->user?->avatar_url ?? asset('images/users/user.png') }}"
                                                             alt="">
                                                     </div>
                                                     <div class="ec-t-review-content">

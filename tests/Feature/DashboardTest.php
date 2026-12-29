@@ -24,8 +24,8 @@ class DashboardTest extends TestCase
         'report.view', 'review.view', 'refund.view',
     ];
 
-    /** Queries for a full dashboard: permission checks, each widget once, layout setting. */
-    private const FULL_QUERY_BUDGET = 17;
+    /** Queries for a full dashboard: permission checks, each widget once, layout setting, topbar notifications. */
+    private const FULL_QUERY_BUDGET = 25;
 
     /** Queries for an admin who can open the dashboard but sees no widget. */
     private const EMPTY_QUERY_BUDGET = 4;
@@ -51,6 +51,43 @@ class DashboardTest extends TestCase
         foreach (['Revenue (30 days)', 'Orders', 'Customers', 'Low / out of stock', 'Revenue trend', 'Top products', 'Recent orders', 'Low stock'] as $label) {
             $response->assertDontSee($label);
         }
+    }
+
+    public function test_topbar_notification_bell_replaces_customizer_and_lists_pending_work(): void
+    {
+        $admin = $this->createAdminWithPermissions(['dashboard.view', 'order.view', 'refund.view', 'review.view']);
+        $customer = User::factory()->create(['name' => 'Nadia Customer']);
+        $order = Order::factory()->withStatus('pending')->create(['user_id' => $customer->id]);
+        $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+        Review::factory()->create([
+            'user_id' => $customer->id,
+            'product_id' => Product::factory()->create(['name' => 'Tea Pot'])->id,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAsAdmin($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('id="notification-dropdown-people"', false)
+            ->assertSee('New order #'.$order->order_number)
+            ->assertSee('Refund #'.$refund->refund_number)
+            ->assertSee('New review from Nadia Customer')
+            ->assertSee('Waiting for moderation on Tea Pot')
+            ->assertDontSee('btn-theme-setting', false)
+            ->assertDontSee('theme-settings-offcanvas', false)
+            ->assertDontSee('Admin Customizer');
+    }
+
+    public function test_topbar_notifications_respect_admin_permissions(): void
+    {
+        $admin = $this->createAdminWithPermissions(['dashboard.view']);
+        Order::factory()->withStatus('pending')->create();
+
+        $this->actingAsAdmin($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('No new notifications.')
+            ->assertDontSee('Waiting for confirmation');
     }
 
     // ─────────────────────────────────────────────

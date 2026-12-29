@@ -6,9 +6,11 @@ use App\Mail\Admin\CustomerSetPasswordMail;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 use Tests\Traits\AdminTestHelpers;
 
@@ -34,6 +36,53 @@ class CustomerModuleTest extends TestCase
 
         $customer = User::where('email', 'jane@customer.com')->first();
         $this->assertNotEmpty($customer->password);
+    }
+
+    public function test_customer_profile_uses_the_default_avatar_then_replaces_only_uploaded_avatars(): void
+    {
+        Storage::fake('public');
+        $customer = User::factory()->create();
+        $defaultAvatar = asset('images/users/user.png');
+
+        $this->actingAs($customer, 'customer')
+            ->get(route('visitor.account.show'))
+            ->assertOk()
+            ->assertSee($defaultAvatar, false);
+
+        $this->actingAs($customer, 'customer')
+            ->post(route('visitor.account.update'), [
+                'name' => $customer->name,
+                'email' => $customer->email,
+                'avatar' => UploadedFile::fake()->image('first.png'),
+            ])
+            ->assertRedirect();
+
+        $firstAvatar = $customer->fresh()->avatar;
+        $this->assertNotNull($firstAvatar);
+        $this->assertNotSame(User::DEFAULT_AVATAR, $firstAvatar);
+        Storage::disk('public')->assertExists($firstAvatar);
+        $this->assertFileExists(public_path(User::DEFAULT_AVATAR));
+
+        $this->actingAs($customer, 'customer')
+            ->get(route('visitor.account.show'))
+            ->assertOk()
+            ->assertSee(asset('storage/'.$firstAvatar), false)
+            ->assertDontSee($defaultAvatar, false);
+
+        $this->actingAs($customer, 'customer')
+            ->post(route('visitor.account.update'), [
+                'name' => $customer->name,
+                'email' => $customer->email,
+                'avatar' => UploadedFile::fake()->image('second.png'),
+            ])
+            ->assertRedirect();
+
+        $secondAvatar = $customer->fresh()->avatar;
+        $this->assertNotNull($secondAvatar);
+        $this->assertNotSame($firstAvatar, $secondAvatar);
+        Storage::disk('public')->assertMissing($firstAvatar);
+        Storage::disk('public')->assertExists($secondAvatar);
+        $this->assertFileExists(public_path(User::DEFAULT_AVATAR));
     }
 
     public function test_customer_with_orders_cannot_be_deleted(): void

@@ -62,17 +62,64 @@
                     <i class="topbar-link-icon d-none" data-lucide="minimize"></i>
                 </button>
             </div>
-            <div class="topbar-item d-none d-sm-flex">
-                <button class="topbar-link btn-theme-setting" data-bs-target="#theme-settings-offcanvas" data-bs-toggle="offcanvas" type="button">
-                    <i class="topbar-link-icon" data-lucide="settings"></i>
-                </button>
+            <div class="topbar-item" id="notification-dropdown-people">
+                <div class="dropdown">
+                    <button aria-expanded="false" aria-haspopup="false" class="topbar-link dropdown-toggle drop-arrow-none"
+                        data-bs-auto-close="outside" data-bs-toggle="dropdown" type="button">
+                        <i class="topbar-link-icon animate-ring" data-lucide="bell"></i>
+                        @if (($topbarNotifications['total'] ?? 0) > 0)
+                            <span class="badge text-bg-danger badge-circle topbar-badge">
+                                {{ $topbarNotifications['total'] > 9 ? '9+' : $topbarNotifications['total'] }}
+                            </span>
+                        @endif
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end dropdown-menu-lg p-0">
+                        <div class="px-3 py-2 border-bottom">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <h6 class="m-0 fs-md fw-semibold">Notifications</h6>
+                                </div>
+                                <div class="col text-end">
+                                    <span class="badge badge-soft-success badge-label py-1">
+                                        {{ str_pad((string) ($topbarNotifications['total'] ?? 0), 2, '0', STR_PAD_LEFT) }} Notifications
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="max-height: 300px" data-simplebar="">
+                            @forelse (($topbarNotifications['items'] ?? collect()) as $notification)
+                                <a class="dropdown-item notification-item py-2 text-wrap"
+                                    href="{{ $notification['url'] }}">
+                                    <span class="d-flex align-items-center gap-3">
+                                        <span class="flex-shrink-0 position-relative">
+                                            <span
+                                                class="avatar-md rounded-circle bg-{{ $notification['color'] }}-subtle text-{{ $notification['color'] }} d-inline-flex align-items-center justify-content-center">
+                                                <i class="fs-lg" data-lucide="{{ $notification['icon'] }}"></i>
+                                            </span>
+                                        </span>
+                                        <span class="flex-grow-1 text-muted">
+                                            <span class="fw-medium text-body">{{ $notification['title'] }}</span>
+                                            {{ $notification['text'] }}
+                                            <br />
+                                            <span class="fs-xs">{{ $notification['time']->diffForHumans() }}</span>
+                                        </span>
+                                    </span>
+                                </a>
+                            @empty
+                                <div class="dropdown-item notification-item py-4 text-center text-muted text-wrap">
+                                    No new notifications.
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="topbar-item nav-user" id="simple-user-dropdown">
                 <div class="dropdown">
                     <button aria-expanded="false" aria-haspopup="false" class="topbar-link dropdown-toggle drop-arrow-none px-2 border-0 bg-transparent" data-bs-toggle="dropdown" type="button">
                         <img alt="{{ auth('admin')->user()?->name ?? 'Administrator' }}"
                             class="rounded-circle me-lg-2 d-flex"
-                            src="{{ auth('admin')->user()?->avatar_url ?? '/images/users/user-1.jpg' }}" width="32" />
+                            src="{{ auth('admin')->user()?->avatar_url ?? asset('images/users/user.png') }}" width="32" />
                         <div class="d-lg-flex align-items-center gap-1 d-none">
                             <h5 class="my-0">{{ auth('admin')->user()?->name ?? 'Administrator' }}</h5>
                             <i class="align-middle" data-lucide="chevron-down"></i>

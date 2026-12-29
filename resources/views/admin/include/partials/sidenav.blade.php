@@ -26,7 +26,7 @@
                  shortcut only; the account menu lives in the topbar. --}}
             <a class="link-reset" href="{{ route('admin.users.profile.show') }}" title="Open your profile">
                 <img alt="{{ $currentAdmin?->name ?? 'Administrator' }}" class="rounded-circle mb-2 avatar-md"
-                    src="{{ $currentAdmin?->avatar_url ?? asset('images/users/user-1.jpg') }}" />
+                    src="{{ $currentAdmin?->avatar_url ?? asset('images/users/user.png') }}" />
                 <span class="sidenav-user-name fw-bold">{{ $currentAdmin?->name ?? 'Administrator' }}</span>
                 <span class="fs-12 fw-semibold" data-lang="user-role">
                     {{ $currentAdmin?->getRoleNames()->first() ? ucfirst(str_replace('-', ' ', $currentAdmin->getRoleNames()->first())) : 'Administrator' }}

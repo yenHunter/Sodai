@@ -30,8 +30,6 @@
 
         </div>
 
-        @include("admin.include.partials.customizer")
-
     </div>
 
     @yield("scripts")

@@ -7,11 +7,7 @@
         <div class="col-md-4">
             <div class="card">
                 <div class="card-body text-center">
-                    @if ($admin->avatar_url)
-                        <img src="{{ $admin->avatar_url }}" class="rounded-circle avatar-xxl mb-3" alt="admin-avater">
-                    @else
-                        <img src="{{ asset('images/users/administrator.png') }}" class="rounded-circle avatar-xxl mb-3" alt="admin-avater">
-                    @endif
+                    <img src="{{ $admin->avatar_url }}" class="rounded-circle avatar-xxl mb-3" alt="admin-avater">
                     <h5 class="mb-1">{{ $admin->name }}</h5>
                     @foreach ($admin->roles as $role)
                         <span class="badge bg-info-subtle text-info">{{ $role->name }}</span>
