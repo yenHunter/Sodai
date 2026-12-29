@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Mail\Admin\CustomerSetPasswordMail;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\Admin\CustomerService;
+use App\Services\Visitor\AccountService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -83,6 +85,50 @@ class CustomerModuleTest extends TestCase
         Storage::disk('public')->assertMissing($firstAvatar);
         Storage::disk('public')->assertExists($secondAvatar);
         $this->assertFileExists(public_path(User::DEFAULT_AVATAR));
+    }
+
+    public function test_failed_avatar_upload_keeps_the_current_customer_picture(): void
+    {
+        Storage::fake('public');
+        $failingUpload = \Mockery::mock(UploadedFile::class);
+        $failingUpload->shouldReceive('getClientOriginalExtension')->andReturn('png');
+        $failingUpload->shouldReceive('storeAs')->andThrow(new \RuntimeException('Upload failed'));
+
+        $selfCustomer = User::factory()->create(['avatar' => 'customers/avatars/self-old.png']);
+        Storage::disk('public')->put('customers/avatars/self-old.png', 'old-avatar');
+
+        try {
+            app(AccountService::class)->updateProfile($selfCustomer, [
+                'name' => $selfCustomer->name,
+                'email' => $selfCustomer->email,
+                'avatar' => $failingUpload,
+            ]);
+            $this->fail('Expected the own-profile avatar upload to fail.');
+        } catch (\Throwable $e) {
+            $this->assertStringContainsString('Upload failed', $e->getMessage());
+        }
+
+        $this->assertSame('customers/avatars/self-old.png', $selfCustomer->fresh()->avatar);
+        Storage::disk('public')->assertExists('customers/avatars/self-old.png');
+
+        $adminEditedCustomer = User::factory()->create(['avatar' => 'customers/avatars/admin-old.png']);
+        Storage::disk('public')->put('customers/avatars/admin-old.png', 'old-avatar');
+
+        try {
+            app(CustomerService::class)->update($adminEditedCustomer, [
+                'name' => $adminEditedCustomer->name,
+                'email' => $adminEditedCustomer->email,
+                'phone' => $adminEditedCustomer->phone,
+                'status' => $adminEditedCustomer->status,
+                'avatar' => $failingUpload,
+            ]);
+            $this->fail('Expected the admin-edit avatar upload to fail.');
+        } catch (\Throwable $e) {
+            $this->assertStringContainsString('Upload failed', $e->getMessage());
+        }
+
+        $this->assertSame('customers/avatars/admin-old.png', $adminEditedCustomer->fresh()->avatar);
+        Storage::disk('public')->assertExists('customers/avatars/admin-old.png');
     }
 
     public function test_customer_with_orders_cannot_be_deleted(): void

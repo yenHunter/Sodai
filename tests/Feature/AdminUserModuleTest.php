@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Services\Admin\AdminService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -151,6 +152,33 @@ class AdminUserModuleTest extends TestCase
         Storage::disk('public')->assertMissing($firstAvatar);
         Storage::disk('public')->assertExists($secondAvatar);
         $this->assertFileExists(public_path(Admin::DEFAULT_AVATAR));
+    }
+
+    public function test_failed_avatar_upload_keeps_the_current_admin_picture(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createAdminWithPermissions([]);
+        $oldAvatar = 'admins/avatars/old.png';
+        $admin->update(['avatar' => $oldAvatar]);
+        Storage::disk('public')->put($oldAvatar, 'old-avatar');
+
+        $failingUpload = \Mockery::mock(UploadedFile::class);
+        $failingUpload->shouldReceive('getClientOriginalExtension')->andReturn('png');
+        $failingUpload->shouldReceive('storeAs')->andThrow(new \RuntimeException('Upload failed'));
+
+        try {
+            app(AdminService::class)->updateOwnProfile($admin, [
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'avatar' => $failingUpload,
+            ]);
+            $this->fail('Expected the avatar upload to fail.');
+        } catch (\Throwable $e) {
+            $this->assertStringContainsString('Upload failed', $e->getMessage());
+        }
+
+        $this->assertSame($oldAvatar, $admin->fresh()->avatar);
+        Storage::disk('public')->assertExists($oldAvatar);
     }
 
     public function test_admin_can_update_own_profile(): void

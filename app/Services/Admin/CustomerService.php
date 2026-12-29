@@ -53,25 +53,41 @@ class CustomerService
 
     public function update(User $customer, array $data): User
     {
-        return DB::transaction(function () use ($customer, $data) {
+        $oldAvatar = null;
+        $newAvatar = null;
 
-            $avatarPath = $customer->avatar;
+        try {
+            $updated = DB::transaction(function () use ($customer, $data, &$oldAvatar, &$newAvatar) {
+                $avatarPath = $customer->avatar;
 
-            if (! empty($data['avatar'])) {
-                $this->deleteAvatar($customer->avatar);
-                $avatarPath = $this->uploadAvatar($data['avatar']);
+                if (! empty($data['avatar'])) {
+                    $oldAvatar = $customer->avatar;
+                    $newAvatar = $avatarPath = $this->uploadAvatar($data['avatar']);
+                }
+
+                $customer->update([
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                    'phone' => $data['phone'] ?? null,
+                    'avatar' => $avatarPath,
+                    'status' => $data['status'],
+                ]);
+
+                return $customer->fresh();
+            });
+        } catch (\Throwable $e) {
+            if ($newAvatar) {
+                $this->deleteAvatar($newAvatar);
             }
 
-            $customer->update([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'phone' => $data['phone'] ?? null,
-                'avatar' => $avatarPath,
-                'status' => $data['status'],
-            ]);
+            throw $e;
+        }
 
-            return $customer->fresh();
-        });
+        if ($oldAvatar && $oldAvatar !== $newAvatar) {
+            $this->deleteAvatar($oldAvatar);
+        }
+
+        return $updated;
     }
 
     // ─────────────────────────────────────────────
