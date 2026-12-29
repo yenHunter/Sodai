@@ -37,7 +37,7 @@ class UpdateRefundRequest extends FormRequest
 
                     $remaining = (float) $order->total_amount - $alreadyCommitted;
                     if ($value > $remaining) {
-                        $fail("Refund amount cannot exceed the remaining refundable balance of \${$remaining}.");
+                        $fail('Refund amount cannot exceed the remaining refundable balance of '.money($remaining).'.');
                     }
                 },
             ],

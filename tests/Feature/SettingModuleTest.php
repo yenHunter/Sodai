@@ -50,6 +50,21 @@ class SettingModuleTest extends TestCase
         $this->assertEquals('BDT', Setting::get('company', 'currency'));
     }
 
+    public function test_company_page_symbol_position_labels_use_configured_currency(): void
+    {
+        $admin = $this->createAdminWithPermissions(['setting.view', 'setting.edit']);
+
+        foreach (['BDT' => '৳', 'USD' => '$'] as $code => $symbol) {
+            Setting::setMany('company', ['currency' => $code]);
+
+            $this->actingAsAdmin($admin)
+                ->get(route('admin.settings.company'))
+                ->assertOk()
+                ->assertSee("Before ({$symbol}100)")
+                ->assertSee("After (100{$symbol})");
+        }
+    }
+
     public function test_company_settings_require_name_and_email(): void
     {
         $admin = $this->createAdminWithPermissions(['setting.view', 'setting.edit']);

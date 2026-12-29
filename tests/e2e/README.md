@@ -39,7 +39,7 @@ The same seeder creates the checkout fixtures used by `checkout.spec.js`:
 
 | Fixture | Value |
 |---|---|
-| Product | `/products/e2e-checkout-product` ($100, 50 in stock) |
+| Product | `/products/e2e-checkout-product` (৳100, 50 in stock) |
 | Coupon | `E2ECHECKOUT` (10% off) |
 | Guest checkout | enabled via the `order.allow_guest_checkout` setting |
 | Accessory product | `E2E Accessory Product` in category `E2E Accessories` (used by `admin-products-export.spec.js`) |
@@ -47,6 +47,7 @@ The same seeder creates the checkout fixtures used by `checkout.spec.js`:
 | Delivered order | `E2E-ORD-DELIVERED` (used by `admin-orders-export.spec.js`) |
 | Pending order | `E2E-ORD-PENDING` (used by `admin-orders-export.spec.js`) |
 | Archived order | `E2E-ORD-ARCHIVED` (dated 30 days ago, outside the export spec's date window) |
+| Dashboard preview | `admin-dashboard.spec.js` logs in as the demo admin; the delivered and pending orders, `E2E Checkout Product` and `E2E Out Of Stock Product` fill the cards, lists and revenue chart |
 
 ## CI
 

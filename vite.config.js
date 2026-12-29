@@ -29,6 +29,9 @@ export default defineConfig({
 
                 // ================ Admin Pages Starts =================
 
+                // ───────────── Dashboard ─────────────
+                'resources/js/pages/admin-main-dashboard.js',
+
                 // ───────────── Auth Pages ─────────────
                 'resources/js/pages/admin-auth-login.js',
                 'resources/js/pages/admin-auth-forgot-password.js',

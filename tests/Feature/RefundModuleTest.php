@@ -43,6 +43,36 @@ class RefundModuleTest extends TestCase
             ->assertSessionHasErrors('amount');
     }
 
+    public function test_refund_validation_message_uses_configured_currency_symbol(): void
+    {
+        $admin = $this->createAdminWithPermissions(['refund.view', 'refund.create', 'refund.edit']);
+        $order = Order::factory()->create(['total_amount' => 100]);
+
+        foreach (['BDT' => '৳100.00', 'USD' => '$100.00'] as $code => $expected) {
+            Setting::setMany('company', ['currency' => $code, 'currency_symbol_position' => 'before']);
+
+            $this->actingAsAdmin($admin)
+                ->post(route('admin.ecommerce.refund.store'), [
+                    'order_id' => $order->id,
+                    'amount' => 150,
+                    'reason' => 'Too much',
+                ])
+                ->assertSessionHasErrors(['amount' => "Refund amount cannot exceed the remaining refundable balance of {$expected}."]);
+
+            $refund = Refund::factory()->create(['order_id' => $order->id, 'amount' => 10, 'status' => 'pending']);
+
+            $this->actingAsAdmin($admin)
+                ->post(route('admin.ecommerce.refund.update', $refund), [
+                    'order_id' => $order->id,
+                    'amount' => 150,
+                    'reason' => 'Too much',
+                ])
+                ->assertSessionHasErrors(['amount' => "Refund amount cannot exceed the remaining refundable balance of {$expected}."]);
+
+            $refund->delete();
+        }
+    }
+
     public function test_multiple_pending_refunds_cannot_collectively_exceed_order_total(): void
     {
         $admin = $this->createAdminWithPermissions(['refund.view', 'refund.create']);

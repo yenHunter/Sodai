@@ -10,6 +10,9 @@ use App\Models\Setting;
  */
 class Currency
 {
+    /** Default currency code when the Company settings have no currency saved. */
+    public const DEFAULT_CODE = 'BDT';
+
     /** Fallback symbol per ISO currency code; unknown codes fall back to the code itself. */
     public const SYMBOLS = [
         'BDT' => '৳',
@@ -21,10 +24,10 @@ class Currency
 
     public static function code(?string $code = null): string
     {
-        $code ??= (string) Setting::get('company', 'currency', 'USD');
+        $code ??= (string) Setting::get('company', 'currency', self::DEFAULT_CODE);
         $code = strtoupper(trim($code));
 
-        return $code !== '' ? $code : 'USD';
+        return $code !== '' ? $code : self::DEFAULT_CODE;
     }
 
     public static function symbol(?string $code = null): string

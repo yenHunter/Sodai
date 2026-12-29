@@ -170,10 +170,10 @@
                             </label>
                             <select class="form-select @error('currency') is-invalid @enderror" id="currency"
                                 name="currency" required>
-                                @foreach (['USD' => '$ US Dollar', 'BDT' => '৳ Bangladeshi Taka', 'EUR' => '€ Euro', 'GBP' => '£ British Pound', 'INR' => '₹ Indian Rupee'] as $code => $label)
+                                @foreach (['USD' => 'US Dollar', 'BDT' => 'Bangladeshi Taka', 'EUR' => 'Euro', 'GBP' => 'British Pound', 'INR' => 'Indian Rupee'] as $code => $label)
                                     <option value="{{ $code }}"
-                                        {{ old('currency', $settings['currency'] ?? 'BDT') == $code ? 'selected' : '' }}>
-                                        {{ $code }} — {{ $label }}
+                                        {{ old('currency', $settings['currency'] ?? \App\Support\Currency::DEFAULT_CODE) == $code ? 'selected' : '' }}>
+                                        {{ $code }} — {{ currency_symbol($code) }} {{ $label }}
                                     </option>
                                 @endforeach
                             </select>
@@ -190,13 +190,13 @@
                                     <input class="form-check-input" type="radio" name="currency_symbol_position"
                                         id="posBefore" value="before"
                                         {{ old('currency_symbol_position', $settings['currency_symbol_position'] ?? 'before') == 'before' ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="posBefore">Before ($100)</label>
+                                    <label class="form-check-label" for="posBefore">Before ({{ currency_symbol() }}100)</label>
                                 </div>
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="currency_symbol_position"
                                         id="posAfter" value="after"
                                         {{ old('currency_symbol_position', $settings['currency_symbol_position'] ?? '') == 'after' ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="posAfter">After (100$)</label>
+                                    <label class="form-check-label" for="posAfter">After (100{{ currency_symbol() }})</label>
                                 </div>
                             </div>
                         </div>
