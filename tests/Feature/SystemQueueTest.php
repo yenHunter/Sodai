@@ -144,14 +144,18 @@ class SystemQueueTest extends TestCase
         $this->recordFailedJob('emails', 'App\\Mail\\Customer\\PaymentConfirmationMail');
         $this->recordFailedJob('default', 'App\\Mail\\Admin\\QueueBusyAlertMail');
 
-        $this->actingAsAdmin($admin)
+        $response = $this->actingAsAdmin($admin)
             ->get(route('admin.system.queued-jobs.index', [
                 'tab' => 'failed',
                 'failed_queue' => 'default',
             ]))
             ->assertOk()
-            ->assertSee('QueueBusyAlertMail')
-            ->assertDontSee('PaymentConfirmationMail');
+            ->assertSee('QueueBusyAlertMail');
+
+        // The topbar now lists every failed job as a notification, so check
+        // the filtered table through its view data instead of the full page.
+        $response->assertViewHas('failedJobs', fn ($paginator) => $paginator->getCollection()
+            ->pluck('job_class')->all() === ['App\\Mail\\Admin\\QueueBusyAlertMail']);
     }
 
     public function test_super_admin_can_filter_failed_jobs_by_job_class(): void
@@ -160,14 +164,16 @@ class SystemQueueTest extends TestCase
         $this->recordFailedJob('emails', 'App\\Mail\\Customer\\PaymentConfirmationMail');
         $this->recordFailedJob('default', 'App\\Mail\\Admin\\QueueBusyAlertMail');
 
-        $this->actingAsAdmin($admin)
+        $response = $this->actingAsAdmin($admin)
             ->get(route('admin.system.queued-jobs.index', [
                 'tab' => 'failed',
                 'failed_job_class' => 'PaymentConfirmationMail',
             ]))
             ->assertOk()
-            ->assertSee('PaymentConfirmationMail')
-            ->assertDontSee('QueueBusyAlertMail');
+            ->assertSee('PaymentConfirmationMail');
+
+        $response->assertViewHas('failedJobs', fn ($paginator) => $paginator->getCollection()
+            ->pluck('job_class')->all() === ['App\\Mail\\Customer\\PaymentConfirmationMail']);
     }
 
     public function test_super_admin_can_retry_a_failed_job(): void
