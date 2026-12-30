@@ -200,6 +200,109 @@ class DashboardTest extends TestCase
             ->assertSee('Low stock: Almost Gone Kettle');
     }
 
+    public function test_topbar_shows_failed_jobs_only_for_admins_with_system_view(): void
+    {
+        $this->recordFailedJob('App\\Mail\\Customer\\PaymentConfirmationMail', 'emails');
+
+        $superAdmin = $this->createSuperAdmin();
+        $customRoleAdmin = $this->createAdminWithPermissions(['dashboard.view', 'system.view'], 'ops-role');
+        $manager = $this->createAdminWithPermissions(['dashboard.view', 'system.view'], 'manager');
+        $withoutPermission = $this->createAdminWithPermissions(['dashboard.view'], 'ops-role-readonly');
+
+        $this->actingAsAdmin($superAdmin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Failed job: PaymentConfirmationMail')
+            ->assertSee('Queue: emails');
+
+        // A custom role gets the source by its system.view permission.
+        $this->actingAsAdmin($customRoleAdmin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Failed job: PaymentConfirmationMail');
+
+        // A seeded role not on the failed-job role list gets nothing, even with the permission.
+        $this->actingAsAdmin($manager)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Failed job: PaymentConfirmationMail');
+
+        $this->actingAsAdmin($withoutPermission)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Failed job: PaymentConfirmationMail');
+    }
+
+    public function test_topbar_failed_job_query_runs_once_per_source(): void
+    {
+        foreach (range(1, 7) as $i) {
+            $this->recordFailedJob('App\\Jobs\\Job'.$i, 'default', now()->subMinutes($i));
+        }
+
+        $superAdmin = $this->createSuperAdmin();
+        $queries = $this->countDashboardQueries($superAdmin);
+        $failedJobQueries = $queries->filter(
+            fn (array $query) => str_contains($query['query'], 'from "failed_jobs"')
+        );
+
+        $this->assertCount(1, $failedJobQueries, "Failed-job notifications must run one query:\n".$queries->pluck('query')->implode("\n"));
+    }
+
+    public function test_failed_job_dismissal_and_mark_all_as_read_apply_per_admin(): void
+    {
+        $firstId = $this->recordFailedJob('App\\Jobs\\FirstFailure', 'emails');
+        $secondId = $this->recordFailedJob('App\\Jobs\\SecondFailure', 'default');
+        $adminA = $this->createSuperAdmin();
+        $adminB = $this->createSuperAdmin();
+
+        $this->actingAsAdmin($adminA)
+            ->post(route('admin.notifications.dismiss'), ['type' => 'failed_job', 'id' => $firstId])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('admin_notification_dismissals', [
+            'admin_id' => $adminA->id,
+            'notification_type' => 'failed_job',
+            'notification_id' => $firstId,
+        ]);
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Failed job: FirstFailure')
+            ->assertSee('Failed job: SecondFailure');
+
+        $this->actingAsAdmin($adminB)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Failed job: FirstFailure')
+            ->assertSee('Failed job: SecondFailure');
+
+        $this->actingAsAdmin($adminA)
+            ->from(route('admin.dashboard'))
+            ->post(route('admin.notifications.read-all'))
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->assertDatabaseHas('admin_notification_dismissals', [
+            'admin_id' => $adminA->id,
+            'notification_type' => 'failed_job',
+            'notification_id' => $secondId,
+        ]);
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('No new notifications.');
+
+        // A later failed job still shows for the same admin.
+        $this->recordFailedJob('App\\Jobs\\LaterFailure', 'emails');
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Failed job: LaterFailure')
+            ->assertDontSee('Failed job: SecondFailure');
+    }
+
     public function test_dismissed_notification_is_hidden_only_for_that_admin(): void
     {
         $order = Order::factory()->withStatus('pending')->create();
@@ -556,6 +659,21 @@ class DashboardTest extends TestCase
         foreach (['reviews', 'refunds', 'products', 'product_variants'] as $table) {
             $this->assertStringNotContainsString('from "'.$table.'"', $sql);
         }
+    }
+
+    private function recordFailedJob(string $jobClass, string $queue = 'emails', ?\DateTimeInterface $failedAt = null): int
+    {
+        return DB::table('failed_jobs')->insertGetId([
+            'uuid' => (string) str()->uuid(),
+            'connection' => 'database',
+            'queue' => $queue,
+            'payload' => json_encode([
+                'displayName' => $jobClass,
+                'job' => 'Illuminate\\Queue\\CallQueuedHandler@call',
+            ]),
+            'exception' => "RuntimeException: SMTP connection failed\nStack trace: #0 {main}",
+            'failed_at' => $failedAt ?? now(),
+        ]);
     }
 
     private function countDashboardQueries(Admin $admin): Collection

@@ -15,7 +15,7 @@ class DismissNotificationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', 'in:order,refund,review,low_stock'],
+            'type' => ['required', 'in:order,refund,review,low_stock,failed_job'],
             'id' => ['required', 'integer', 'min:1'],
         ];
     }

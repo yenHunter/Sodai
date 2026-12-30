@@ -8,6 +8,8 @@ use App\Models\ProductVariant;
 use App\Models\Refund;
 use App\Models\Review;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -43,6 +45,10 @@ class TopbarNotificationService
         'low_stock' => [
             'permissions' => ['report.view', 'product.view'],
             'roles' => ['super-admin', 'manager'],
+        ],
+        'failed_job' => [
+            'permissions' => ['system.view'],
+            'roles' => ['super-admin'],
         ],
     ];
 
@@ -174,6 +180,38 @@ class TopbarNotificationService
             });
         }
 
+        if ($this->canReceive($admin, $roles, 'failed_job')) {
+            $failedJobs = $this->failedJobQuery($admin)
+                ->select(['failed_jobs.id', 'failed_jobs.queue', 'failed_jobs.payload', 'failed_jobs.failed_at'])
+                ->selectRaw('COUNT(*) OVER () as pending_total')
+                ->orderByDesc('failed_jobs.failed_at')
+                ->orderByDesc('failed_jobs.id')
+                ->limit(self::PER_SOURCE)
+                ->get();
+
+            $total += (int) ($failedJobs->first()->pending_total ?? 0);
+
+            $failedJobs->each(function (object $job) use ($items) {
+                $payload = json_decode((string) $job->payload, true);
+                $class = is_array($payload) ? ($payload['displayName'] ?? $payload['job'] ?? null) : null;
+                $name = is_string($class) && trim($class) !== ''
+                    ? class_basename(trim($class))
+                    : 'Unknown job';
+                $queue = trim((string) $job->queue) ?: 'default';
+
+                $items->push([
+                    'type' => 'failed_job',
+                    'id' => $job->id,
+                    'icon' => 'triangle-alert',
+                    'color' => 'danger',
+                    'title' => 'Failed job: '.$name,
+                    'text' => 'Queue: '.$queue,
+                    'url' => route('admin.system.queued-jobs.index', ['tab' => 'failed']),
+                    'time' => Carbon::parse($job->failed_at),
+                ]);
+            });
+        }
+
         return [
             'items' => $items->sortByDesc('time')->take(self::MAX_ITEMS)->values(),
             'total' => $total,
@@ -196,6 +234,7 @@ class TopbarNotificationService
             'refund' => fn () => $this->refundQuery($admin)->pluck('refunds.id'),
             'review' => fn () => $this->reviewQuery($admin)->pluck('reviews.id'),
             'low_stock' => fn () => $this->lowStockQuery($admin)->pluck('product_variants.id'),
+            'failed_job' => fn () => $this->failedJobQuery($admin)->pluck('failed_jobs.id'),
         ];
 
         foreach ($sources as $type => $ids) {
@@ -276,6 +315,14 @@ class TopbarNotificationService
         return $query;
     }
 
+    private function failedJobQuery(Admin $admin): QueryBuilder
+    {
+        $query = DB::table('failed_jobs');
+        $this->excludeDismissed($query, $admin, 'failed_job', 'failed_jobs.id');
+
+        return $query;
+    }
+
     /**
      * Every source permission is required. A seeded role must be listed for
      * the source; a custom role is allowed by its permissions.
@@ -303,7 +350,7 @@ class TopbarNotificationService
         return false;
     }
 
-    private function excludeDismissed(Builder $query, Admin $admin, string $type, string $idColumn): void
+    private function excludeDismissed(Builder|QueryBuilder $query, Admin $admin, string $type, string $idColumn): void
     {
         $query->whereNotExists(function ($sub) use ($admin, $type, $idColumn) {
             $sub->selectRaw('1')
