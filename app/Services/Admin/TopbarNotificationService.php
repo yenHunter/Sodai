@@ -9,6 +9,7 @@ use App\Models\Refund;
 use App\Models\Review;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Builds the admin topbar notification list from pending work relevant to the
@@ -64,15 +65,12 @@ class TopbarNotificationService
         $roles = $admin->getRoleNames()->all();
 
         if ($this->canReceive($admin, $roles, 'order')) {
-            $orders = Order::where('status', 'pending')
+            $orders = $this->orderQuery($admin)
                 ->select(['orders.id', 'orders.order_number', 'orders.created_at'])
                 ->selectRaw('COUNT(*) OVER () as pending_total')
                 ->orderByDesc('orders.created_at')
-                ->limit(self::PER_SOURCE);
-
-            $this->excludeDismissed($orders, $admin, 'order', 'orders.id');
-
-            $orders = $orders->get();
+                ->limit(self::PER_SOURCE)
+                ->get();
 
             $total += (int) ($orders->first()->pending_total ?? 0);
 
@@ -91,15 +89,12 @@ class TopbarNotificationService
         }
 
         if ($this->canReceive($admin, $roles, 'refund')) {
-            $refunds = Refund::where('status', 'pending')
+            $refunds = $this->refundQuery($admin)
                 ->select(['refunds.id', 'refunds.refund_number', 'refunds.amount', 'refunds.created_at'])
                 ->selectRaw('COUNT(*) OVER () as pending_total')
                 ->orderByDesc('refunds.created_at')
-                ->limit(self::PER_SOURCE);
-
-            $this->excludeDismissed($refunds, $admin, 'refund', 'refunds.id');
-
-            $refunds = $refunds->get();
+                ->limit(self::PER_SOURCE)
+                ->get();
 
             $total += (int) ($refunds->first()->pending_total ?? 0);
 
@@ -118,16 +113,7 @@ class TopbarNotificationService
         }
 
         if ($this->canReceive($admin, $roles, 'review')) {
-            $reviews = Review::query()
-                ->where('reviews.status', 'pending')
-                ->leftJoin('users', function ($join) {
-                    $join->on('users.id', '=', 'reviews.user_id')
-                        ->whereNull('users.deleted_at');
-                })
-                ->leftJoin('products', function ($join) {
-                    $join->on('products.id', '=', 'reviews.product_id')
-                        ->whereNull('products.deleted_at');
-                })
+            $reviews = $this->reviewQuery($admin)
                 ->select([
                     'reviews.id',
                     'reviews.created_at',
@@ -136,11 +122,8 @@ class TopbarNotificationService
                 ])
                 ->selectRaw('COUNT(*) OVER () as pending_total')
                 ->orderByDesc('reviews.created_at')
-                ->limit(self::PER_SOURCE);
-
-            $this->excludeDismissed($reviews, $admin, 'review', 'reviews.id');
-
-            $reviews = $reviews->get();
+                ->limit(self::PER_SOURCE)
+                ->get();
 
             $total += (int) ($reviews->first()->pending_total ?? 0);
 
@@ -159,20 +142,7 @@ class TopbarNotificationService
         }
 
         if ($this->canReceive($admin, $roles, 'low_stock')) {
-            $lowStock = ProductVariant::query()
-                ->join('products', function ($join) {
-                    $join->on('products.id', '=', 'product_variants.product_id')
-                        ->where('products.is_active', true)
-                        ->whereNull('products.deleted_at');
-                })
-                ->where('product_variants.is_active', true)
-                ->where(function ($query) {
-                    $query->where('product_variants.stock_quantity', '<=', 0)
-                        ->orWhere(function ($low) {
-                            $low->where('product_variants.stock_quantity', '>', 0)
-                                ->whereColumn('product_variants.stock_quantity', '<=', 'product_variants.low_stock_threshold');
-                        });
-                })
+            $lowStock = $this->lowStockQuery($admin)
                 ->select([
                     'product_variants.id',
                     'product_variants.product_id',
@@ -183,11 +153,8 @@ class TopbarNotificationService
                 ])
                 ->selectRaw('COUNT(*) OVER () as pending_total')
                 ->orderBy('product_variants.stock_quantity')
-                ->limit(self::PER_SOURCE);
-
-            $this->excludeDismissed($lowStock, $admin, 'low_stock', 'product_variants.id');
-
-            $lowStock = $lowStock->get();
+                ->limit(self::PER_SOURCE)
+                ->get();
 
             $total += (int) ($lowStock->first()->pending_total ?? 0);
 
@@ -211,6 +178,102 @@ class TopbarNotificationService
             'items' => $items->sortByDesc('time')->take(self::MAX_ITEMS)->values(),
             'total' => $total,
         ];
+    }
+
+    /**
+     * Dismiss every pending item the admin can currently receive, so the
+     * topbar list and badge clear for this admin only. New items that arrive
+     * later are not affected. Returns the number of items dismissed.
+     */
+    public function dismissAll(Admin $admin): int
+    {
+        $roles = $admin->getRoleNames()->all();
+        $now = now();
+        $rows = [];
+
+        $sources = [
+            'order' => fn () => $this->orderQuery($admin)->pluck('orders.id'),
+            'refund' => fn () => $this->refundQuery($admin)->pluck('refunds.id'),
+            'review' => fn () => $this->reviewQuery($admin)->pluck('reviews.id'),
+            'low_stock' => fn () => $this->lowStockQuery($admin)->pluck('product_variants.id'),
+        ];
+
+        foreach ($sources as $type => $ids) {
+            if (! $this->canReceive($admin, $roles, $type)) {
+                continue;
+            }
+
+            foreach ($ids() as $id) {
+                $rows[] = [
+                    'admin_id' => $admin->id,
+                    'notification_type' => $type,
+                    'notification_id' => $id,
+                    'dismissed_at' => $now,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+        }
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('admin_notification_dismissals')->insertOrIgnore($chunk);
+        }
+
+        return count($rows);
+    }
+
+    private function orderQuery(Admin $admin): Builder
+    {
+        $query = Order::where('status', 'pending');
+        $this->excludeDismissed($query, $admin, 'order', 'orders.id');
+
+        return $query;
+    }
+
+    private function refundQuery(Admin $admin): Builder
+    {
+        $query = Refund::where('status', 'pending');
+        $this->excludeDismissed($query, $admin, 'refund', 'refunds.id');
+
+        return $query;
+    }
+
+    private function reviewQuery(Admin $admin): Builder
+    {
+        $query = Review::query()
+            ->where('reviews.status', 'pending')
+            ->leftJoin('users', function ($join) {
+                $join->on('users.id', '=', 'reviews.user_id')
+                    ->whereNull('users.deleted_at');
+            })
+            ->leftJoin('products', function ($join) {
+                $join->on('products.id', '=', 'reviews.product_id')
+                    ->whereNull('products.deleted_at');
+            });
+        $this->excludeDismissed($query, $admin, 'review', 'reviews.id');
+
+        return $query;
+    }
+
+    private function lowStockQuery(Admin $admin): Builder
+    {
+        $query = ProductVariant::query()
+            ->join('products', function ($join) {
+                $join->on('products.id', '=', 'product_variants.product_id')
+                    ->where('products.is_active', true)
+                    ->whereNull('products.deleted_at');
+            })
+            ->where('product_variants.is_active', true)
+            ->where(function ($query) {
+                $query->where('product_variants.stock_quantity', '<=', 0)
+                    ->orWhere(function ($low) {
+                        $low->where('product_variants.stock_quantity', '>', 0)
+                            ->whereColumn('product_variants.stock_quantity', '<=', 'product_variants.low_stock_threshold');
+                    });
+            });
+        $this->excludeDismissed($query, $admin, 'low_stock', 'product_variants.id');
+
+        return $query;
     }
 
     /**

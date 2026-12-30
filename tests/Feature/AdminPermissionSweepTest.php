@@ -37,6 +37,7 @@ class AdminPermissionSweepTest extends TestCase
         'admin.users.profile.update',
         'admin.users.profile.password',
         'admin.notifications.dismiss',
+        'admin.notifications.read-all',
     ];
 
     /** @return Route[] */

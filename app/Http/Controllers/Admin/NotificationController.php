@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Notification\DismissNotificationRequest;
+use App\Services\Admin\TopbarNotificationService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -25,6 +26,15 @@ class NotificationController extends Controller
                 'updated_at' => now(),
             ]
         );
+
+        return back();
+    }
+
+    public function markAllRead(TopbarNotificationService $notifications)
+    {
+        $admin = Auth::guard('admin')->user();
+
+        $notifications->dismissAll($admin);
 
         return back();
     }

@@ -228,6 +228,95 @@ class DashboardTest extends TestCase
             ->assertSee('New order #'.$order->order_number);
     }
 
+    public function test_mark_all_as_read_hides_all_current_items_only_for_that_admin(): void
+    {
+        $permissions = ['dashboard.view', 'order.view', 'refund.view', 'review.view', 'report.view', 'product.view'];
+        $adminA = $this->createAdminWithPermissions($permissions, 'manager');
+        $adminB = $this->createAdminWithPermissions($permissions, 'manager');
+
+        $customer = User::factory()->create(['name' => 'Mila Reader']);
+        $order = Order::factory()->withStatus('pending')->create(['user_id' => $customer->id]);
+        $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+        $review = Review::factory()->create([
+            'user_id' => $customer->id,
+            'product_id' => Product::factory()->create(['name' => 'Mark All Mug'])->id,
+            'status' => 'pending',
+        ]);
+        $variant = Product::factory()->create(['name' => 'Mark All Kettle'])->defaultVariant;
+        $variant->update(['stock_quantity' => 1, 'low_stock_threshold' => 5]);
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Mark all as read')
+            ->assertSee('New order #'.$order->order_number)
+            ->assertSee('Refund #'.$refund->refund_number)
+            ->assertSee('New review from Mila Reader')
+            ->assertSee('Low stock: Mark All Kettle');
+
+        $this->actingAsAdmin($adminA)
+            ->post(route('admin.notifications.read-all'))
+            ->assertRedirect();
+
+        foreach (['order' => $order->id, 'refund' => $refund->id, 'review' => $review->id, 'low_stock' => $variant->id] as $type => $id) {
+            $this->assertDatabaseHas('admin_notification_dismissals', [
+                'admin_id' => $adminA->id,
+                'notification_type' => $type,
+                'notification_id' => $id,
+            ]);
+        }
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('00 Notifications')
+            ->assertSee('No new notifications.')
+            ->assertDontSee('Mark all as read')
+            ->assertDontSee('New order #'.$order->order_number)
+            ->assertDontSee('Refund #'.$refund->refund_number)
+            ->assertDontSee('New review from Mila Reader')
+            ->assertDontSee('Low stock: Mark All Kettle');
+
+        $this->actingAsAdmin($adminB)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$order->order_number)
+            ->assertSee('Refund #'.$refund->refund_number)
+            ->assertSee('New review from Mila Reader')
+            ->assertSee('Low stock: Mark All Kettle');
+
+        // Items that arrive after the action still show for the same admin.
+        $newOrder = Order::factory()->withStatus('pending')->create(['user_id' => $customer->id]);
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$newOrder->order_number)
+            ->assertDontSee('New order #'.$order->order_number);
+    }
+
+    public function test_mark_all_as_read_only_dismisses_sources_the_admin_can_receive(): void
+    {
+        $admin = $this->createAdminWithPermissions(['dashboard.view', 'order.view'], 'order-manager');
+        $order = Order::factory()->withStatus('pending')->create();
+        $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+
+        $this->actingAsAdmin($admin)
+            ->post(route('admin.notifications.read-all'))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('admin_notification_dismissals', [
+            'admin_id' => $admin->id,
+            'notification_type' => 'order',
+            'notification_id' => $order->id,
+        ]);
+        $this->assertDatabaseMissing('admin_notification_dismissals', [
+            'admin_id' => $admin->id,
+            'notification_type' => 'refund',
+            'notification_id' => $refund->id,
+        ]);
+    }
+
     public function test_topbar_notifications_respect_admin_permissions(): void
     {
         $admin = $this->createAdminWithPermissions(['dashboard.view']);

@@ -79,10 +79,18 @@
                                 <div class="col">
                                     <h6 class="m-0 fs-md fw-semibold">Notifications</h6>
                                 </div>
-                                <div class="col text-end">
+                                <div class="col text-end d-flex align-items-center justify-content-end gap-2">
                                     <span class="badge badge-soft-success badge-label py-1">
                                         {{ str_pad((string) ($topbarNotifications['total'] ?? 0), 2, '0', STR_PAD_LEFT) }} Notifications
                                     </span>
+                                    @if (($topbarNotifications['total'] ?? 0) > 0)
+                                        <form action="{{ route('admin.notifications.read-all') }}" method="POST">
+                                            @csrf
+                                            <button class="btn btn-link btn-sm p-0 align-baseline" type="submit">
+                                                Mark all as read
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </div>
                         </div>

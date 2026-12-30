@@ -52,6 +52,7 @@ Route::middleware(['auth.admin', 'prevent.back.history', 'demo.guard'])->group(f
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('notifications/dismiss', [NotificationController::class, 'dismiss'])->name('notifications.dismiss');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     // Two-factor authentication management for the signed-in admin.
     Route::get('two-factor', [TwoFactorController::class, 'show'])->name('two-factor.show');
