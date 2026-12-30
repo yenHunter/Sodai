@@ -36,6 +36,7 @@ class AdminPermissionSweepTest extends TestCase
         'admin.users.profile.edit',
         'admin.users.profile.update',
         'admin.users.profile.password',
+        'admin.users.profile.avatar.remove',
         'admin.notifications.dismiss',
         'admin.notifications.read-all',
     ];

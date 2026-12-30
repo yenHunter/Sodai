@@ -308,6 +308,7 @@ Route::middleware(['auth.admin', 'prevent.back.history', 'demo.guard'])->group(f
             Route::get('/edit', [ProfileController::class, 'edit'])->name('edit');
             Route::post('/update', [ProfileController::class, 'update'])->name('update');
             Route::post('/password', [ProfileController::class, 'updatePassword'])->name('password');
+            Route::post('/avatar/remove', [ProfileController::class, 'removeAvatar'])->name('avatar.remove');
         });
 
         Route::middleware('permission:admin.view')->group(function () {

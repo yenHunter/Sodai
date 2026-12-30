@@ -10,6 +10,7 @@ use App\Services\Visitor\AccountService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -129,6 +130,76 @@ class CustomerModuleTest extends TestCase
 
         $this->assertSame('customers/avatars/admin-old.png', $adminEditedCustomer->fresh()->avatar);
         Storage::disk('public')->assertExists('customers/avatars/admin-old.png');
+    }
+
+    public function test_customer_can_remove_own_avatar_and_return_to_default(): void
+    {
+        Storage::fake('public');
+        $customer = User::factory()->create();
+        $defaultAvatar = asset('images/users/user.png');
+
+        $this->actingAs($customer, 'customer')
+            ->post(route('visitor.account.update'), [
+                'name' => $customer->name,
+                'email' => $customer->email,
+                'avatar' => UploadedFile::fake()->image('remove-me.png'),
+            ])
+            ->assertRedirect();
+
+        $avatar = $customer->fresh()->avatar;
+        Storage::disk('public')->assertExists($avatar);
+
+        $this->actingAs($customer, 'customer')
+            ->get(route('visitor.account.show'))
+            ->assertOk()
+            ->assertSee('Remove Avatar');
+
+        $this->actingAs($customer, 'customer')
+            ->from(route('visitor.account.show'))
+            ->post(route('visitor.account.avatar.remove'))
+            ->assertRedirect(route('visitor.account.show'))
+            ->assertSessionHas('success', 'Avatar removed.');
+
+        $this->assertNull($customer->fresh()->avatar);
+        Storage::disk('public')->assertMissing($avatar);
+        $this->assertFileExists(public_path(User::DEFAULT_AVATAR));
+
+        $this->actingAs($customer, 'customer')
+            ->get(route('visitor.account.show'))
+            ->assertOk()
+            ->assertSee($defaultAvatar, false)
+            ->assertDontSee('Remove Avatar');
+
+        // Removing again with no avatar is a harmless no-op.
+        $this->actingAs($customer, 'customer')
+            ->from(route('visitor.account.show'))
+            ->post(route('visitor.account.avatar.remove'))
+            ->assertRedirect(route('visitor.account.show'));
+
+        $this->assertFileExists(public_path(User::DEFAULT_AVATAR));
+    }
+
+    public function test_failed_avatar_removal_keeps_the_current_customer_picture(): void
+    {
+        Storage::fake('public');
+        $customer = User::factory()->create(['avatar' => 'customers/avatars/keep.png']);
+        Storage::disk('public')->put('customers/avatars/keep.png', 'old-avatar');
+
+        Event::listen('eloquent.updating: '.User::class, function () {
+            throw new \RuntimeException('DB write failed');
+        });
+
+        try {
+            app(AccountService::class)->removeAvatar($customer);
+            $this->fail('Expected the avatar removal to fail.');
+        } catch (\Throwable $e) {
+            $this->assertStringContainsString('DB write failed', $e->getMessage());
+        } finally {
+            Event::forget('eloquent.updating: '.User::class);
+        }
+
+        $this->assertSame('customers/avatars/keep.png', $customer->fresh()->avatar);
+        Storage::disk('public')->assertExists('customers/avatars/keep.png');
     }
 
     public function test_customer_with_orders_cannot_be_deleted(): void

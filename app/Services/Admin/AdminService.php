@@ -192,6 +192,23 @@ class AdminService
         $admin->update(['password' => Hash::make($newPassword)]);
     }
 
+    public function removeAvatar(Admin $admin): Admin
+    {
+        $oldAvatar = $admin->avatar;
+
+        $updated = DB::transaction(function () use ($admin) {
+            $admin->update(['avatar' => null]);
+
+            return $admin->fresh();
+        });
+
+        if ($oldAvatar && $oldAvatar !== Admin::DEFAULT_AVATAR) {
+            $this->deleteAvatar($oldAvatar);
+        }
+
+        return $updated;
+    }
+
     // ─────────────────────────────────────────────
     // IMAGE HANDLING
     // ─────────────────────────────────────────────
@@ -214,7 +231,7 @@ class AdminService
 
     private function deleteAvatar(?string $path): void
     {
-        if ($path && Storage::disk('public')->exists($path)) {
+        if ($path && $path !== Admin::DEFAULT_AVATAR && Storage::disk('public')->exists($path)) {
             Storage::disk('public')->delete($path);
         }
     }

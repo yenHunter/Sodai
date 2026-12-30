@@ -54,6 +54,23 @@ class AccountService
         $customer->update(['password' => Hash::make($newPassword)]);
     }
 
+    public function removeAvatar(User $customer): User
+    {
+        $oldAvatar = $customer->avatar;
+
+        $updated = DB::transaction(function () use ($customer) {
+            $customer->update(['avatar' => null]);
+
+            return $customer->fresh();
+        });
+
+        if ($oldAvatar && $oldAvatar !== User::DEFAULT_AVATAR) {
+            $this->deleteAvatar($oldAvatar);
+        }
+
+        return $updated;
+    }
+
     private function uploadAvatar(UploadedFile $image): string
     {
         $filename = Str::uuid().'.'.$image->getClientOriginalExtension();
@@ -68,7 +85,7 @@ class AccountService
 
     private function deleteAvatar(?string $path): void
     {
-        if ($path && Storage::disk('public')->exists($path)) {
+        if ($path && $path !== User::DEFAULT_AVATAR && Storage::disk('public')->exists($path)) {
             Storage::disk('public')->delete($path);
         }
     }

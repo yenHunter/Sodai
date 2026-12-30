@@ -6,6 +6,7 @@ use App\Models\Admin;
 use App\Services\Admin\AdminService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
@@ -175,6 +176,78 @@ class AdminUserModuleTest extends TestCase
             $this->fail('Expected the avatar upload to fail.');
         } catch (\Throwable $e) {
             $this->assertStringContainsString('Upload failed', $e->getMessage());
+        }
+
+        $this->assertSame($oldAvatar, $admin->fresh()->avatar);
+        Storage::disk('public')->assertExists($oldAvatar);
+    }
+
+    public function test_admin_can_remove_own_avatar_and_return_to_default(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createAdminWithPermissions([]);
+        $defaultAvatar = asset('images/users/user.png');
+
+        $this->actingAsAdmin($admin)
+            ->post(route('admin.users.profile.update'), [
+                'name' => $admin->name,
+                'email' => $admin->email,
+                'avatar' => UploadedFile::fake()->image('remove-me.png'),
+            ])
+            ->assertRedirect(route('admin.users.profile.edit'));
+
+        $avatar = $admin->fresh()->avatar;
+        Storage::disk('public')->assertExists($avatar);
+
+        $this->actingAsAdmin($admin)
+            ->get(route('admin.users.profile.show'))
+            ->assertOk()
+            ->assertSee('Remove Avatar');
+
+        $this->actingAsAdmin($admin)
+            ->from(route('admin.users.profile.show'))
+            ->post(route('admin.users.profile.avatar.remove'))
+            ->assertRedirect(route('admin.users.profile.show'))
+            ->assertSessionHas('success', 'Avatar removed.');
+
+        $this->assertNull($admin->fresh()->avatar);
+        Storage::disk('public')->assertMissing($avatar);
+        $this->assertFileExists(public_path(Admin::DEFAULT_AVATAR));
+
+        $this->actingAsAdmin($admin)
+            ->get(route('admin.users.profile.show'))
+            ->assertOk()
+            ->assertSee($defaultAvatar, false)
+            ->assertDontSee('Remove Avatar');
+
+        // Removing again with no avatar is a harmless no-op.
+        $this->actingAsAdmin($admin)
+            ->from(route('admin.users.profile.show'))
+            ->post(route('admin.users.profile.avatar.remove'))
+            ->assertRedirect(route('admin.users.profile.show'));
+
+        $this->assertFileExists(public_path(Admin::DEFAULT_AVATAR));
+    }
+
+    public function test_failed_avatar_removal_keeps_the_current_admin_picture(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createAdminWithPermissions([]);
+        $oldAvatar = 'admins/avatars/keep.png';
+        $admin->update(['avatar' => $oldAvatar]);
+        Storage::disk('public')->put($oldAvatar, 'old-avatar');
+
+        Event::listen('eloquent.updating: '.Admin::class, function () {
+            throw new \RuntimeException('DB write failed');
+        });
+
+        try {
+            app(AdminService::class)->removeAvatar($admin);
+            $this->fail('Expected the avatar removal to fail.');
+        } catch (\Throwable $e) {
+            $this->assertStringContainsString('DB write failed', $e->getMessage());
+        } finally {
+            Event::forget('eloquent.updating: '.Admin::class);
         }
 
         $this->assertSame($oldAvatar, $admin->fresh()->avatar);
