@@ -36,6 +36,17 @@ class AccountController extends Controller
         }
     }
 
+    public function removeAvatar()
+    {
+        try {
+            $this->accountService->removeAvatar(Auth::guard('customer')->user());
+
+            return redirect()->back()->with('success', 'Avatar removed.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Failed to remove avatar: '.$e->getMessage());
+        }
+    }
+
     public function updatePassword(UpdatePasswordRequest $request)
     {
         $this->accountService->updatePassword(

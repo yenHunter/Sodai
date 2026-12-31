@@ -43,6 +43,17 @@ class ProfileController extends Controller
         }
     }
 
+    public function removeAvatar()
+    {
+        try {
+            $this->adminService->removeAvatar(Auth::guard('admin')->user());
+
+            return back()->with('success', 'Avatar removed.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Failed to remove avatar: '.$e->getMessage());
+        }
+    }
+
     public function updatePassword(UpdatePasswordRequest $request)
     {
         $this->adminService->updateOwnPassword(

@@ -48,49 +48,65 @@ class AdminService
 
     public function update(Admin $admin, array $data): Admin
     {
-        return DB::transaction(function () use ($admin, $data) {
+        $oldAvatar = null;
+        $newAvatar = null;
 
-            $avatarPath = $admin->avatar;
-            if (! empty($data['avatar'])) {
-                $this->deleteAvatar($admin->avatar);
-                $avatarPath = $this->uploadAvatar($data['avatar']);
+        try {
+            $updated = DB::transaction(function () use ($admin, $data, &$oldAvatar, &$newAvatar) {
+                $avatarPath = $admin->avatar;
+                if (! empty($data['avatar'])) {
+                    $oldAvatar = $admin->avatar;
+                    $newAvatar = $avatarPath = $this->uploadAvatar($data['avatar']);
+                }
+
+                $updatePayload = [
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                    'phone' => $data['phone'] ?? null,
+                    'avatar' => $avatarPath,
+                    'is_active' => $this->resolveIsActive($data['is_active'] ?? false),
+                ];
+
+                if (! empty($data['password'])) {
+                    $updatePayload['password'] = Hash::make($data['password']);
+                }
+
+                // Guard: cannot deactivate your own account
+                if ((int) $admin->id === (int) Auth::guard('admin')->id() && ! $updatePayload['is_active']) {
+                    throw new \Exception('You cannot deactivate your own account.');
+                }
+
+                $admin->update($updatePayload);
+
+                $role = Role::where('id', $data['role_id'])->where('guard_name', 'admin')->firstOrFail();
+
+                // Guard: cannot remove your own super-admin role if you're the last one
+                if (
+                    (int) $admin->id === (int) Auth::guard('admin')->id()
+                    && $admin->hasRole('super-admin')
+                    && $role->name !== 'super-admin'
+                    && $this->countAdminsWithRole('super-admin') <= 1
+                ) {
+                    throw new \Exception('You cannot remove the super-admin role from the last remaining super-admin.');
+                }
+
+                $admin->syncRoles([$role->name]);
+
+                return $admin->fresh();
+            });
+        } catch (\Throwable $e) {
+            if ($newAvatar) {
+                $this->deleteAvatar($newAvatar);
             }
 
-            $updatePayload = [
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'phone' => $data['phone'] ?? null,
-                'avatar' => $avatarPath,
-                'is_active' => $this->resolveIsActive($data['is_active'] ?? false),
-            ];
+            throw $e;
+        }
 
-            if (! empty($data['password'])) {
-                $updatePayload['password'] = Hash::make($data['password']);
-            }
+        if ($oldAvatar && $oldAvatar !== $newAvatar) {
+            $this->deleteAvatar($oldAvatar);
+        }
 
-            // Guard: cannot deactivate your own account
-            if ((int) $admin->id === (int) Auth::guard('admin')->id() && ! $updatePayload['is_active']) {
-                throw new \Exception('You cannot deactivate your own account.');
-            }
-
-            $admin->update($updatePayload);
-
-            $role = Role::where('id', $data['role_id'])->where('guard_name', 'admin')->firstOrFail();
-
-            // Guard: cannot remove your own super-admin role if you're the last one
-            if (
-                (int) $admin->id === (int) Auth::guard('admin')->id()
-                && $admin->hasRole('super-admin')
-                && $role->name !== 'super-admin'
-                && $this->countAdminsWithRole('super-admin') <= 1
-            ) {
-                throw new \Exception('You cannot remove the super-admin role from the last remaining super-admin.');
-            }
-
-            $admin->syncRoles([$role->name]);
-
-            return $admin->fresh();
-        });
+        return $updated;
     }
 
     // ─────────────────────────────────────────────
@@ -135,28 +151,62 @@ class AdminService
 
     public function updateOwnProfile(Admin $admin, array $data): Admin
     {
-        return DB::transaction(function () use ($admin, $data) {
-            $avatarPath = $admin->avatar;
+        $oldAvatar = null;
+        $newAvatar = null;
 
-            if (! empty($data['avatar'])) {
-                $this->deleteAvatar($admin->avatar);
-                $avatarPath = $this->uploadAvatar($data['avatar']);
+        try {
+            $updated = DB::transaction(function () use ($admin, $data, &$oldAvatar, &$newAvatar) {
+                $avatarPath = $admin->avatar;
+
+                if (! empty($data['avatar'])) {
+                    $oldAvatar = $admin->avatar;
+                    $newAvatar = $avatarPath = $this->uploadAvatar($data['avatar']);
+                }
+
+                $admin->update([
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                    'phone' => $data['phone'] ?? null,
+                    'avatar' => $avatarPath,
+                ]);
+
+                return $admin->fresh();
+            });
+        } catch (\Throwable $e) {
+            if ($newAvatar) {
+                $this->deleteAvatar($newAvatar);
             }
 
-            $admin->update([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'phone' => $data['phone'] ?? null,
-                'avatar' => $avatarPath,
-            ]);
+            throw $e;
+        }
 
-            return $admin->fresh();
-        });
+        if ($oldAvatar && $oldAvatar !== $newAvatar) {
+            $this->deleteAvatar($oldAvatar);
+        }
+
+        return $updated;
     }
 
     public function updateOwnPassword(Admin $admin, string $newPassword): void
     {
         $admin->update(['password' => Hash::make($newPassword)]);
+    }
+
+    public function removeAvatar(Admin $admin): Admin
+    {
+        $oldAvatar = $admin->avatar;
+
+        $updated = DB::transaction(function () use ($admin) {
+            $admin->update(['avatar' => null]);
+
+            return $admin->fresh();
+        });
+
+        if ($oldAvatar && $oldAvatar !== Admin::DEFAULT_AVATAR) {
+            $this->deleteAvatar($oldAvatar);
+        }
+
+        return $updated;
     }
 
     // ─────────────────────────────────────────────
@@ -181,7 +231,7 @@ class AdminService
 
     private function deleteAvatar(?string $path): void
     {
-        if ($path && Storage::disk('public')->exists($path)) {
+        if ($path && $path !== Admin::DEFAULT_AVATAR && Storage::disk('public')->exists($path)) {
             Storage::disk('public')->delete($path);
         }
     }

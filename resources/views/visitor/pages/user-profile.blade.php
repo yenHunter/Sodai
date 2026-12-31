@@ -50,10 +50,12 @@
                                     <div class="ec-vendor-block-profile">
                                         <div class="ec-vendor-block-img space-bottom-30">
                                             <div class="ec-vendor-block-detail">
+                                                <img class="v-img" src="{{ $customer->avatar_url }}" alt="{{ $customer->name }}">
                                                 @if ($customer->avatar)
-                                                    <img class="v-img" src="{{ Storage::url($customer->avatar) }}" alt="{{ $customer->name }}">
-                                                @else
-                                                    <img class="v-img" src="{{ asset('visitor/images/user/1.jpg') }}" alt="{{ $customer->name }}">
+                                                    <form action="{{ route('visitor.account.avatar.remove') }}" method="POST" class="mb-2">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-sm btn-light">Remove Avatar</button>
+                                                    </form>
                                                 @endif
                                                 <h5 class="name">{{ $customer->name }}</h5>
                                                 <p>Member since {{ $customer->created_at->format('M Y') }}</p>

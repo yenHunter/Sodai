@@ -47,6 +47,14 @@
                         </div>
                         <button type="submit" class="btn btn-primary">Save Changes</button>
                     </form>
+                    @if ($admin->avatar)
+                        <form action="{{ route('admin.users.profile.avatar.remove') }}" method="POST" class="mt-3">
+                            @csrf
+                            <button type="submit" class="btn btn-light text-danger">
+                                <i class="fs-sm me-1" data-lucide="trash-2"></i> Remove Avatar
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>

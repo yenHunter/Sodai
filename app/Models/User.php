@@ -80,9 +80,11 @@ class User extends Authenticatable implements MustVerifyEmail
     // ACCESSORS
     // ─────────────────────────────────────────────
 
-    public function getAvatarUrlAttribute(): ?string
+    public const DEFAULT_AVATAR = 'images/users/user.png';
+
+    public function getAvatarUrlAttribute(): string
     {
-        return $this->avatar ? asset('storage/'.$this->avatar) : null;
+        return $this->avatar ? asset('storage/'.$this->avatar) : asset(self::DEFAULT_AVATAR);
     }
 
     // ─────────────────────────────────────────────

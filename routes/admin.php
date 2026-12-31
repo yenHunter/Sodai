@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqCategoryController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OfferController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
@@ -50,6 +51,8 @@ Route::middleware(['auth.admin', 'prevent.back.history', 'demo.guard'])->group(f
 
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('notifications/dismiss', [NotificationController::class, 'dismiss'])->name('notifications.dismiss');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     // Two-factor authentication management for the signed-in admin.
     Route::get('two-factor', [TwoFactorController::class, 'show'])->name('two-factor.show');
@@ -305,6 +308,7 @@ Route::middleware(['auth.admin', 'prevent.back.history', 'demo.guard'])->group(f
             Route::get('/edit', [ProfileController::class, 'edit'])->name('edit');
             Route::post('/update', [ProfileController::class, 'update'])->name('update');
             Route::post('/password', [ProfileController::class, 'updatePassword'])->name('password');
+            Route::post('/avatar/remove', [ProfileController::class, 'removeAvatar'])->name('avatar.remove');
         });
 
         Route::middleware('permission:admin.view')->group(function () {

@@ -4,6 +4,7 @@
 @endsection
 
 @section('content')
+    @php $adminBrand = \App\Support\AdminBranding::logos(); @endphp
     <div class="auth-box p-0 w-100">
         <div class="row w-100 g-0">
             <div class="col-md-auto">
@@ -11,10 +12,10 @@
                     <div class="card-body min-vh-100 position-relative d-flex flex-column justify-content-center">
                         <div class="auth-brand mb-0 text-center">
                             <a class="logo-dark" href="{{ route('admin.login.view') }}">
-                                <img alt="dark logo" src="{{ asset('images/logo-black.png') }}" />
+                                <img alt="dark logo" src="{{ $adminBrand['logo'] }}" />
                             </a>
                             <a class="logo-light" href="{{ route('admin.login.view') }}">
-                                <img alt="logo" src="{{ asset('images/logo.png') }}" />
+                                <img alt="logo" src="{{ $adminBrand['logo_dark'] }}" />
                             </a>
                         </div>
 

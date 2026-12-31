@@ -54,7 +54,7 @@
                                 @if ($page->content)
                                     {!! $page->content !!}
                                 @else
-                                    <h3 class="ec-cms-block-title">What is the ekka?</h3>
+                                    <h3 class="ec-cms-block-title">What is Sodai?</h3>
                                     <p>
                                         Electronic typesetting text of the printing and typesetting industry. when an
                                         unknown printer took a galley of type and scrambled it to make a type specimen book.

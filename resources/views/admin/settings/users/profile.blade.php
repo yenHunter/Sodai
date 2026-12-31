@@ -7,10 +7,14 @@
         <div class="col-md-4">
             <div class="card">
                 <div class="card-body text-center">
-                    @if ($admin->avatar_url)
-                        <img src="{{ $admin->avatar_url }}" class="rounded-circle avatar-xxl mb-3" alt="admin-avater">
-                    @else
-                        <img src="{{ asset('images/users/administrator.png') }}" class="rounded-circle avatar-xxl mb-3" alt="admin-avater">
+                    <img src="{{ $admin->avatar_url }}" class="rounded-circle avatar-xxl mb-3" alt="admin-avater">
+                    @if ($admin->avatar)
+                        <form action="{{ route('admin.users.profile.avatar.remove') }}" method="POST" class="mb-2">
+                            @csrf
+                            <button class="btn btn-sm btn-light text-danger" type="submit">
+                                <i class="fs-sm me-1" data-lucide="trash-2"></i> Remove Avatar
+                            </button>
+                        </form>
                     @endif
                     <h5 class="mb-1">{{ $admin->name }}</h5>
                     @foreach ($admin->roles as $role)

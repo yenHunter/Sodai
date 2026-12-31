@@ -38,6 +38,7 @@ class DemoGuard
         'admin.users.toggle-status',
         'admin.users.profile.update',
         'admin.users.profile.password',
+        'admin.users.profile.avatar.remove',
         'admin.two-factor.enable',
         'admin.two-factor.disable',
         'admin.ecommerce.product.import',

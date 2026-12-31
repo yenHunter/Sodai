@@ -83,6 +83,7 @@ Route::middleware('auth.customer')->group(function () {
         Route::get('/', [AccountController::class, 'show'])->name('show');
         Route::post('/update', [AccountController::class, 'update'])->name('update');
         Route::post('/password', [AccountController::class, 'updatePassword'])->name('password');
+        Route::post('/avatar/remove', [AccountController::class, 'removeAvatar'])->name('avatar.remove');
 
         Route::prefix('addresses')->name('addresses.')->group(function () {
             Route::get('/', [AddressController::class, 'index'])->name('index');

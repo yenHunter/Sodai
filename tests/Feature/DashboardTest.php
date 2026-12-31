@@ -24,11 +24,11 @@ class DashboardTest extends TestCase
         'report.view', 'review.view', 'refund.view',
     ];
 
-    /** Queries for a full dashboard: permission checks, each widget once, layout setting. */
-    private const FULL_QUERY_BUDGET = 17;
+    /** Queries for a full dashboard: permission checks, each widget once, layout and design settings, one topbar notification query per source. */
+    private const FULL_QUERY_BUDGET = 22;
 
-    /** Queries for an admin who can open the dashboard but sees no widget. */
-    private const EMPTY_QUERY_BUDGET = 4;
+    /** Queries for an admin who can open the dashboard but sees no widget: permission checks plus the design settings read for the admin logo. */
+    private const EMPTY_QUERY_BUDGET = 5;
 
     // ─────────────────────────────────────────────
     // ACCESS CONTROL
@@ -51,6 +51,385 @@ class DashboardTest extends TestCase
         foreach (['Revenue (30 days)', 'Orders', 'Customers', 'Low / out of stock', 'Revenue trend', 'Top products', 'Recent orders', 'Low stock'] as $label) {
             $response->assertDontSee($label);
         }
+    }
+
+    public function test_topbar_notification_bell_replaces_customizer_and_lists_pending_work(): void
+    {
+        $admin = $this->createAdminWithPermissions(['dashboard.view', 'order.view', 'refund.view', 'review.view'], 'manager');
+        $customer = User::factory()->create(['name' => 'Nadia Customer']);
+        $order = Order::factory()->withStatus('pending')->create(['user_id' => $customer->id]);
+        $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+        Review::factory()->create([
+            'user_id' => $customer->id,
+            'product_id' => Product::factory()->create(['name' => 'Tea Pot'])->id,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAsAdmin($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('id="notification-dropdown-people"', false)
+            ->assertSee('New order #'.$order->order_number)
+            ->assertSee('Refund #'.$refund->refund_number)
+            ->assertSee('New review from Nadia Customer')
+            ->assertSee('Waiting for moderation on Tea Pot')
+            ->assertDontSee('btn-theme-setting', false)
+            ->assertDontSee('theme-settings-offcanvas', false)
+            ->assertDontSee('Admin Customizer');
+    }
+
+    public function test_topbar_notifications_are_role_specific(): void
+    {
+        $customer = User::factory()->create(['name' => 'Rina Reviewer']);
+        $order = Order::factory()->withStatus('pending')->create();
+        $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+        $review = Review::factory()->create([
+            'user_id' => $customer->id,
+            'product_id' => Product::factory()->create(['name' => 'Rice Cooker'])->id,
+            'status' => 'pending',
+        ]);
+
+        $orderManager = $this->createAdminWithPermissions(['dashboard.view', 'order.view'], 'order-manager');
+        $support = $this->createAdminWithPermissions(['dashboard.view', 'order.view', 'review.view'], 'support');
+
+        $this->actingAsAdmin($orderManager)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$order->order_number)
+            ->assertDontSee('Refund #'.$refund->refund_number)
+            ->assertDontSee('New review from Rina Reviewer');
+
+        $this->actingAsAdmin($support)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New review from Rina Reviewer')
+            ->assertSee('Waiting for moderation on Rice Cooker')
+            ->assertDontSee('New order #'.$order->order_number)
+            ->assertDontSee('Refund #'.$refund->refund_number);
+    }
+
+    public function test_topbar_notifications_follow_permissions_for_custom_roles(): void
+    {
+        $order = Order::factory()->withStatus('pending')->create();
+        $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+        $review = Review::factory()->create(['status' => 'pending']);
+        $customRoleAdmin = $this->createAdminWithPermissions(['dashboard.view', 'order.view'], 'custom-ops');
+
+        $this->actingAsAdmin($customRoleAdmin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$order->order_number)
+            ->assertDontSee('Refund #'.$refund->refund_number)
+            ->assertDontSee('New review from');
+
+        $customRoleAdmin = $this->createAdminWithPermissions(
+            ['dashboard.view', 'order.view', 'refund.view', 'review.view'],
+            'custom-ops'
+        );
+
+        $this->actingAsAdmin($customRoleAdmin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$order->order_number)
+            ->assertSee('Refund #'.$refund->refund_number)
+            ->assertSee('New review from');
+    }
+
+    public function test_topbar_shows_low_stock_only_for_roles_with_report_and_product_permissions(): void
+    {
+        $product = Product::factory()->create(['name' => 'Almost Gone Kettle']);
+        $variant = $product->defaultVariant;
+        $variant->update(['stock_quantity' => 2, 'low_stock_threshold' => 5]);
+
+        $manager = $this->createAdminWithPermissions(
+            ['dashboard.view', 'report.view', 'product.view'],
+            'manager'
+        );
+
+        $this->actingAsAdmin($manager)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Low stock: Almost Gone Kettle')
+            ->assertSee('2 left in stock');
+
+        // Seeded content-editor is not on the low-stock role list even with both permissions.
+        $editor = $this->createAdminWithPermissions(
+            ['dashboard.view', 'report.view', 'product.view'],
+            'content-editor'
+        );
+
+        $this->actingAsAdmin($editor)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Low stock: Almost Gone Kettle');
+
+        // A custom role gets the source when it has both permissions.
+        $custom = $this->createAdminWithPermissions(
+            ['dashboard.view', 'report.view', 'product.view'],
+            'inventory-ops'
+        );
+
+        $this->actingAsAdmin($custom)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Low stock: Almost Gone Kettle');
+
+        // A custom role with only one of the two permissions gets nothing.
+        $partial = $this->createAdminWithPermissions(
+            ['dashboard.view', 'product.view'],
+            'catalog-ops'
+        );
+
+        $this->actingAsAdmin($partial)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Low stock: Almost Gone Kettle');
+
+        $this->actingAsAdmin($manager)
+            ->post(route('admin.notifications.dismiss'), ['type' => 'low_stock', 'id' => $variant->id])
+            ->assertRedirect();
+
+        $this->actingAsAdmin($manager)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Low stock: Almost Gone Kettle');
+
+        $this->actingAsAdmin($custom)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Low stock: Almost Gone Kettle');
+    }
+
+    public function test_topbar_shows_failed_jobs_only_for_admins_with_system_view(): void
+    {
+        $this->recordFailedJob('App\\Mail\\Customer\\PaymentConfirmationMail', 'emails');
+
+        $superAdmin = $this->createSuperAdmin();
+        $customRoleAdmin = $this->createAdminWithPermissions(['dashboard.view', 'system.view'], 'ops-role');
+        $manager = $this->createAdminWithPermissions(['dashboard.view', 'system.view'], 'manager');
+        $withoutPermission = $this->createAdminWithPermissions(['dashboard.view'], 'ops-role-readonly');
+
+        $this->actingAsAdmin($superAdmin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Failed job: PaymentConfirmationMail')
+            ->assertSee('Queue: emails');
+
+        // A custom role gets the source by its system.view permission.
+        $this->actingAsAdmin($customRoleAdmin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Failed job: PaymentConfirmationMail');
+
+        // A seeded role not on the failed-job role list gets nothing, even with the permission.
+        $this->actingAsAdmin($manager)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Failed job: PaymentConfirmationMail');
+
+        $this->actingAsAdmin($withoutPermission)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Failed job: PaymentConfirmationMail');
+    }
+
+    public function test_topbar_failed_job_query_runs_once_per_source(): void
+    {
+        foreach (range(1, 7) as $i) {
+            $this->recordFailedJob('App\\Jobs\\Job'.$i, 'default', now()->subMinutes($i));
+        }
+
+        $superAdmin = $this->createSuperAdmin();
+        $queries = $this->countDashboardQueries($superAdmin);
+        $failedJobQueries = $queries->filter(
+            fn (array $query) => str_contains($query['query'], 'from "failed_jobs"')
+        );
+
+        $this->assertCount(1, $failedJobQueries, "Failed-job notifications must run one query:\n".$queries->pluck('query')->implode("\n"));
+    }
+
+    public function test_failed_job_dismissal_and_mark_all_as_read_apply_per_admin(): void
+    {
+        $firstId = $this->recordFailedJob('App\\Jobs\\FirstFailure', 'emails');
+        $secondId = $this->recordFailedJob('App\\Jobs\\SecondFailure', 'default');
+        $adminA = $this->createSuperAdmin();
+        $adminB = $this->createSuperAdmin();
+
+        $this->actingAsAdmin($adminA)
+            ->post(route('admin.notifications.dismiss'), ['type' => 'failed_job', 'id' => $firstId])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('admin_notification_dismissals', [
+            'admin_id' => $adminA->id,
+            'notification_type' => 'failed_job',
+            'notification_id' => $firstId,
+        ]);
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Failed job: FirstFailure')
+            ->assertSee('Failed job: SecondFailure');
+
+        $this->actingAsAdmin($adminB)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Failed job: FirstFailure')
+            ->assertSee('Failed job: SecondFailure');
+
+        $this->actingAsAdmin($adminA)
+            ->from(route('admin.dashboard'))
+            ->post(route('admin.notifications.read-all'))
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->assertDatabaseHas('admin_notification_dismissals', [
+            'admin_id' => $adminA->id,
+            'notification_type' => 'failed_job',
+            'notification_id' => $secondId,
+        ]);
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('No new notifications.');
+
+        // A later failed job still shows for the same admin.
+        $this->recordFailedJob('App\\Jobs\\LaterFailure', 'emails');
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Failed job: LaterFailure')
+            ->assertDontSee('Failed job: SecondFailure');
+    }
+
+    public function test_dismissed_notification_is_hidden_only_for_that_admin(): void
+    {
+        $order = Order::factory()->withStatus('pending')->create();
+        $adminA = $this->createAdminWithPermissions(['dashboard.view', 'order.view'], 'order-manager');
+        $adminB = $this->createAdminWithPermissions(['dashboard.view', 'order.view'], 'order-manager');
+
+        $this->actingAsAdmin($adminA)
+            ->post(route('admin.notifications.dismiss'), ['type' => 'order', 'id' => $order->id])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('admin_notification_dismissals', [
+            'admin_id' => $adminA->id,
+            'notification_type' => 'order',
+            'notification_id' => $order->id,
+        ]);
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('New order #'.$order->order_number)
+            ->assertSee('No new notifications.');
+
+        $this->actingAsAdmin($adminB)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$order->order_number);
+    }
+
+    public function test_mark_all_as_read_hides_all_current_items_only_for_that_admin(): void
+    {
+        $permissions = ['dashboard.view', 'order.view', 'refund.view', 'review.view', 'report.view', 'product.view'];
+        $adminA = $this->createAdminWithPermissions($permissions, 'manager');
+        $adminB = $this->createAdminWithPermissions($permissions, 'manager');
+
+        $customer = User::factory()->create(['name' => 'Mila Reader']);
+        $order = Order::factory()->withStatus('pending')->create(['user_id' => $customer->id]);
+        $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+        $review = Review::factory()->create([
+            'user_id' => $customer->id,
+            'product_id' => Product::factory()->create(['name' => 'Mark All Mug'])->id,
+            'status' => 'pending',
+        ]);
+        $variant = Product::factory()->create(['name' => 'Mark All Kettle'])->defaultVariant;
+        $variant->update(['stock_quantity' => 1, 'low_stock_threshold' => 5]);
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Mark all as read')
+            ->assertSee('New order #'.$order->order_number)
+            ->assertSee('Refund #'.$refund->refund_number)
+            ->assertSee('New review from Mila Reader')
+            ->assertSee('Low stock: Mark All Kettle');
+
+        $this->actingAsAdmin($adminA)
+            ->post(route('admin.notifications.read-all'))
+            ->assertRedirect();
+
+        foreach (['order' => $order->id, 'refund' => $refund->id, 'review' => $review->id, 'low_stock' => $variant->id] as $type => $id) {
+            $this->assertDatabaseHas('admin_notification_dismissals', [
+                'admin_id' => $adminA->id,
+                'notification_type' => $type,
+                'notification_id' => $id,
+            ]);
+        }
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('00 Notifications')
+            ->assertSee('No new notifications.')
+            ->assertDontSee('Mark all as read')
+            ->assertDontSee('New order #'.$order->order_number)
+            ->assertDontSee('Refund #'.$refund->refund_number)
+            ->assertDontSee('New review from Mila Reader')
+            ->assertDontSee('Low stock: Mark All Kettle');
+
+        $this->actingAsAdmin($adminB)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$order->order_number)
+            ->assertSee('Refund #'.$refund->refund_number)
+            ->assertSee('New review from Mila Reader')
+            ->assertSee('Low stock: Mark All Kettle');
+
+        // Items that arrive after the action still show for the same admin.
+        $newOrder = Order::factory()->withStatus('pending')->create(['user_id' => $customer->id]);
+
+        $this->actingAsAdmin($adminA)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('New order #'.$newOrder->order_number)
+            ->assertDontSee('New order #'.$order->order_number);
+    }
+
+    public function test_mark_all_as_read_only_dismisses_sources_the_admin_can_receive(): void
+    {
+        $admin = $this->createAdminWithPermissions(['dashboard.view', 'order.view'], 'order-manager');
+        $order = Order::factory()->withStatus('pending')->create();
+        $refund = Refund::factory()->create(['order_id' => $order->id, 'status' => 'pending']);
+
+        $this->actingAsAdmin($admin)
+            ->post(route('admin.notifications.read-all'))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('admin_notification_dismissals', [
+            'admin_id' => $admin->id,
+            'notification_type' => 'order',
+            'notification_id' => $order->id,
+        ]);
+        $this->assertDatabaseMissing('admin_notification_dismissals', [
+            'admin_id' => $admin->id,
+            'notification_type' => 'refund',
+            'notification_id' => $refund->id,
+        ]);
+    }
+
+    public function test_topbar_notifications_respect_admin_permissions(): void
+    {
+        $admin = $this->createAdminWithPermissions(['dashboard.view']);
+        Order::factory()->withStatus('pending')->create();
+
+        $this->actingAsAdmin($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('No new notifications.')
+            ->assertDontSee('Waiting for confirmation');
     }
 
     // ─────────────────────────────────────────────
@@ -236,7 +615,7 @@ class DashboardTest extends TestCase
     public function test_dashboard_runs_a_fixed_number_of_queries_with_all_widgets(): void
     {
         $this->seedDashboardRecords();
-        $admin = $this->createAdminWithPermissions(self::DASHBOARD_PERMISSIONS);
+        $admin = $this->createAdminWithPermissions(self::DASHBOARD_PERMISSIONS, 'manager');
 
         $queries = $this->countDashboardQueries($admin);
 
@@ -261,7 +640,8 @@ class DashboardTest extends TestCase
             "Dashboard ran widget queries without permissions:\n".$sql
         );
 
-        foreach (['orders', 'reviews', 'refunds', 'users', 'products', 'product_variants', 'settings'] as $table) {
+        // The admin layout reads the design settings once for the logo; no widget table may be queried.
+        foreach (['orders', 'reviews', 'refunds', 'users', 'products', 'product_variants'] as $table) {
             $this->assertStringNotContainsString('from "'.$table.'"', $sql);
         }
     }
@@ -280,6 +660,21 @@ class DashboardTest extends TestCase
         foreach (['reviews', 'refunds', 'products', 'product_variants'] as $table) {
             $this->assertStringNotContainsString('from "'.$table.'"', $sql);
         }
+    }
+
+    private function recordFailedJob(string $jobClass, string $queue = 'emails', ?\DateTimeInterface $failedAt = null): int
+    {
+        return DB::table('failed_jobs')->insertGetId([
+            'uuid' => (string) str()->uuid(),
+            'connection' => 'database',
+            'queue' => $queue,
+            'payload' => json_encode([
+                'displayName' => $jobClass,
+                'job' => 'Illuminate\\Queue\\CallQueuedHandler@call',
+            ]),
+            'exception' => "RuntimeException: SMTP connection failed\nStack trace: #0 {main}",
+            'failed_at' => $failedAt ?? now(),
+        ]);
     }
 
     private function countDashboardQueries(Admin $admin): Collection

@@ -23,7 +23,8 @@ class StorefrontBrandingTest extends TestCase
         $response->assertOk();
         // Company settings feed the title; about page supplies its own title text.
         $response->assertSee('<title>Sodai - Single vendor eCommerce - About Us</title>', false);
-        $response->assertSee(asset('visitor/images/favicon/favicon-4.png'), false);
+        $response->assertSee(asset('images/favicon.png'), false);
+        $response->assertDontSee(asset('visitor/images/favicon/favicon-4.png'), false);
         // The project logo renders when nothing is configured
         $response->assertSee(asset('images/logo-black.png'), false);
         $response->assertDontSee(asset('visitor/images/logo/logo.png'), false);
@@ -91,7 +92,7 @@ class StorefrontBrandingTest extends TestCase
         $response->assertSee(asset('storage/settings/design/favicon-test.png'), false);
         // Default fallbacks are gone
         $response->assertDontSee(asset('images/logo-black.png'), false);
-        $response->assertDontSee(asset('visitor/images/favicon/favicon-4.png'), false);
+        $response->assertDontSee(asset('images/favicon.png'), false);
     }
 
     public function test_footer_uses_admin_company_contact_details(): void
