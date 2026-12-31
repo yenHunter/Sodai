@@ -36,7 +36,7 @@
              <div class="col-md-6">
                  <div id="ec-popnews-box-content">
                      <h2>Subscribe Newsletter</h2>
-                     <p>Subscribe the ekka ecommerce to get in touch and get the future update. </p>
+                     <p>Subscribe to Sodai to get the latest news and updates.</p>
                      <form id="ec-popnews-form" action="#" method="post">
                          <input type="email" name="newsemail" placeholder="Email Address" required />
                          <button type="button" class="btn btn-primary" name="subscribe">Subscribe</button>
