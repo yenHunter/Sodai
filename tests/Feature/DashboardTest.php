@@ -24,11 +24,11 @@ class DashboardTest extends TestCase
         'report.view', 'review.view', 'refund.view',
     ];
 
-    /** Queries for a full dashboard: permission checks, each widget once, layout setting, one topbar notification query per source. */
-    private const FULL_QUERY_BUDGET = 21;
+    /** Queries for a full dashboard: permission checks, each widget once, layout and design settings, one topbar notification query per source. */
+    private const FULL_QUERY_BUDGET = 22;
 
-    /** Queries for an admin who can open the dashboard but sees no widget. */
-    private const EMPTY_QUERY_BUDGET = 4;
+    /** Queries for an admin who can open the dashboard but sees no widget: permission checks plus the design settings read for the admin logo. */
+    private const EMPTY_QUERY_BUDGET = 5;
 
     // ─────────────────────────────────────────────
     // ACCESS CONTROL
@@ -640,7 +640,8 @@ class DashboardTest extends TestCase
             "Dashboard ran widget queries without permissions:\n".$sql
         );
 
-        foreach (['orders', 'reviews', 'refunds', 'users', 'products', 'product_variants', 'settings'] as $table) {
+        // The admin layout reads the design settings once for the logo; no widget table may be queried.
+        foreach (['orders', 'reviews', 'refunds', 'users', 'products', 'product_variants'] as $table) {
             $this->assertStringNotContainsString('from "'.$table.'"', $sql);
         }
     }
