@@ -24,7 +24,7 @@ class StorefrontBranding
             'author' => 'Sodai',
             'logo' => asset('images/logo-black.png'),
             'logo_dark' => asset('images/logo-sodai-white.png'),
-            'favicon' => asset('visitor/images/favicon/favicon-4.png'),
+            'favicon' => asset('images/favicon.png'),
             'copyright_name' => 'ekka',
         ];
 
