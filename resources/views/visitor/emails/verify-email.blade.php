@@ -62,9 +62,9 @@
 
                                                                                                                             </div>
                                                                                                                             <img style="text-decoration: none; -ms-interpolation-mode: bicubic; height: auto; border: 0; width: 100%; max-width: 150px; display: block;"
-                                                                                                                                title="Books Plus"
-                                                                                                                                src="{{ asset('visitor/images/logo/dark-logo.png') }}"
-                                                                                                                                alt="Books Plus"
+                                                                                                                                title="Sodai"
+                                                                                                                                src="{{ asset('images/logo-sodai-white.png') }}"
+                                                                                                                                alt="Sodai"
                                                                                                                                 width="150"
                                                                                                                                 align="center"
                                                                                                                                 border="0" />

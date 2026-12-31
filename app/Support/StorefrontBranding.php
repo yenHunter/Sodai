@@ -23,7 +23,7 @@ class StorefrontBranding
             'keywords' => 'apparel, catalog, clean, ecommerce, ecommerce HTML, electronics, fashion, html eCommerce, html store, minimal, multipurpose, multipurpose ecommerce, online store, responsive ecommerce template, shops',
             'author' => 'Sodai',
             'logo' => asset('images/logo-black.png'),
-            'logo_dark' => asset('images/logo-black.png'),
+            'logo_dark' => asset('images/logo-sodai-white.png'),
             'favicon' => asset('visitor/images/favicon/favicon-4.png'),
             'copyright_name' => 'ekka',
         ];

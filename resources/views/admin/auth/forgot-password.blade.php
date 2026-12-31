@@ -17,7 +17,7 @@
                                 <img alt="dark logo" src="/images/logo-black.png" />
                             </a>
                             <a class="logo-light" href="{{ route('admin.login.view') }}">
-                                <img alt="logo" src="/images/logo.png" />
+                                <img alt="logo" src="/images/logo-sodai-white.png" />
                             </a>
                         </div>
                         <div class="mt-auto">

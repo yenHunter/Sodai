@@ -142,9 +142,9 @@
                                                                                                                                     &nbsp;
                                                                                                                                 </div>
                                                                                                                                 <img style="text-decoration: none; -ms-interpolation-mode: bicubic; height: auto; border: 0; width: 100%; max-width: 130px; display: block;"
-                                                                                                                                    title="your logo"
-                                                                                                                                    alt="your logo"
-                                                                                                                                    src="{{ asset('visitor/images/logo/dark-logo.png') }}"
+                                                                                                                                    title="Sodai"
+                                                                                                                                    alt="Sodai"
+                                                                                                                                    src="{{ asset('images/logo-sodai-white.png') }}"
                                                                                                                                     width="130"
                                                                                                                                     border="0"
                                                                                                                                     align="middle">

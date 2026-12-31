@@ -14,7 +14,7 @@
                                 <img alt="dark logo" src="{{ asset('images/logo-black.png') }}" />
                             </a>
                             <a class="logo-light" href="{{ route('admin.login.view') }}">
-                                <img alt="logo" src="{{ asset('images/logo.png') }}" />
+                                <img alt="logo" src="{{ asset('images/logo-sodai-white.png') }}" />
                             </a>
                         </div>
 
