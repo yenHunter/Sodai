@@ -1,3 +1,4 @@
+@php $adminBrand = \App\Support\AdminBranding::logos(); @endphp
 <header class="app-topbar">
     <div class="container-fluid topbar-menu">
         <div class="d-flex align-items-center gap-2">
@@ -6,19 +7,19 @@
                 <!-- Logo light -->
                 <a class="logo-light" href="{{ url('/') }}" title="View the storefront">
                     <span class="logo-lg">
-                        <img alt="Sodai" src="/images/logo-sodai-white.png" />
+                        <img alt="Sodai" src="{{ $adminBrand['logo_dark'] }}" />
                     </span>
                     <span class="logo-sm">
-                        <img alt="Sodai" src="/images/logo-sodai-mark-white.png" />
+                        <img alt="Sodai" src="{{ $adminBrand['logo_dark_small'] }}" />
                     </span>
                 </a>
                 <!-- Logo Dark -->
                 <a class="logo-dark" href="{{ url('/') }}" title="View the storefront">
                     <span class="logo-lg">
-                        <img alt="Sodai" src="/images/logo-black.png" />
+                        <img alt="Sodai" src="{{ $adminBrand['logo'] }}" />
                     </span>
                     <span class="logo-sm">
-                        <img alt="Sodai" src="/images/logo-sodai-mark-dark.png" />
+                        <img alt="Sodai" src="{{ $adminBrand['logo_small'] }}" />
                     </span>
                 </a>
             </div>

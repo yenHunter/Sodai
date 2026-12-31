@@ -1,14 +1,14 @@
-@php $currentAdmin = auth('admin')->user(); @endphp
+@php $currentAdmin = auth('admin')->user(); $adminBrand = \App\Support\AdminBranding::logos(); @endphp
 <div class="sidenav-menu">
     <!-- Brand Logo -->
     <a class="logo" href="{{ route('admin.dashboard') }}">
         <span class="logo logo-light">
-            <span class="logo-lg"><img alt="Sodai" src="{{ asset('images/logo-sodai-white.png') }}" /></span>
-            <span class="logo-sm"><img alt="Sodai" src="{{ asset('images/logo-sodai-mark-white.png') }}" /></span>
+            <span class="logo-lg"><img alt="Sodai" src="{{ $adminBrand['logo_dark'] }}" /></span>
+            <span class="logo-sm"><img alt="Sodai" src="{{ $adminBrand['logo_dark_small'] }}" /></span>
         </span>
         <span class="logo logo-dark">
-            <span class="logo-lg"><img alt="Sodai" src="{{ asset('images/logo-black.png') }}" /></span>
-            <span class="logo-sm"><img alt="Sodai" src="{{ asset('images/logo-sodai-mark-dark.png') }}" /></span>
+            <span class="logo-lg"><img alt="Sodai" src="{{ $adminBrand['logo'] }}" /></span>
+            <span class="logo-sm"><img alt="Sodai" src="{{ $adminBrand['logo_small'] }}" /></span>
         </span>
     </a>
     <!-- Sidebar Hover Menu Toggle Button -->
